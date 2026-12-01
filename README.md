@@ -1,6 +1,6 @@
 # Research Loop plugin
 
-[Research Loop](https://airesearchloop.com/)에 Claude·Claude Code·Codex·ChatGPT를 연결하는 플러그인입니다. AI가 연구 페이지를 읽고 쓰고, 저장소에서 돌린 실험을 기록하고, 방법을 단계별 도해로 설명하고, 팀이 맡긴 AI 요청을 처리합니다. 웹앱 소스와 연구 데이터는 들어 있지 않습니다.
+[Research Loop](https://airesearchloop.com/)에 Claude·Claude Code·Codex·Gemini CLI·Antigravity·ChatGPT를 연결하는 플러그인입니다. AI가 연구 페이지를 읽고 쓰고, 저장소에서 돌린 실험을 기록하고, 방법을 단계별 도해로 설명하고, 팀이 맡긴 AI 요청을 처리합니다. 웹앱 소스와 연구 데이터는 들어 있지 않습니다.
 
 ## 설치
 
@@ -20,7 +20,9 @@ claude plugin install research-loop@research-loop
 
 Claude Code를 다시 시작하고 대화창에서 `/mcp` → Research Loop → 인증을 눌러 본인 계정으로 로그인합니다.
 
-**Codex · ChatGPT · MCP만 연결**은 [AI 연결 안내](CONNECTION-GUIDE.md)를 따르세요 ([English](CONNECTION-GUIDE.en.md)). Codex에서는 플러그인과 MCP 직접 연결 중 하나만 씁니다. 설치는 프로젝트 접근 승인을 대신하지 않습니다.
+**Codex · Gemini CLI · Antigravity · ChatGPT · MCP만 연결**은 [AI 연결 안내](CONNECTION-GUIDE.md)를 따르세요 ([English](CONNECTION-GUIDE.en.md)). Codex와 Gemini CLI에서는 플러그인·확장과 MCP 직접 연결 중 하나만 씁니다. 설치는 프로젝트 접근 승인을 대신하지 않습니다.
+
+**바로 연결.** 웹사이트에서 보낸 요청에 내 Claude Code, Codex, Gemini CLI가 바로 답하게 하려면 [Research Loop Live](plugins/research-loop-live/README.md)를 함께 설치합니다. 켜는 법은 AI 연결 안내의 9번에 있습니다.
 
 ## Claude Code 명령
 
@@ -49,7 +51,7 @@ Claude Code를 다시 시작하고 대화창에서 `/mcp` → Research Loop → 
 
 Claude 앱은 플러그인을 가져온 마켓플레이스에서 새 버전을 확인합니다(바로 받으려면 Customize → Plugins에서 마켓플레이스의 Update). Codex는 시작할 때 새 버전을 받습니다. Claude Code는 대화창의 `/plugin` → Marketplaces → research-loop에서 자동 업데이트(Enable auto-update)를 한 번 켜 둡니다. 새 버전은 다시 연 뒤 새 대화부터 적용됩니다. 업데이트하려고 다시 설치하지 마세요. VS Code나 앱에서 설치하면 로그인을 새로 하게 되고 'AI 연결'에 연결이 하나 더 생깁니다.
 
-현재 패키지: **0.135.0** — 웹사이트·MCP 서버·패널과 같은 번호입니다. 무엇이 바뀌었는지는 [변경 내역](CHANGELOG.md)에 있습니다.
+현재 패키지: **2.0.1** — 웹사이트·MCP 서버·패널과 같은 번호입니다. 무엇이 바뀌었는지는 [변경 내역](CHANGELOG.md)에 있습니다.
 
 ## 공유 서버에서 사용
 
@@ -63,8 +65,9 @@ Claude 앱은 플러그인을 가져온 마켓플레이스에서 새 버전을 �
 
 AI는 연결된 사람의 권한 안에서만 움직입니다. 현재 판(revision)을 읽고 요청된 변경만 저장합니다.
 
-- **Editor AI**는 자기 사람이 처음 만든 일반 노트·문헌·실험·데이터셋·결과를 직접 고칩니다. 다른 사람의 기록, 질문·방법·주장, 마감, 링크, 프로젝트 정보, 주간 계획 변경은 검토 요청이 되고 승인 전에는 반영되지 않습니다.
-- **Semi-Owner AI**는 허용된 연구 내용을 직접 고칩니다. 프로젝트 삭제·접근 권한은 Owner에게 남습니다. **Viewer AI**는 읽기만 합니다.
+- 역할은 관리자, 멤버, 보기만 셋입니다. **관리자의 AI**는 허용된 연구 내용을 직접 고칩니다.
+- **멤버의 AI**는 관리자가 한 번 허락하면 일합니다. 자기 사람이 처음 만든 일반 노트, 문헌, 실험, 데이터셋, 결과는 직접 고치고, 다른 사람의 기록, 질문과 방법과 주장, 마감, 링크, 프로젝트 정보, 주간 계획 변경은 검토 요청이 되어 승인 전에는 반영되지 않습니다.
+- **보기만인 사람의 AI**는 읽기만 합니다.
 - 작성자는 생성 이력으로 판정하며 속성을 고쳐도 바뀌지 않습니다. 업로드·다운로드 임시 주소는 페이지에 저장하거나 공유하지 않습니다.
 - Google Calendar 연결은 웹앱의 개인 설정에서 합니다. AI는 Google 토큰에 접근하지 못합니다.
 

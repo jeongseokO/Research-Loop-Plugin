@@ -1,0 +1,24 @@
+{
+  "name": "research-loop-live",
+  "displayName": "Research Loop Live",
+  "version": "1.0.0",
+  "description": "Answers what you ask on the Research Loop website while Claude Code is open: each answer is one turn in the project's folder, on your own subscription and with the permissions you set in Claude Code. What it would ask you is asked on the website. It stops when you close Claude Code.",
+  "author": {
+    "name": "오정석",
+    "url": "https://airesearchloop.com"
+  },
+  "homepage": "https://airesearchloop.com",
+  "repository": "https://github.com/jeongseokO/Research-Loop-Plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "research",
+    "automation"
+  ],
+  "hooks": "./claude/hooks.json",
+  "commands": "./claude/commands/",
+  "network": {
+    "hosts": [
+      "airesearchloop.com"
+    ]
+  }
+}

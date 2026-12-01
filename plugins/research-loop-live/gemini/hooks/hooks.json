@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && { S=\"${extensionPath}/../scripts/live-auto.mjs\"; [ -f \"$S\" ] || S=\"$HOME/.gemini/extensions/research-loop/plugins/research-loop-live/scripts/live-auto.mjs\"; [ -f \"$S\" ] && node \"$S\" enter gemini --data \"$HOME/.research-loop/live\" >/dev/null 2>&1 || true; }; printf '{}\\n'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": ".*[Rr]esearch.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && { S=\"${extensionPath}/../scripts/live-auto.mjs\"; [ -f \"$S\" ] || S=\"$HOME/.gemini/extensions/research-loop/plugins/research-loop-live/scripts/live-auto.mjs\"; [ -f \"$S\" ] && node \"$S\" saw gemini --data \"$HOME/.research-loop/live\" >/dev/null 2>&1 || true; }; printf '{}\\n'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && { S=\"${extensionPath}/../scripts/live-auto.mjs\"; [ -f \"$S\" ] || S=\"$HOME/.gemini/extensions/research-loop/plugins/research-loop-live/scripts/live-auto.mjs\"; [ -f \"$S\" ] && node \"$S\" leave gemini --data \"$HOME/.research-loop/live\" >/dev/null 2>&1 || true; }; printf '{}\\n'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

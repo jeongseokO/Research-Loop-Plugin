@@ -48,7 +48,7 @@ Reuse an already-read guide unless its revision changed.
 | Panel in ChatGPT or the Claude apps | `open_research_panel` when an interactive view helps or the user asks; [Panel](references/panel.md). Elsewhere, name the page so the user can open it on the website. |
 | Create or rename a to-do | `get_guide(topic:writing, section:tasks)`; [Task workflow](references/tasks.md) |
 | Assigned human work, meeting actions | [Task workflow](references/tasks.md); `get_research_task_context` for one assignment |
-| Queued AI requests | [AI work](references/ai-work.md): `list_ai_tasks` once, claim before work |
+| Queued AI requests | [AI work](references/ai-work.md): `list_ai_tasks` once, `take_request` |
 | Changed code for a to-do, AI request or page | Before finishing: `report_implementation` (projects); the [excerpt helper](../../scripts/code-excerpt.mjs) copies the lines and changed files from git. |
 | Weekly update or talk from team work | [Team updates and presentations](references/team-updates.md) |
 | Write or review a page | [Writes and approvals](references/writes.md); [Writing design](references/writing.md) |

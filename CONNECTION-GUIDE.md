@@ -1,6 +1,6 @@
 # AI 연결 안내
 
-Claude 앱(웹·데스크톱·모바일·Cowork)은 **커넥터와 플러그인**, Codex와 Claude Code는 **플러그인**으로 연결하길 권장합니다. 커넥터는 Research Loop 패널을 대화 안에 열고, 플러그인은 작업별 지침과 명령을 더합니다. 사용하는 도구의 절차 하나만 따라가세요.
+Claude 앱(웹·데스크톱·모바일·Cowork)은 **커넥터와 플러그인**, Codex, Claude Code, Gemini CLI는 **플러그인·확장**으로 연결하길 권장합니다. 커넥터는 Research Loop 패널을 대화 안에 열고, 플러그인은 작업별 지침과 명령을 더합니다. 사용하는 도구의 절차 하나만 따라가세요.
 
 | 연결 방식 | 포함되는 것 | API 키 발급 |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Claude에서는 커넥터와 플러그인이 같은 주소를 쓰므로 연결�
 
 1. [Research Loop](https://airesearchloop.com/)에 **본인 계정**으로 로그인합니다.
 2. 사용할 프로젝트를 만들거나, 받은 초대를 수락합니다.
-3. 사용할 Claude, Codex 또는 Claude Code에 로그인합니다. AI 서비스 구독과 Research Loop 계정 연결은 별개입니다.
+3. 사용할 Claude, Codex, Claude Code, Gemini CLI 또는 Antigravity에 로그인합니다. AI 서비스 구독과 Research Loop 계정 연결은 별개입니다.
 
 동료와 계정·API 키를 공유하지 않습니다. 각자 연결해야 누가 어떤 AI로 작업했는지 기록됩니다. 일반 사용자는 Supabase나 Google Cloud 관리자 설정을 할 필요가 없습니다.
 
@@ -62,7 +62,7 @@ claude plugin install research-loop@research-loop
 
 일반 터미널에서는 `claude ...` 명령을, Claude Code 대화 입력창에서는 `/mcp`를 사용합니다. Claude 앱에 같은 주소의 커넥터가 있으면 Claude Code는 플러그인 쪽 연결 하나만 씁니다. [Claude Code 공식 플러그인 안내](https://code.claude.com/docs/en/discover-plugins)
 
-## 4. Codex · VS Code 플러그인
+## 4. Codex · Gemini CLI · VS Code 플러그인
 
 ### 화면에서 설치
 
@@ -106,6 +106,17 @@ codex mcp login research-loop-plugin --no-browser --scopes email --oauth-client-
 
 설치 형식과 명령은 [OpenAI 플러그인 문서](https://developers.openai.com/plugins/build/plugins), 원격 연결·OAuth는 [Codex MCP 문서](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)를 참고합니다.
 
+### Gemini CLI
+
+1. Gemini CLI가 설치된 터미널에서 확장을 설치합니다.
+
+```sh
+gemini extensions install https://github.com/jeongseokO/Research-Loop-Plugin
+```
+
+2. Gemini CLI를 다시 시작하고 대화 입력창에서 `/mcp auth research-loop`을 실행해 본인 계정으로 로그인합니다.
+3. 새 대화에서 `/research-loop:brief`를 입력하거나 내 계정과 프로젝트를 확인합니다. [Gemini CLI 확장 안내](https://geminicli.com/docs/extensions/)
+
 ## 5. 플러그인 없이 MCP만 연결
 
 이미 플러그인으로 연결했다면 이 단계는 건너뜁니다. MCP만 연결해도 연구 페이지를 읽고 편집할 수 있지만, 플러그인의 지침과 로컬 그림 제작 스크립트는 설치되지 않습니다. Claude 앱의 커넥터는 위 2절과 같습니다.
@@ -139,6 +150,32 @@ claude mcp add --transport http --scope user research-loop https://airesearchloo
 2. Claude Code의 `/mcp`에서 Research Loop를 선택하고 인증합니다.
 3. 본인 계정과 프로젝트가 보이는지 확인합니다. [Claude Code MCP 안내](https://code.claude.com/docs/en/mcp)
 
+### Gemini CLI
+
+1. 터미널에서 다음 명령을 실행합니다.
+
+```sh
+gemini mcp add -s user --transport http research-loop https://airesearchloop.com/mcp
+```
+
+2. Gemini CLI 대화창에서 `/mcp auth research-loop`으로 인증하고 본인 계정과 프로젝트를 확인합니다.
+
+### Antigravity
+
+1. `~/.gemini/config/mcp_config.json`의 `mcpServers`에 아래 서버를 추가합니다.
+
+```json
+{
+  "mcpServers": {
+    "research-loop": {
+      "url": "https://airesearchloop.com/mcp"
+    }
+  }
+}
+```
+
+2. Antigravity의 MCP Servers에서 Research Loop를 인증하고 본인 계정과 프로젝트를 확인합니다.
+
 ### 다른 MCP 도구
 
 1. 도구의 커넥터·MCP 설정에서 새 원격 연결을 추가합니다. 해당 메뉴의 제공 여부는 플랜·조직 정책에 따라 다릅니다.
@@ -150,11 +187,11 @@ claude mcp add --transport http --scope user research-loop https://airesearchloo
 
 1. Research Loop 웹앱의 **AI 연결**을 엽니다.
 2. 방금 연결한 AI 이름을 찾아 프로젝트별 접근 상태를 확인합니다.
-3. **본인이 Owner나 Semi-Owner인 프로젝트:** 별도 요청 없이 접근할 수 있습니다.
-4. **Editor나 Viewer로 초대받은 프로젝트:** 해당 AI에서 **접근 요청**을 누릅니다. 프로젝트 Owner가 승인한 뒤 사용할 수 있습니다. 사람의 초대 수락만으로 AI 접근까지 승인되지는 않습니다.
+3. **본인이 관리자인 프로젝트:** 별도 요청 없이 접근할 수 있습니다.
+4. **멤버나 보기만으로 초대받은 프로젝트:** 해당 AI에서 **접근 요청**을 누릅니다. 관리자가 한 번 허락한 뒤 사용할 수 있습니다. 사람의 초대 수락만으로 AI 접근까지 승인되지는 않습니다.
 5. 승인 후 AI에게 프로젝트 목록을 다시 확인하도록 요청합니다. 키를 새로 발급할 필요는 없습니다.
 
-AI의 실제 권한은 **내 기능 권한 × 내 프로젝트 역할 × 승인된 AI 접근 범위** 안에서 정해집니다. 승인 요청으로 처리된 편집은 Owner 등 검토 권한자가 승인하기 전까지 적용되지 않습니다. Claude는 읽기만 하는 도구를 바로 쓰고, 그 밖의 도구는 실행 전에 묻습니다.
+AI의 실제 권한은 **내 기능 권한 × 내 프로젝트 역할 × 승인된 AI 접근 범위** 안에서 정해집니다. 검토 요청이 된 편집은 관리자나 멤버가 승인하기 전까지 적용되지 않습니다. Claude는 읽기만 하는 도구를 바로 쓰고, 그 밖의 도구는 실행 전에 묻습니다.
 
 ## 7. API 키가 필요한 경우만
 
@@ -176,6 +213,7 @@ API 키가 노출됐거나 더 쓰지 않는 AI는 **AI 연결 → AI 삭제**�
 - **Claude 앱**은 플러그인을 가져온 마켓플레이스에서 새 버전을 확인합니다. 바로 받으려면 **Customize → Plugins**에서 마켓플레이스의 **Update**를 누릅니다. 새 대화부터 새 지침을 씁니다.
 - **Codex**는 시작할 때 마켓플레이스를 확인해 플러그인을 새 버전으로 바꿉니다. 열려 있던 Codex는 다시 열면 새 버전을 씁니다(VS Code는 창 새로고침). 바뀌지 않으면 Codex 자체를 최신으로 올리세요.
 - **Claude Code**는 자동 업데이트를 한 번 켜 둡니다. 대화창에서 `/plugin` → Marketplaces → research-loop → Enable auto-update. Claude 계정으로 따라온 플러그인은 Claude 앱의 버전을 따라 다음 실행 때 바뀝니다.
+- **Gemini CLI**는 터미널에서 `gemini extensions update research-loop`을 실행한 뒤 다시 열면 새 버전을 씁니다.
 
 업데이트하려고 플러그인을 지우고 다시 설치하지 마세요. 다시 설치하면 로그인을 새로 해야 합니다. 로컬 폴더에서 설치한 플러그인(`research-loop@personal`)은 자동으로 바뀌지 않으니, 위의 마켓플레이스 설치로 한 번 옮깁니다.
 
@@ -183,7 +221,58 @@ API 키가 노출됐거나 더 쓰지 않는 AI는 **AI 연결 → AI 삭제**�
 
 웹사이트에서 로그아웃해도 AI 연결은 유지됩니다. 비밀번호를 바꾸거나 'AI 연결'에서 연결을 지우면 끊기고, 그때는 해당 환경에서 다시 로그인합니다.
 
-## 9. 연결이 안 될 때
+## 9. 바로 연결: 웹사이트에서 보내면 바로 답하게
+
+웹사이트의 대화창에서 보낸 요청은 맡긴 작업에 남고, 연결한 AI가 확인할 때 가져갑니다. **Research Loop Live** 플러그인을 한 번 설치해 두면, Claude Code, Codex, Gemini CLI가 켜져 있는 동안 보내는 즉시 답합니다. 휴대폰에서 보낸 요청도 같습니다.
+
+**Claude Code.** 대화창에서 `/plugin`을 열고 Research Loop Live를 설치합니다. 터미널에서는 이렇게 합니다.
+
+```sh
+claude plugin marketplace add jeongseokO/Research-Loop-Plugin
+claude plugin install research-loop-live@research-loop
+```
+
+**Codex.** 대화창에서 `/plugins`를 열고 Research Loop Live를 설치한 뒤, `/hooks`에서 Research Loop Live를 허용합니다. 플러그인의 스크립트가 바뀌면 Codex가 다시 묻습니다. 터미널에서는 이렇게 설치합니다.
+
+```sh
+codex plugin marketplace add jeongseokO/Research-Loop-Plugin --ref codex/public-release
+codex plugin add research-loop-live@research-loop
+```
+
+**Gemini CLI.** 위 4절의 확장을 먼저 설치한 뒤, 터미널에서 Research Loop Live 확장을 설치합니다.
+
+```sh
+gemini extensions install ~/.gemini/extensions/research-loop/plugins/research-loop-live/gemini
+```
+
+설치한 뒤 Claude Code, Codex, Gemini CLI를 새로 열면 1분쯤 뒤 켜집니다. 다음부터는 열기만 하면 됩니다.
+
+- 그 컴퓨터의 Claude Code, Codex, Gemini CLI가 위 절차대로 Research Loop에 연결되어 있어야 하고, Node 18 이상이 필요합니다. Windows의 Claude Code에는 Git for Windows가 있어야 합니다.
+- 내 구독으로 답합니다. API 키로 로그인한 CLI에서는 켜지지 않습니다.
+- 답할 때는 그 프로젝트의 폴더에서, 각 CLI에 정해 둔 권한대로 일합니다. 폴더는 그 컴퓨터에서 Research Loop을 쓰는 동안 저절로 익힙니다.
+- 터미널에서 물었을 허용은 웹사이트의 대화에서 묻습니다. 10분 안에 답이 없으면 거절합니다.
+- 웹사이트에서 허용하려면 그 기기를 컴퓨터와 한 번 페어링합니다. Claude Code나 Gemini CLI에서 `/research-loop-live:pair`, Codex에서 `$research-loop-live:pair`를 입력하고 나온 링크를 그 기기에서 여세요. 한 번 허용하면 8시간 동안은 다시 묻지 않습니다.
+- 한 번에 세 가지까지 함께 답합니다. 더 보내면 앞의 것이 끝나는 대로 이어서 합니다. 함께 하는 만큼 구독 사용량도 빨리 씁니다.
+- 웹사이트에서 취소하면 답하던 것도 몇 초 안에 멈춥니다.
+- Claude Code, Codex, Gemini CLI가 켜져 있는 동안만 듣습니다. 닫으면 답하던 것을 마치고 멈춥니다. Codex는 대화가 끝난 것을 알리는 데 30분까지 걸릴 수 있어 그동안 더 듣기도 합니다. 아예 끄려면 플러그인을 끕니다.
+- 대화창에는 아무것도 적지 않습니다. 한 일은 데이터 폴더의 `live-claude.log`, `live-codex.log`, `live-gemini.log`에 남습니다. Claude Code에서는 `~/.claude/plugins/data/research-loop-live-research-loop/`, Gemini CLI에서는 `~/.research-loop/live/`입니다.
+- 켜져 있는지는 웹사이트의 대화창과 **AI 연결**에 보입니다. 꺼져 있으면 보낸 요청 아래에 ‘연결 안됨’이라고 나오고, 그 옆의 ⓘ를 누르면 켜는 법이 나옵니다. 켜지 않은 때에는 AI에게 "Research Loop 맡긴 작업 확인해줘"라고 하면 그때 답합니다.
+
+**켜지지 않을 때.** 아래 줄은 같은 프로그램으로 로그인, Research Loop 연결, 세션 열기, 기다리기를 한 번씩 해 보고 어디서 막히는지 알려 줍니다.
+
+```sh
+curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check claude
+```
+
+**플러그인 없이 손으로 켜기.** 아래 줄을 실행해 둔 창이 열려 있는 동안 듣고, Ctrl+C로 멈춥니다.
+
+```sh
+curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - claude
+```
+
+두 줄 모두 `claude` 자리에 `codex`나 `gemini`를 쓰면 그 도구로 합니다. 손으로 켤 때 API 키로 로그인한 CLI로 답하게 하려면 줄 끝에 `--allow-api`를 붙입니다(요금이 나옵니다). Windows PowerShell에서는 `curl` 대신 `curl.exe`를 씁니다.
+
+## 10. 연결이 안 될 때
 
 | 증상 | 먼저 확인할 것 |
 | --- | --- |
@@ -200,5 +289,7 @@ API 키가 노출됐거나 더 쓰지 않는 AI는 **AI 연결 → AI 삭제**�
 | 로그인이 `Address in use (os error 98)`로 끝남 | 로그인을 받을 포트를 다른 프로그램이 쓰고 있음. 설정에 `mcp_oauth_callback_port`를 고정했다면 그 포트를 누가 쓰는지 `ss -ltnp`로 보고, 이번 로그인만 다른 포트로: `codex -c mcp_oauth_callback_port=5556 mcp login research-loop-plugin --no-browser` |
 | 'AI 연결'에 같은 AI가 여러 개 있음 | 다시 로그인할 때 **새 AI**로 승인한 연결입니다. 쓰지 않는 연결은 'AI 연결'에서 삭제하고, 다음 로그인부터는 쓰던 AI를 고름 |
 | 옛 지침·아이콘이 계속 보임 | Claude·Codex·Claude Code를 다시 열고 새 대화. 기존 대화의 지침은 남을 수 있음. Claude Code는 자동 업데이트가 켜져 있는지 확인 |
+| 바로 연결이 켜지지 않음 | 플러그인을 설치한 뒤 Claude Code나 Codex를 새로 열었는지, Codex는 `/hooks`에서 허용했는지 확인. 이유는 플러그인 데이터 폴더의 `live-claude.log`나 `live-codex.log`에 남음. 9번의 `check` 줄로 막힌 단계를 찾음. Node 18 이상인지 확인 |
+| 바로 연결을 켰는데 요청 아래에 ‘연결 안됨’이라고 나옴 | 요청을 받은 AI와 듣고 있는 AI가 서로 다른 연결. 입력창의 AI 이름을 눌러 ‘듣는 중’인 AI로 바꾼 뒤 다시 부탁하거나, ‘연결 안됨’ 옆 ⓘ를 눌러 요청을 받은 AI에 플러그인 설치 |
 
 문의할 때는 사용한 도구·버전, 실패한 단계, 오류 문구를 알려주세요. API 키·OAuth 토큰·비밀번호·비공개 연구 내용은 보내지 마세요. [지원 문의](mailto:jeongseok0112@gmail.com)

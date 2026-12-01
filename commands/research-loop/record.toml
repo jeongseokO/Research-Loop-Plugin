@@ -1,0 +1,10 @@
+description = "Record the experiment just run in this repository as a Research Loop experiment page — runs, settings, results table and bottom line"
+prompt = """
+Record in Research Loop the experiment the user ran here: "{{args}}".
+
+1. Read the result files, logs and configs named above (ask which if none are named). Use the values as written in those files; never type numbers from memory. Do not start new runs or recursive scans of large folders.
+2. Use the linked project (`.research-loop.json`) or ask. `query_research_objects` with `type:"experiment"` for a page testing the same question: prefer updating it, and ask before creating a new page. Read `get_guide(topic:record, type:experiment)` and `get_guide(topic:writing)` core, then evidence.
+3. Write the question tested and what changed between conditions, a run inventory including failed or excluded runs, a results table with `table.chart`, and `fields.summary` (bottom line, verdict, evidence IDs). Put session run commands/commits in `report_implementation` (projects group) or a final `## 재현 정보` section for user-run commands.
+4. Save the smallest change with `patch_research_page` at its read revision (or `create_research_object` then `save_research_page`), sending `summary` in the same call.
+5. Call `record_result_meaning` (questions group) once for the question tested, and report applied versus proposed, the page title, and anything left unrecorded.
+"""

@@ -2,6 +2,53 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.1 — 2026-12-01
+
+The fixes 2.0.0 needed to go out. Opening the speaker's window no longer ends a show, and F brings the show back to full screen. ⌘K's search stays open when it is pressed right after a conversation closes. A show on a phone held upright keeps the speaker's notes under the slide again, a long backlink no longer widens a page on a narrow screen, and a moved plan's long name is shortened to three lines in a schedule proposal.
+
+- 발표자 보기: 발표 중에 발표자 창을 열어도 발표가 끝나지 않습니다. 전체 화면에서 빠지면 F로 다시 들어갑니다.
+- ⌘K: 대화를 닫자마자 눌러도 검색 창이 닫히지 않습니다.
+- 휴대폰을 세워 발표하면 슬라이드 아래에 발표자 메모가 다시 보입니다.
+- 좁은 화면에서 긴 백링크 제목이 페이지를 넓히지 않고 말줄임으로 끝납니다.
+- 일정 제안에서 옮겨진 계획의 긴 이름이 세 줄까지만 보입니다.
+- 내부: 2.0.0의 검사(데이터베이스 테스트, Edge Function 형식 검사, 함수 스냅숏, 화면 테스트, 첫 화면 무게 예산)를 2.0.0에 맞췄습니다.
+
+## 2.0.0 — 2026-12-01
+
+A new Research Loop. The start window greets you with one box that asks your AI, today in order and the open questions. 바로 연결 sends what you ask on the website to your own Claude Code, Codex or Gemini CLI, several requests at once, with a ring for your plan's usage. Memos are threads that call teammates or the AI with @. Sign in with Google or a passkey, with three roles. Decks present like PowerPoint, an explainer can be redrawn as steps, layers, a hub, cards or a timeline, and the schedule board takes the AI's proposals.
+
+- 시작 창: 인사, AI에게 부탁하는 상자 하나, 오늘 할 일 순서, 남은 질문만 둡니다. 상자를 누르면 그 자리가 대화가 됩니다.
+- 왼쪽 목록은 일곱 줄입니다. 홈과 일정, 그리고 프로젝트 아래 연구, 노트, 논문 읽기, 발표. 폭을 끌어 바꾸고 프로젝트를 접을 수 있습니다.
+- 다섯 가지 화면 모양을 설정에서 고릅니다. 모양마다 밝은 화면과 어두운 화면이 있습니다.
+- 바로 연결: 웹사이트에서 부탁한 일을 내 컴퓨터의 Claude Code, Codex, Gemini CLI가 바로 받아 프로젝트 폴더에서 합니다. 한 번에 세 가지까지 하고, 무엇을 하는지 한두 마디로 보여 줍니다. 허락이 필요한 일은 웹사이트에서 페어링한 패스키로 허용합니다.
+- AI 사용량 링: 보내기 옆 두 겹 고리가 5시간 한도와 이번 주 한도를 보여 줍니다. 마우스를 올리면 몇 퍼센트인지, 언제 다시 차는지 나옵니다.
+- AI 대화: 대화에 이름을 붙이고, 고정하고, 치워 두고, 다시 찾습니다. 파일을 함께 보내고, 한 번에 복사하고, 내 말을 고쳐 다시 보냅니다.
+- 메모는 모두 스레드입니다. 누구에게 보내는지 적고, @로 동료와 AI를 부르고, 끝나면 해결로 닫습니다. 읽지 않은 메모에는 점이 붙고, 메모에서 바로 할 일을 만듭니다.
+- 로그인: Google과 패스키로 로그인합니다. 역할은 관리자, 멤버, 보기만 셋입니다. 중요한 설정을 바꾸기 전에는 두 시간에 한 번 다시 확인합니다. 누구나 여는 링크는 끝낼 수 있고, 몇 번 열렸는지 보여 줍니다.
+- 이름은 성과 이름을 나눠 적습니다. AI는 그 사람이 불리는 이름으로 부릅니다.
+- 일정: 할 일을 표로 보고, 주간 보드에서 카드를 끌어 옮깁니다. AI가 낸 일정 제안은 받아들이거나 고쳐서 넣습니다.
+- 할 일 진행 기록: AI가 한 일과 나온 결과를 차례로 남깁니다.
+- 노트: 본문 전체를 검색하고, 문맥이 보이는 백링크와 버전 미리보기, 복원이 있습니다.
+- 논문 읽기: 수식 기호 풀이, 인용 미리보기, 용어집, 한 번 눌러 묻기, AI 읽기 메모가 생겼습니다. 용어 밑줄은 단락마다 처음 한 번만 옅게 긋습니다.
+- 발표: 발표를 시작하면 전체 화면, Esc를 누르면 편집으로 돌아옵니다. 편집기 머리는 한 줄이고, 발표자 메모는 막대를 끌어 크기를 바꿉니다. 짧은 목록 장은 강조색 띠로 그립니다.
+- 도해: 모양 다섯 가지(선, 카드, 채움, 손그림, 흑백) 가운데 고르고, 같은 내용을 흐름, 관계, 나무, 타임라인, 순환, 단계, 층, 중심, 목록으로 바꿔 그립니다. 다른 표현은 AI를 다시 부르지 않고 바로 그립니다. 부품마다 AI에게 부탁할 수 있고, 발표의 도해에는 단계 번호가 붙습니다.
+- AI 지침: 기록을 E1, R2 같은 번호가 아니라 무엇을 하는지로 부릅니다. Gemini CLI와 Antigravity에서도 플러그인을 씁니다.
+
+## 0.136.0 — 2026-11-27
+
+Lists, versions and PDF for decks. In a slide's box, a dash or a number and a space start a list, Enter goes on to the next item, and Tab and Shift+Tab move items in and out, up to three levels; the slide, the PDF and PowerPoint keep it as a real list. Version history shows a deck's saves: look at any earlier one and restore it in one step that undo takes back. Export offers PDF beside PowerPoint, through the browser's print window. A phone held upright shows the slide at the top, with the speaker's notes and the next slide below.
+
+- 목록을 쓰는 대로: 슬라이드 글 상자(캔버스에서 바로 고칠 때와 오른쪽 칸)에서 줄 맨 앞에 `-`나 `*`를 치고 띄어 쓰면 • 목록, `1.`을 치고 띄어 쓰면 번호 목록이 됩니다. Enter를 누르면 다음 항목이 붙고, 빈 항목에서 Enter를 누르면 목록이 끝납니다. Shift+Enter는 줄만 바꾸고, 항목 맨 앞의 Backspace는 기호만 지웁니다.
+- Tab과 Shift+Tab: 목록 항목을 한 단계씩 들이고 냅니다. 세 단계까지, 여러 줄을 골라 한꺼번에도 됩니다. 들여 쓴 빈 항목에서 Enter를 누르면 한 단계 밖으로 나옵니다. 번호 목록 안의 하위 항목은 작은 기호로 그리고, 바깥 번호는 그 아래 항목을 건너 이어 셉니다.
+- 고쳐도 목록으로 남습니다. 전에는 목록을 한 번 고치면 • 글자가 든 문단이 되어, 긴 항목의 둘째 줄이 들여 써지지 않고 PowerPoint에서도 글머리 기호가 아니었습니다. 이제 슬라이드, PDF, PowerPoint 모두 진짜 목록이고, PowerPoint에서는 단계까지 그대로입니다. 발표자 메모에서도 Enter로 `-`와 번호가 이어집니다.
+- 페이지의 들여 쓴 목록도 '발표로 만들기'에서 단계가 그대로 갑니다. 단계는 페이지 목록과 같은 방식(한 단계에 두 칸)으로 저장하고, 한 장에 들어갈 항목 수는 바깥 항목으로 셉니다. 다음 장으로 넘어가는 목록은 항목과 그 아래 항목을 함께 옮깁니다.
+- 버전 기록: 저장한 덱의 위쪽 버전 기록을 누르면 오른쪽에 저장한 판이 시간, 고친 사람과 함께 나옵니다. 10분 넘게 쉬었거나 30분이 지나면 판이 나뉩니다. 하나를 고르면 그 판을 읽기 전용으로 보고, 지금과 다른 장에는 '바뀜'이 붙습니다. 이 판으로 되돌리기는 실행 취소 한 번으로 돌아오는 한 단계이고, 지워지는 판은 없습니다. 열어 둔 동안 다른 사람이나 AI가 저장한 판도 곧 붙습니다.
+- PDF: PPTX 내보내기가 내보내기 메뉴가 되어 PowerPoint와 PDF를 고릅니다. PDF는 브라우저 인쇄 창에서 'PDF로 저장'을 고르면 한 장에 한 쪽, PowerPoint 와이드 크기로 나옵니다. 글자는 그림이 아니라 글자로 남습니다. ChatGPT와 Claude 패널에서는 PowerPoint만 나옵니다.
+- 폰을 세워 들고 발표하면 슬라이드가 위에 붙고, 아래에 이 장의 발표자 메모와 다음 장이 나옵니다. 공유 링크로 보는 사람에게는 다음 장만 나옵니다. 가로 화면, 넓은 화면, 글로 보기는 그대로입니다.
+- 캔버스에서 바로 쓰다가 글이 길어져 배치가 바뀌면(빈 그림 칸 옆으로 글이 옮겨 갈 때) 선택 테두리와 클릭 자리가 예전 자리에 남던 문제를 고쳤습니다. 이제 글과 같이 옮겨 갑니다.
+- 페이지 도구의 '발표 제작 (PPTX)'는 '발표로 만들기'가 됐습니다.
+- 데이터베이스 단계는 없습니다. 사이트와 함께 research-loop-mcp 함수를 다시 올립니다. AI가 덱을 만들 때 슬라이드 글을 재는 코드가 같이 바뀌었기 때문입니다. 올리는 순서는 상관없습니다.
+
 ## 0.135.0 — 2026-11-26
 
 Edit a deck together. A saved deck saves itself, and every window on it sees the others' changes as they are typed; what a teammate or an AI writes elsewhere merges into the deck on screen without moving the slide or the caret, and where two people change the same words, yours stay and theirs are one press away. The header shows who is here and the strip where; a box being typed in is held for its typist. A deck's author can open it to every Editor. Slides take comments, for everyone or yourself. An AI's one-slide edit lands while people work.

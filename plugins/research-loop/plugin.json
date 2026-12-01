@@ -1,0 +1,18 @@
+{
+  "name": "research-loop",
+  "displayName": "Research Loop",
+  "version": "2.0.1",
+  "description": "Connect Antigravity to Research Loop: read and edit research pages, record experiments and results, propose schedules, draw method figures and charts, and handle queued AI requests.",
+  "logo": "assets/icon.png",
+  "author": {
+    "name": "오정석",
+    "url": "https://airesearchloop.com"
+  },
+  "homepage": "https://airesearchloop.com",
+  "repository": "https://github.com/jeongseokO/Research-Loop-Plugin",
+  "suggestedPrompts": [
+    "Check my Research Loop account and active projects",
+    "Summarize where my linked research project stands",
+    "Propose a realistic plan for my schedule this week"
+  ]
+}

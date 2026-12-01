@@ -1,0 +1,9 @@
+description = "Explain a method from this codebase (or a Research Loop method page) as a step-by-step explainer on its method page"
+prompt = """
+Explain "{{args}}" with an explainer and concise surrounding interpretation on its Research Loop method page.
+
+1. Read the implementation the user named (or find it narrowly) until you can name each component, what passes between them and in what order. Mark what the code does not settle as unknown.
+2. Use the linked project (`.research-loop.json`) or ask; `query_research_objects` with `type:"method"`; `get_research_page` (outline, then the 작동 원리 section). Ask before creating a method page.
+3. Build the explainer with `get_guide(topic:writing, section:explainer)`: 3-7 steps, each one change the reader should notice, using the names in the code and paper.
+4. Place it under 작동 원리 with `patch_research_page`, with its caption and nearby interpretation connecting visible changes to the method and its limits. Reply with the essential reading, what remains unverified, the page link, and whether the save was applied or proposed.
+"""

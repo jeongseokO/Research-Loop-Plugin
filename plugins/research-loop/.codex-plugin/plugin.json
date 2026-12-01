@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "0.135.0",
+  "version": "2.0.1",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Edit a deck together. A saved deck saves itself, and every window on it sees the others' changes as they are typed; what a teammate or an AI writes elsewhere merges into the deck on screen without moving the slide or the caret, and where two people change the same words, yours stay and theirs are one press away. The header shows who is here and the strip where; a box being typed in is held for its typist. A deck's author can open it to every Editor. Slides take comments, for everyone or yourself. An AI's one-slide edit lands while people work.",
+        "release_notes": "The fixes 2.0.0 needed to go out. Opening the speaker's window no longer ends a show, and F brings the show back to full screen. ⌘K's search stays open when it is pressed right after a conversation closes. A show on a phone held upright keeps the speaker's notes under the slide again, a long backlink no longer widens a page on a narrow screen, and a moved plan's long name is shortened to three lines in a schedule proposal.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
