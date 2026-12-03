@@ -223,7 +223,7 @@ Signing out of the website keeps your AI connections. Changing your password or 
 
 ## 9. Live connection: answered the moment you send from the website
 
-A request sent from the website's conversation is kept under AI tasks, and a connected AI takes it when it checks. Install the **Research Loop Live** plugin once, and your own Claude Code, Codex or Gemini CLI answers the moment you send, for as long as it is open. A request sent from your phone is answered the same way.
+Research Loop Live delivers requests from the website or a phone to the AI you select. First connect Claude Code, Codex or Gemini CLI to Research Loop on the computer that holds the project folder. For remote work, install and sign in on that server.
 
 **Claude Code.** Open `/plugin` in a conversation and install Research Loop Live. From a terminal:
 
@@ -245,20 +245,20 @@ codex plugin add research-loop-live@research-loop
 gemini extensions install ~/.gemini/extensions/research-loop/plugins/research-loop-live/gemini
 ```
 
-Open Claude Code, Codex or Gemini CLI anew after installing, and it is on about a minute later. From then on, opening it is all it takes.
+Reopen the AI client once. In **Settings → AI connections**, check that the computer is listening. The chat composer also shows the connection before you send.
 
 - Claude Code, Codex or Gemini CLI on that computer has to be connected to Research Loop as described above, and Node 18 or later is needed. On Windows, Claude Code needs Git for Windows.
 - It answers with your own subscription. It does not turn on in a CLI signed in with an API key.
 - It works in the project's folder, with the permissions you set in that CLI. It learns each project's folder as you use Research Loop on that computer.
 - What the CLI would ask you at the terminal is asked in the website's conversation instead. With no answer in ten minutes, it declines.
 - To allow from the website, pair that device with the computer once: type `/research-loop-live:pair` in Claude Code or Gemini CLI, or `$research-loop-live:pair` in Codex, and open the link it prints on that device. After you allow, it does not ask again for eight hours.
-- It answers up to three requests at once; a fourth waits until one of them is done. Your subscription's usage is spent that much faster.
+- In **Settings → AI connections**, set the number of simultaneous sessions for each computer to 1, 2, 3, 5, 8 or unlimited. The default is three. Queued requests begin as slots become available.
 - Cancelling a request on the website stops its answer within a few seconds.
-- It listens only while Claude Code, Codex or Gemini CLI is open. When you close it, it finishes what it is answering and stops. Codex can take up to 30 minutes to say that a conversation ended, and it may listen that much longer. To turn it off for good, disable the plugin.
+- To close a remote terminal, turn on **Keep listening on this computer after closing the terminal**. You can close your laptop while the server stays awake and online. Reopen the AI client once after a server restart. Stop the listener in **AI connections**.
 - It writes nothing into your conversation. What it did is in `live-claude.log`, `live-codex.log` or `live-gemini.log` in the data folder. For Claude Code that is `~/.claude/plugins/data/research-loop-live-research-loop/`, and for Gemini CLI `~/.research-loop/live/`.
-- The website's conversation and **AI connections** show whether it is on. While it is off, a request you send says “Not connected” under it, and the ⓘ beside that shows how to turn it on. When it is off, say "Check my Research Loop tasks" to the AI and it answers then.
+- The conversation shows the latest activity. A percentage appears when the Agent reports progress. With the default settings, work continues past 30 minutes.
 
-**If it does not turn on.** The line below tries the sign-in, the Research Loop connection, opening a session and waiting once each with the same program, and says where it stops.
+**Troubleshooting.** Try the pairing command inside your AI client. An old Node installation reports its version and executable. If MCP authentication fails, sign in to Research Loop in the client on the same server. For more detail, this optional diagnostic checks each stage.
 
 ```sh
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check claude

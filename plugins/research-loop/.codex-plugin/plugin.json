@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.1",
+  "version": "2.0.5",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "The fixes 2.0.0 needed to go out. Opening the speaker's window no longer ends a show, and F brings the show back to full screen. ⌘K's search stays open when it is pressed right after a conversation closes. A show on a phone held upright keeps the speaker's notes under the slide again, a long backlink no longer widens a page on a narrow screen, and a moved plan's long name is shortened to three lines in a schedule proposal.",
+        "release_notes": "Ask AI about the current page, follow long-running conversations, and find starred research records. You can drag a task into view on the schedule board and read paper annotations beside the passage they explain, even on a slow connection.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

@@ -1,19 +1,19 @@
 # Research Loop Live
 
-What you ask on the [Research Loop](https://airesearchloop.com) website is answered at once by your own Claude Code, Codex or Gemini CLI, for as long as it is open. Nothing is pasted into a terminal: this plugin tells a small listener when a session starts and when it ends, and which folder each Research Loop project is used in.
+Research Loop Live delivers a request from the [Research Loop](https://airesearchloop.com) website or phone to your own Claude Code, Codex or Gemini CLI. Install it on the computer where your research files live.
 
 It answers through the Research Loop connection the CLI already has (the Research Loop plugin, or a connection you added yourself), so install it beside that one. It does nothing in Claude chat or ChatGPT.
 
 ## Install
 
-Claude Code:
+In Claude Code, open `/plugin` and choose **Research Loop Live**. The terminal equivalent is below.
 
 ```sh
 claude plugin marketplace add jeongseokO/Research-Loop-Plugin
 claude plugin install research-loop-live@research-loop
 ```
 
-Codex:
+In Codex, use `/plugins` to install **Research Loop Live**. The terminal equivalent is below.
 
 ```sh
 codex plugin marketplace add jeongseokO/Research-Loop-Plugin --ref codex/public-release
@@ -28,30 +28,30 @@ Gemini CLI (after installing the Research Loop extension):
 gemini extensions install ~/.gemini/extensions/research-loop/plugins/research-loop-live/gemini
 ```
 
-Start a new session. About a minute later the website says that AI is listening (듣는 중). Requests sent from a phone are answered the same way.
+Reopen the AI client and look for **Listening** beside the AI in the website’s composer. To approve actions from your phone, enter `/research-loop-live:pair` in Claude Code or Gemini CLI, or `$research-loop-live:pair` in Codex, then open the link on the phone.
 
 ## What it runs
 
-Three hooks, one line each (`claude/hooks.json`, `codex/hooks.json`): when a session starts and when it ends they run `scripts/live-auto.mjs`, and after a Research Loop tool runs, it notes the folder that project is used in. The first session starts one listener on the computer. The listener goes when the last session is gone, after it has finished an answer it was on. The listener itself is `scripts/live.mjs`, the same file the site serves at `/live.mjs`.
+The plugin starts a listener on that computer and learns the project folder when you use Research Loop there. In **Settings → AI connections**, choose the computer and enable background listening to keep answering after the last terminal closes. A remote server must stay awake and online. After the server restarts, open the AI client once to start listening again.
 
-- Each request is one turn of your own CLI (Claude Code hosted as the Agent SDK hosts it, or Codex's app-server), signed in as you are. It runs on your subscription and never on an API key.
+- Each request runs as a turn in the selected CLI. Use the computer’s session setting to run 1, 2, 3, 5, 8 or unlimited turns at once. The default is three. A long turn can continue beyond 30 minutes.
 - A turn works in its project's folder, with the permissions you set in the CLI. What the CLI would ask you at the terminal is asked on the website; with no answer in ten minutes, it declines.
-- A 허용 (allow) counts only when a passkey on a device you paired with this computer signed it. To pair one, type `/research-loop-live:pair` in Claude Code or `$research-loop-live:pair` in Codex and open the link it prints on that device.
-- It prints nothing into your session. What it would have said is in `live-claude.log` or `live-codex.log` in the plugin's data folder (for Claude Code, `~/.claude/plugins/data/research-loop-live-research-loop/`).
-- It keeps three things in that folder, readable by you alone: a lock, a note for each open session, and its listening ticket for the 12 hours the ticket lives. The ticket can learn that a request waits and say that a turn ended. It cannot read or write research.
+- Approval on the website requires a device paired to that computer.
+- Diagnostic logs are named `live-claude.log`, `live-codex.log` or `live-gemini.log` in the plugin’s data folder.
+- The plugin keeps its installation ID, settings, locks, session markers and a 12-hour listening ticket in its private data folder. The ticket lets the listener learn that a request is waiting and report whether its turn ended.
 - In `~/.research-loop/live`, also readable by you alone, it keeps the passkeys this computer paired, the pairing links it printed (a day each) and each project's folder. Claude Code and Codex share it.
 - It starts nothing in a headless run, in a session on the web, or inside its own turns, and it starts no turn in its first minute.
 - It talks to `airesearchloop.com` and to nothing else.
 
 ## Turn it off
 
-Disable or uninstall the plugin. A listener that is running stops when you close the CLI.
+In **AI connections**, stop listening on the computer. Disable or uninstall the plugin there to prevent it starting with a new session.
 
 ## What it needs
 
 Node 18 or later on your `PATH`. On Windows, Claude Code needs Git for Windows.
 
-If it does not listen, read the log. To try each step by hand and see which one fails:
+Pairing and hooks check the version of Node used by the AI client. When that version is too old, the message identifies the version and executable. For an MCP handshake error, check the connection in the client on the same computer. For a step-by-step diagnostic, run the command below with `claude`, `codex` or `gemini`.
 
 ```sh
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check claude

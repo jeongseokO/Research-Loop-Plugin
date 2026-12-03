@@ -25,7 +25,7 @@
       "name": "research-loop-live",
       "source": "./plugins/research-loop-live",
       "displayName": "Research Loop Live",
-      "description": "Answers what you ask on the Research Loop website while Claude Code is open: each answer is one turn in the project's folder, on your own subscription and with the permissions you set in Claude Code. What it would ask you is asked on the website. It stops when you close Claude Code.",
+      "description": "Answer Research Loop requests in the project's folder with your Claude Code subscription and permissions. Enable background listening in Research Loop to keep answering after you close the terminal.",
       "category": "productivity",
       "tags": [
         "research",

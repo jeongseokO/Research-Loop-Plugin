@@ -1,7 +1,7 @@
 {
   "name": "research-loop",
   "displayName": "Research Loop",
-  "version": "2.0.1",
+  "version": "2.0.5",
   "description": "Connect Antigravity to Research Loop: read and edit research pages, record experiments and results, propose schedules, draw method figures and charts, and handle queued AI requests.",
   "logo": "assets/icon.png",
   "author": {

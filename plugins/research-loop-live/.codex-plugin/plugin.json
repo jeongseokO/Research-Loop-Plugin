@@ -1,7 +1,7 @@
 {
   "name": "research-loop-live",
-  "version": "1.0.0",
-  "description": "Answers what you ask on the Research Loop website while Codex is open, as one turn in the project's folder on your own ChatGPT plan, and stops when Codex closes.",
+  "version": "2.0.5",
+  "description": "Answer Research Loop requests in the project's folder with Codex on your ChatGPT plan. Enable background listening in Research Loop to keep answering after you close the terminal.",
   "author": {
     "name": "오정석"
   },
@@ -15,8 +15,8 @@
   "skills": "./codex/skills/",
   "interface": {
     "displayName": "Research Loop Live",
-    "shortDescription": "Answer website requests while Codex is open",
-    "longDescription": "Hooks tell a small listener when a Codex session starts and ends, and which folder each Research Loop project is used in. While a session is open, a request sent from the Research Loop website is answered at once by one Codex turn in that project's folder, on your own ChatGPT plan and with the permissions you set in Codex. What Codex would ask you at the terminal is asked on the website instead; to allow from a device, pair it once with $research-loop-live:pair. Nothing listens once Codex is closed.",
+    "shortDescription": "Answer Research Loop requests with Codex",
+    "longDescription": "Each request opens a Codex turn in the project's folder with your ChatGPT plan and Codex permissions. Pair the computer once with $research-loop-live:pair to answer permission prompts on the website. Under AI connections, enable background listening on a remote server to keep answering after you disconnect.",
     "developerName": "JUNGSUK OH",
     "category": "Productivity",
     "websiteURL": "https://airesearchloop.com",

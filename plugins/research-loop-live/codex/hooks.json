@@ -5,8 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"$PLUGIN_ROOT/scripts/live-auto.mjs\" enter codex",
-            "commandWindows": "node \"$env:PLUGIN_ROOT/scripts/live-auto.mjs\" enter codex",
+            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"$PLUGIN_ROOT/scripts/live-node.cjs\" enter codex",
+            "commandWindows": "node \"$env:PLUGIN_ROOT/scripts/live-node.cjs\" enter codex",
             "timeout": 10
           }
         ]
@@ -18,8 +18,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"$PLUGIN_ROOT/scripts/live-auto.mjs\" saw codex",
-            "commandWindows": "node \"$env:PLUGIN_ROOT/scripts/live-auto.mjs\" saw codex",
+            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"$PLUGIN_ROOT/scripts/live-node.cjs\" saw codex",
+            "commandWindows": "node \"$env:PLUGIN_ROOT/scripts/live-node.cjs\" saw codex",
             "async": true,
             "timeout": 10
           }
@@ -31,8 +31,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"$PLUGIN_ROOT/scripts/live-auto.mjs\" leave codex",
-            "commandWindows": "node \"$env:PLUGIN_ROOT/scripts/live-auto.mjs\" leave codex",
+            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"$PLUGIN_ROOT/scripts/live-node.cjs\" leave codex",
+            "commandWindows": "node \"$env:PLUGIN_ROOT/scripts/live-node.cjs\" leave codex",
             "timeout": 3
           }
         ]

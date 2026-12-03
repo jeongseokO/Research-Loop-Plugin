@@ -2,6 +2,38 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.5 — 2026-12-03
+
+Ask AI about the current page, follow long-running conversations, and find starred research records. You can drag a task into view on the schedule board and read paper annotations beside the passage they explain, even on a slow connection.
+
+- 일정 보드의 가장자리까지 카드를 끌어도 화면에 보이는 열에 놓을 수 있습니다.
+- 논문을 열 때 글꼴이 늦게 도착해도 여백의 설명이 첫 화면부터 해당 문장 옆에 표시됩니다.
+- 페이지를 열 때 수식 그래프를 같은 크기로 두 번 그리던 작업을 줄였습니다.
+
+## 2.0.4 — 2026-12-03
+
+Ask AI about the page you are reading, follow updates from long-running tasks, and star research records to find them again. The page, memos, and contents controls now keep their positions while memo counts load.
+
+- 연구 기록을 읽는 중에 메모 수가 도착해도 페이지·메모·목차 버튼이 같은 자리에 있습니다.
+
+## 2.0.3 — 2026-12-03
+
+Ask AI about the page you are reading, follow a long-running task from chat, and save research records to your personal favorites. This release includes the 2.0.2 workspace changes and fixes the Google Calendar functions’ dependency on the research document type used in chat replies.
+
+- 페이지에서 AI 대화를 열고, 긴 작업의 중간 소식을 보고, 연구 기록에 별을 표시할 수 있습니다.
+- Google Calendar 연동이 구조화된 AI 답변과 함께 빌드되도록 공용 타입 경로를 바로잡았습니다.
+- 작은 화면에서 즐겨찾기 버튼과 일정 예시를 읽기 쉽게 다듬었습니다. 도해 너비가 바뀌어도 키보드로 읽던 위치를 유지합니다.
+
+## 2.0.2 — 2026-12-03
+
+Ask AI about the page you are reading in a desktop side panel or mobile sheet. Follow Codex’s updates as it works and open figures from a reply at their source. Chat supports Markdown, code and research blocks. The Live plugin checks Node compatibility, explains connection failures and supports long-running work in background sessions. You can set concurrency per computer and review proposed diagram changes. Project sync and AI cache checks need fewer database reads and writes.
+
+- 보고 있는 페이지에서 도해 수정 제안과 연구 질문을 대화로 주고받습니다.
+- AI가 읽거나 작성 중인 작업과 중간 발언을 확인하고, 답변 안에서 코드와 연구 그림을 열어볼 수 있습니다.
+- Codex, Claude Code, Gemini CLI 연결 방법과 상태를 확인하고 컴퓨터별 동시 작업 수를 설정할 수 있습니다.
+- 편집기의 블록 메뉴, 표, 날짜, 프로젝트 일정과 기록, 발표 템플릿과 휴대폰 리모컨을 개선했습니다.
+- 유휴 Live 확인과 프로젝트 동기화에서 반복되던 데이터베이스 작업을 줄였습니다.
+
 ## 2.0.1 — 2026-12-01
 
 The fixes 2.0.0 needed to go out. Opening the speaker's window no longer ends a show, and F brings the show back to full screen. ⌘K's search stays open when it is pressed right after a conversation closes. A show on a phone held upright keeps the speaker's notes under the slide again, a long backlink no longer widens a page on a narrow screen, and a moved plan's long name is shortened to three lines in a schedule proposal.

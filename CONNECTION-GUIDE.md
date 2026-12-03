@@ -223,7 +223,7 @@ API 키가 노출됐거나 더 쓰지 않는 AI는 **AI 연결 → AI 삭제**�
 
 ## 9. 바로 연결: 웹사이트에서 보내면 바로 답하게
 
-웹사이트의 대화창에서 보낸 요청은 맡긴 작업에 남고, 연결한 AI가 확인할 때 가져갑니다. **Research Loop Live** 플러그인을 한 번 설치해 두면, Claude Code, Codex, Gemini CLI가 켜져 있는 동안 보내는 즉시 답합니다. 휴대폰에서 보낸 요청도 같습니다.
+웹사이트나 휴대폰에서 대화를 보내면 Research Loop Live가 선택한 AI에게 전달합니다. 연구 폴더가 있는 컴퓨터에서 Claude Code, Codex 또는 Gemini CLI의 Research Loop 연결을 먼저 마쳐 주세요. 원격 서버를 쓰면 아래 설치와 로그인을 그 서버에서 진행합니다.
 
 **Claude Code.** 대화창에서 `/plugin`을 열고 Research Loop Live를 설치합니다. 터미널에서는 이렇게 합니다.
 
@@ -245,20 +245,20 @@ codex plugin add research-loop-live@research-loop
 gemini extensions install ~/.gemini/extensions/research-loop/plugins/research-loop-live/gemini
 ```
 
-설치한 뒤 Claude Code, Codex, Gemini CLI를 새로 열면 1분쯤 뒤 켜집니다. 다음부터는 열기만 하면 됩니다.
+설치한 AI 앱을 한 번 다시 열고 웹사이트의 **설정 → AI 연결**에서 해당 컴퓨터가 듣는 중인지 확인합니다. 채팅 입력창에서도 보내기 전에 연결 상태를 볼 수 있습니다.
 
 - 그 컴퓨터의 Claude Code, Codex, Gemini CLI가 위 절차대로 Research Loop에 연결되어 있어야 하고, Node 18 이상이 필요합니다. Windows의 Claude Code에는 Git for Windows가 있어야 합니다.
 - 내 구독으로 답합니다. API 키로 로그인한 CLI에서는 켜지지 않습니다.
 - 답할 때는 그 프로젝트의 폴더에서, 각 CLI에 정해 둔 권한대로 일합니다. 폴더는 그 컴퓨터에서 Research Loop을 쓰는 동안 저절로 익힙니다.
 - 터미널에서 물었을 허용은 웹사이트의 대화에서 묻습니다. 10분 안에 답이 없으면 거절합니다.
 - 웹사이트에서 허용하려면 그 기기를 컴퓨터와 한 번 페어링합니다. Claude Code나 Gemini CLI에서 `/research-loop-live:pair`, Codex에서 `$research-loop-live:pair`를 입력하고 나온 링크를 그 기기에서 여세요. 한 번 허용하면 8시간 동안은 다시 묻지 않습니다.
-- 한 번에 세 가지까지 함께 답합니다. 더 보내면 앞의 것이 끝나는 대로 이어서 합니다. 함께 하는 만큼 구독 사용량도 빨리 씁니다.
+- **설정 → AI 연결**에서 컴퓨터별 동시 세션 수를 1, 2, 3, 5, 8 또는 무제한으로 정합니다. 기본은 3개이며 자리가 나면 다음 요청이 시작됩니다.
 - 웹사이트에서 취소하면 답하던 것도 몇 초 안에 멈춥니다.
-- Claude Code, Codex, Gemini CLI가 켜져 있는 동안만 듣습니다. 닫으면 답하던 것을 마치고 멈춥니다. Codex는 대화가 끝난 것을 알리는 데 30분까지 걸릴 수 있어 그동안 더 듣기도 합니다. 아예 끄려면 플러그인을 끕니다.
+- 원격 서버의 터미널을 닫으려면 **터미널을 닫아도 이 컴퓨터에서 계속 듣기**를 켭니다. 서버가 깨어 있고 네트워크가 연결되어 있으면 노트북을 닫아도 됩니다. 서버 재시작 뒤에는 AI 앱을 한 번 다시 엽니다. **AI 연결**에서 수신을 중지할 수 있습니다.
 - 대화창에는 아무것도 적지 않습니다. 한 일은 데이터 폴더의 `live-claude.log`, `live-codex.log`, `live-gemini.log`에 남습니다. Claude Code에서는 `~/.claude/plugins/data/research-loop-live-research-loop/`, Gemini CLI에서는 `~/.research-loop/live/`입니다.
-- 켜져 있는지는 웹사이트의 대화창과 **AI 연결**에 보입니다. 꺼져 있으면 보낸 요청 아래에 ‘연결 안됨’이라고 나오고, 그 옆의 ⓘ를 누르면 켜는 법이 나옵니다. 켜지 않은 때에는 AI에게 "Research Loop 맡긴 작업 확인해줘"라고 하면 그때 답합니다.
+- 답변 중에는 최근 활동이 대화에 표시됩니다. 퍼센트는 Agent가 직접 진행률을 보냈을 때 표시합니다. 기본 설정에서 30분이 지나도 작업은 계속됩니다.
 
-**켜지지 않을 때.** 아래 줄은 같은 프로그램으로 로그인, Research Loop 연결, 세션 열기, 기다리기를 한 번씩 해 보고 어디서 막히는지 알려 줍니다.
+**연결 문제 찾기.** 먼저 AI 앱의 페어링 명령을 실행합니다. Node가 오래되었으면 실제 버전과 실행 경로가 표시됩니다. MCP 인증 오류가 나오면 같은 서버의 AI 앱에서 Research Loop에 다시 로그인하고 연결을 확인합니다. 상세 진단이 필요한 경우 아래 명령으로 막힌 단계를 볼 수 있습니다.
 
 ```sh
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check claude

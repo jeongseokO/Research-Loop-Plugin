@@ -1,5 +1,5 @@
 {
   "name": "research-loop-live",
-  "version": "1.0.0",
-  "description": "Answers what you ask on the Research Loop website while Gemini CLI is open: each answer is one turn in the project's folder, on your own subscription and with the permissions you set in Gemini CLI."
+  "version": "2.0.5",
+  "description": "Answer Research Loop requests in the project's folder with your Gemini CLI subscription and permissions. Enable background listening in Research Loop to keep answering after you close the terminal."
 }

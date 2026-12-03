@@ -27,7 +27,7 @@
 // - An answer it is on when you close the CLI is finished first. Then it tells Research Loop that it rests.
 // - To turn it off, turn the plugin off.
 import { execFileSync, spawn } from 'node:child_process';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { homedir, uptime } from 'node:os';
 import { basename, isAbsolute, join, parse, resolve } from 'node:path';
@@ -135,11 +135,29 @@ export class Keep {
     this.settleMs = options.settleMs ?? SETTLE_MS;
     this.token = randomBytes(12).toString('hex');
     this.lockFile = join(dir, `live-${client}.lock`);
+    this.installationFile = join(dir, `live-${client}.installation`);
+    this.backgroundFile = join(dir, `live-${client}.background`);
     this.ticketFile = join(dir, `live-${client}.ticket`);
     this.logFile = join(dir, `live-${client}.log`);
     this.sessionDir = join(dir, `sessions-${client}`);
     // For each session, the process that was found to be its CLI.
     this.hosts = new Map();
+  }
+
+  installation() {
+    this.ensure();
+    try { writeFileSync(this.installationFile, randomUUID(), { flag: 'wx', mode: 0o600 }); }
+    catch (error) { if (error.code !== 'EEXIST') return undefined; }
+    const id = readFileSync(this.installationFile, 'utf8');
+    return /^[a-f0-9-]{36}$/.test(id) ? id : undefined;
+  }
+  background() {
+    try { return readFileSync(this.backgroundFile, 'utf8') === 'on'; } catch { return false; }
+  }
+  setBackground(enabled) {
+    if (this.background() === enabled) return;
+    if (enabled) writeFileSync(this.backgroundFile, 'on', { mode: 0o600 });
+    else { try { unlinkSync(this.backgroundFile); } catch (error) { if (error.code !== 'ENOENT') throw error; } }
   }
 
   ensure() {
@@ -429,7 +447,7 @@ export async function auto(options) {
   // A session that ends and starts again at once (cleared, resumed) leaves a moment with none: it lingers.
   let emptySince = keep.sessions().length ? 0 : Date.now();
   const watch = setInterval(() => {
-    if (keep.sessions().length) { emptySince = 0; return; }
+    if (keep.background() || keep.sessions().length) { emptySince = 0; return; }
     emptySince ||= Date.now();
     if (Date.now() - emptySince >= lingerMs) go('empty');
   }, watchMs);
@@ -478,7 +496,7 @@ export async function auto(options) {
       if (!kept) await pause(started + graceMs - Date.now());
       if (gone()) break;
       listener = new Listener({
-        client, env, log: say, words: { ...said, ended: words.ended }, onSession: (session) => keep.writeTicket(session), shelf: options.shelf,
+        client, env, log: say, words: { ...said, ended: words.ended }, onSession: (session) => keep.writeTicket(session), onBackground: enabled => keep.setBackground(enabled), installation: keep.installation(), shelf: options.shelf,
         ...(options.bin ? { bin: options.bin, binArgs: options.binArgs ?? [] } : {}),
         ...(options.liveUrl ? { liveUrl: options.liveUrl, allowLocal: options.allowLocal === true } : {}),
       });
@@ -495,6 +513,7 @@ export async function auto(options) {
       }
       failures += 1;
       if (failures > openRetryMs.length) {
+        if (keep.background() && outcome !== 'ended') { await pause(30 * MINUTE); continue; }
         say(words.gaveUp(name));
         await pause(Infinity);
         break;
