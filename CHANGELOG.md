@@ -2,6 +2,21 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.10 — 2026-12-04
+
+Use Ask AI beside a deck and control the presentation from your phone. Double-click an empty text box to write on the slide, or select an equation to edit its TeX. Page diagrams keep keyboard focus as the reading area changes width.
+
+- 발표의 빈 글 상자를 두 번 누르면 그 자리에서 입력할 수 있습니다. 수식 상자를 선택하면 TeX를 고칠 수 있는 패널이 열립니다.
+- 페이지 너비가 달라지면 도해가 읽기 영역에 맞춰 다시 그려지고, 키보드로 읽던 단계에 포커스가 유지됩니다.
+
+## 2.0.9 — 2026-12-04
+
+Use Ask AI beside the deck you are editing or expand a conversation to full screen. Connect a phone remote to the presentation through its QR code. Resize diagrams by dragging either edge, and see which to-dos changed across your projects.
+
+- 발표 편집기에서 슬라이드를 보면서 AI와 대화를 이어갈 수 있습니다. 휴대폰 리모컨은 QR 코드로 다른 기기의 발표에 연결합니다.
+- 페이지의 도해는 양쪽 가장자리를 끌어 너비를 조절할 수 있습니다. 채팅에 들어간 도해는 답변 너비에 맞춰 표시합니다.
+- 여러 프로젝트의 일정을 함께 보면 할 일마다 프로젝트가 표시됩니다. 일정의 새 소식에서 어떤 할 일이 어떻게 바뀌었는지 확인할 수 있습니다.
+
 ## 2.0.8 — 2026-12-04
 
 Discuss research records with your team, review replies drafted by your AI, and turn agreements into assigned to-dos. Schedule rows keep their actions within reach beside Ask AI, and long translated run counts wrap on small screens.
