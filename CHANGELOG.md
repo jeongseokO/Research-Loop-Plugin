@@ -2,6 +2,21 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.8 — 2026-12-04
+
+Discuss research records with your team, review replies drafted by your AI, and turn agreements into assigned to-dos. Schedule rows keep their actions within reach beside Ask AI, and long translated run counts wrap on small screens.
+
+- 일정 표에서 키보드로 열기 버튼에 접근할 수 있고, 스크롤할 때 Ask AI 버튼이 행의 작업을 가리지 않습니다.
+- 휴대폰에서 실험의 실행 건수와 실패 건수가 화면 너비에 맞춰 줄을 바꿉니다.
+
+## 2.0.7 — 2026-12-04
+
+Start a team discussion from a research record. Your connected AI can draft a reply for you to review, or post directly when you enable it for that project. Turn agreed actions into assigned to-dos. Compare open research questions side by side, and swipe up to expand Ask AI on a phone.
+
+- 연구 기록에서 토론을 시작하면 원래 기록이 함께 연결됩니다. 내 AI의 답글을 고치거나 버릴 수 있고, 프로젝트별로 바로 게시하도록 설정할 수 있습니다.
+- 토론에서 합의한 항목을 담당자와 함께 정리하고, 내가 맡은 항목을 일정의 할 일로 옮길 수 있습니다.
+- 상위 연구 질문이 여러 개면 한 표에서 각각의 상태와 현재 답을 읽을 수 있습니다. 휴대폰에서는 Ask AI 상단을 위로 밀어 대화를 전체 화면으로 펼칠 수 있습니다.
+
 ## 2.0.6 — 2026-12-04
 
 Ask AI opens at the latest message and shows the pages an answer created. Live pairing starts the listener on your computer, and connection settings show when it is ready. Pages put memos in the toolbar and the outline in the margin. Slides support double-click editing and improved PowerPoint export.
