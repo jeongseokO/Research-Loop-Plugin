@@ -4,6 +4,7 @@
 //   node live-auto.mjs enter claude    a session started (the plugin's SessionStart hook; `codex` for Codex)
 //   node live-auto.mjs saw claude      a Research Loop tool was used in a session (its PostToolUse hook)
 //   node live-auto.mjs leave claude    a session ended (its SessionEnd hook)
+//   node live-auto.mjs wake claude --data <folder>    the person asked to pair here: the runner is started if none runs
 //   node live-auto.mjs run claude --data <folder>    the runner, which `enter` starts and nobody starts by hand
 //
 // The plugin "Research Loop Live" runs this file when a session of Claude Code or Codex starts and when it
@@ -28,7 +29,7 @@
 // - To turn it off, turn the plugin off.
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { homedir, uptime } from 'node:os';
 import { basename, isAbsolute, join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -80,12 +81,13 @@ const EN = {
 export function parseAuto(argv, env = process.env) {
   const [command, client, ...rest] = argv;
   let data = env.PLUGIN_DATA || env.CLAUDE_PLUGIN_DATA || env.GEMINI_EXTENSION_DATA || '';
-  let bad = !['run', 'enter', 'saw', 'leave'].includes(command) || !Object.hasOwn(CLIENT_NAME, String(client));
+  let bad = !['run', 'enter', 'saw', 'leave', 'wake'].includes(command) || !Object.hasOwn(CLIENT_NAME, String(client));
   for (let index = 0; index < rest.length; index++) {
     if (rest[index] === '--data' && index + 1 < rest.length) data = String(rest[++index]);
     else bad = true;
   }
-  return bad || !isAbsolute(data) ? { command: 'help', client: '', data: '' } : { command, client, data };
+  // Waking may be told no folder: Claude Code's own is then found where it keeps it (wake).
+  return bad || !(isAbsolute(data) || (command === 'wake' && !data)) ? { command: 'help', client: '', data: '' } : { command, client, data };
 }
 
 const pidAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (error) { return error?.code === 'EPERM'; } };
@@ -363,6 +365,34 @@ export async function enter({ client, data, env = process.env, input = '', spawn
 }
 
 /**
+ * The person asked to pair a device here (the plugin's pair command): they sit at that CLI, so its session is noted and
+ * the runner is started when none runs, as when the session began. A plugin installed in a session already open never
+ * heard that session begin, and a pairing is only taken by a runner. Says what it found: 'started', 'running', or
+ * 'off' when it could not (nobody sits there, no folder of its own, nothing could be started). Never fails.
+ *
+ * Claude Code names the plugin's data folder in the command; when it did not, the folder Claude Code keeps for this
+ * plugin is used if it is there. Codex is not woken: a command its model runs may be sandboxed away from the network.
+ */
+/** What waking found, as the exit code live-node.cjs reads. */
+export const WOKE = { started: 10, running: 11, off: 12 };
+export async function wake({ client, data, env = process.env, spawn: start = spawn, chain = ancestors, home = homedir() }) {
+  try {
+    if (client === 'codex' || unattended(env, {})) return 'off';
+    const claudeKeeps = join(env.CLAUDE_CONFIG_DIR || join(home, '.claude'), 'plugins', 'data', 'research-loop-live-research-loop');
+    const folder = data || (client === 'claude' && existsSync(claudeKeeps) ? claudeKeeps : '');
+    if (!isAbsolute(folder)) return 'off';
+    const keep = new Keep(folder, client);
+    keep.enter(`pair-${process.pid}-${randomBytes(4).toString('hex')}`, { chain: chain(process.ppid) });
+    if (!keep.sessions().length) return 'off';
+    if (keep.locked()) return 'running';
+    startRunner(client, folder, env, start);
+    return 'started';
+  } catch {
+    return 'off';
+  }
+}
+
+/**
  * The project a Research Loop tool was called for, from what a PostToolUse hook is told: the tool of a server whose name
  * says research (mcp__<server>__<tool>), with a project id among its arguments, or among those it passes on
  * (call_tool_read and call_tool_write). Null for anything else.
@@ -558,6 +588,8 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   if (options.command === 'enter') return enter({ ...options, env, input: await readInput(process.stdin) });
   if (options.command === 'saw') return saw({ env, input: await readInput(process.stdin) });
   if (options.command === 'leave') return leave({ ...options, input: await readInput(process.stdin) });
+  // Not a hook, and still silent: what it found is its exit code, which live-node.cjs reads and pair tells the person.
+  if (options.command === 'wake') return WOKE[await wake({ ...options, env })];
   if (options.command !== 'run') return 0;
   let stop;
   const until = new Promise((resolve) => { stop = resolve; });

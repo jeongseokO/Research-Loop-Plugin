@@ -2,6 +2,16 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.6 — 2026-12-04
+
+Ask AI opens at the latest message and shows the pages an answer created. Live pairing starts the listener on your computer, and connection settings show when it is ready. Pages put memos in the toolbar and the outline in the margin. Slides support double-click editing and improved PowerPoint export.
+
+- Ask AI를 열면 마지막 대화가 보입니다. 이전 답변을 읽을 때는 입력창이 접히고, 답변이 만든 페이지는 제목을 눌러 열 수 있습니다.
+- AI 연결에서 컴퓨터의 준비 상태와 모델을 확인할 수 있습니다. Live 페어링을 시작하면 그 컴퓨터에서 요청을 받는 프로그램도 실행됩니다.
+- 읽기 화면 상단에서 메모를 열고, 오른쪽 여백에서 목차를 펼칠 수 있습니다. 슬라이드의 텍스트나 빈 자리를 두 번 누르면 바로 입력할 수 있습니다.
+- 일정에는 Research Loop 일정만 표시합니다. 기존 Google Calendar 연결은 설정에서 해제할 수 있습니다.
+- AI 인증 시 같은 키와 Agent의 최근 사용 시각을 각각 최대 분당 한 번 기록해 반복 쓰기를 줄였습니다.
+
 ## 2.0.5 — 2026-12-03
 
 Ask AI about the current page, follow long-running conversations, and find starred research records. You can drag a task into view on the schedule board and read paper annotations beside the passage they explain, even on a slow connection.

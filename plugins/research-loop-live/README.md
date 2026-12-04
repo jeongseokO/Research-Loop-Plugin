@@ -28,7 +28,9 @@ Gemini CLI (after installing the Research Loop extension):
 gemini extensions install ~/.gemini/extensions/research-loop/plugins/research-loop-live/gemini
 ```
 
-Reopen the AI client and look for **Listening** beside the AI in the website’s composer. To approve actions from your phone, enter `/research-loop-live:pair` in Claude Code or Gemini CLI, or `$research-loop-live:pair` in Codex, then open the link on the phone.
+Reopen the AI client once after installing: a session that was already open does not start the listener. Then look for **Listening** beside the AI in the website’s composer.
+
+To approve actions from the website, pair the device you will approve from. Enter `/research-loop-live:pair` in Claude Code or Gemini CLI, or `$research-loop-live:pair` in Codex, and open the link on that laptop or phone within a day. Pairing finishes when the listener on this computer takes it, usually within a minute. In Claude Code and Gemini CLI the pair command starts the listener first if it is not running, so you can pair without reopening.
 
 ## What it runs
 

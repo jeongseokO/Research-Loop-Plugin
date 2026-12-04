@@ -223,7 +223,9 @@ Signing out of the website keeps your AI connections. Changing your password or 
 
 ## 9. Live connection: answered the moment you send from the website
 
-Research Loop Live delivers requests from the website or a phone to the AI you select. First connect Claude Code, Codex or Gemini CLI to Research Loop on the computer that holds the project folder. For remote work, install and sign in on that server.
+Research Loop Live delivers requests from the website or a phone to the AI you select. First connect Claude Code, Codex or Gemini CLI to Research Loop on the computer that holds the project folder. For remote work, follow the steps below on that server. **Settings → AI connections** on the website shows the same steps and marks the ones that are done.
+
+### Step 1. Install Research Loop Live
 
 **Claude Code.** Open `/plugin` in a conversation and install Research Loop Live. From a terminal:
 
@@ -245,16 +247,33 @@ codex plugin add research-loop-live@research-loop
 gemini extensions install ~/.gemini/extensions/research-loop/plugins/research-loop-live/gemini
 ```
 
-Reopen the AI client once. In **Settings → AI connections**, check that the computer is listening. The chat composer also shows the connection before you send.
+### Step 2. Reopen the AI client
+
+The listener starts when a session of the AI client starts, so a window opened before installing does not listen. Quit the AI client fully and open it again. In about a minute, **Listening** appears in **Settings → AI connections** and beside the AI in the chat composer. It takes no request in its first minute after opening.
+
+### Step 3. Pair a device (to allow from the website)
+
+To answer from the website what the AI would have asked at the terminal, pair that device with the computer once.
+
+1. Type `/research-loop-live:pair` in Claude Code or Gemini CLI, or `$research-loop-live:pair` in Codex.
+2. Open the link it prints on the laptop or phone you will allow from, within a day.
+3. Press **Pair with a passkey** and confirm with Face ID, a fingerprint or a PIN.
+4. Pairing finishes when the listener on the computer picks it up, usually within a minute, and the website says **Pairing complete**.
+
+Pairing finishes while that computer is listening. In Claude Code and Gemini CLI the pair command turns listening on first if it is off. In Codex, pair after step 2. If the website says **The computer has not picked it up yet**, reopen the AI client on that computer; within the link's day it picks the pairing up then.
+
+### Step 4. Keep listening with the terminal closed (optional)
+
+In **Settings → AI connections**, turn on **Keep listening on this computer after closing the terminal** for that computer. You can close your laptop while the computer stays awake and online. After the computer or server restarts, reopen the AI client once.
+
+### Good to know
 
 - Claude Code, Codex or Gemini CLI on that computer has to be connected to Research Loop as described above, and Node 18 or later is needed. On Windows, Claude Code needs Git for Windows.
 - It answers with your own subscription. It does not turn on in a CLI signed in with an API key.
 - It works in the project's folder, with the permissions you set in that CLI. It learns each project's folder as you use Research Loop on that computer.
-- What the CLI would ask you at the terminal is asked in the website's conversation instead. With no answer in ten minutes, it declines.
-- To allow from the website, pair that device with the computer once: type `/research-loop-live:pair` in Claude Code or Gemini CLI, or `$research-loop-live:pair` in Codex, and open the link it prints on that device. After you allow, it does not ask again for eight hours.
-- In **Settings → AI connections**, set the number of simultaneous sessions for each computer to 1, 2, 3, 5, 8 or unlimited. The default is three. Queued requests begin as slots become available.
+- What the CLI would ask you at the terminal is asked in the website's conversation instead. With no answer in ten minutes, it declines. After you allow, it does not ask again for eight hours.
+- In **Settings → AI connections**, set the number of simultaneous sessions for each computer to 1, 2, 3, 5, 8 or unlimited. The default is three. Queued requests begin as slots become available. You stop the listener there too.
 - Cancelling a request on the website stops its answer within a few seconds.
-- To close a remote terminal, turn on **Keep listening on this computer after closing the terminal**. You can close your laptop while the server stays awake and online. Reopen the AI client once after a server restart. Stop the listener in **AI connections**.
 - It writes nothing into your conversation. What it did is in `live-claude.log`, `live-codex.log` or `live-gemini.log` in the data folder. For Claude Code that is `~/.claude/plugins/data/research-loop-live-research-loop/`, and for Gemini CLI `~/.research-loop/live/`.
 - The conversation shows the latest activity. A percentage appears when the Agent reports progress. With the default settings, work continues past 30 minutes.
 

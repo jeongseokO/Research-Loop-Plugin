@@ -9,6 +9,6 @@ Run this once, with the path resolved against the folder of this file:
 
 `node ../../../scripts/live-node.cjs pair`
 
-It prints a link to https://airesearchloop.com/pair. Show the link to the person exactly as printed, on a line of its own, and say in one sentence, in their language, to open it within a day on the laptop or phone they will allow from.
+It prints a link to https://airesearchloop.com/pair. Show the link to the person exactly as printed, on a line of its own, and say in one sentence, in their language, to open it within a day on the laptop or phone they will allow from. Then pass on, in their language, the line it printed after the link: Codex must have been opened again since Research Loop Live was installed, or the pairing finishes when it is.
 
 If it reports an unsupported Node version, show the detected version and executable. After the user updates the host, retry pairing. If it says the pairing could not be saved, the sandbox kept it from writing to the folder `.research-loop` in the home folder: run the same command again with escalated permissions, which asks the person first. Run nothing else.

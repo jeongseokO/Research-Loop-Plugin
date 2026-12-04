@@ -286,15 +286,18 @@ export { korean, messages };
 export function parseArgs(argv) {
   const options = { command: 'listen', client: '', allowApi: false, model: '' };
   const rest = [];
-  let help = false;
+  let help = false, listener = '';
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index];
     if (arg === '--allow-api') options.allowApi = true;
+    // Whether a listener here takes the pairing: told by live-node.cjs, which woke it (live-auto.mjs wake).
+    else if (arg === '--listener') { listener = String(argv[++index] ?? ''); if (!['started', 'running', 'off'].includes(listener)) help = true; }
     else if (arg === '--model') { options.model = String(argv[++index] ?? ''); if (!/^[A-Za-z0-9][A-Za-z0-9._:[\]-]{0,80}$/.test(options.model)) help = true; }
     else if (String(arg).startsWith('-')) help = true;
     else rest.push(arg);
   }
-  if (rest[0] === 'pair') return { ...options, command: rest.length === 1 && !help && !options.model && !options.allowApi ? 'pair' : 'help' };
+  if (rest[0] === 'pair') return { ...options, command: rest.length === 1 && !help && !options.model && !options.allowApi ? 'pair' : 'help', ...(listener ? { listener } : {}) };
+  if (listener) help = true;
   if (rest[0] === 'check') { options.command = 'check'; rest.shift(); }
   options.client = rest[0] ?? '';
   if (help || rest.length !== 1 || !(options.client in CLIENT_NAME)) return { ...options, command: 'help' };
@@ -320,6 +323,55 @@ export function childEnv(env, allowApi = false) {
 
 const isOurs = (url) => url === SITE_URL || url === FUNCTION_URL;
 const json = (text) => { try { return JSON.parse(text); } catch { return undefined; } };
+
+/** A model's name or a reasoning effort as a CLI writes it: nothing else from a settings file leaves this computer. */
+const MODEL_NAME = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}$/, EFFORT = /^[a-zA-Z0-9_-]{1,24}$/;
+
+/** Top-level keys of a config.toml, or those of one [table]: only quoted strings are read. */
+function tomlKeys(text, table = '') {
+  const keys = {};
+  let current = '';
+  for (const raw of String(text).split(/\r?\n/)) {
+    const line = raw.replace(/\s+#.*$/, '').trim();
+    const header = /^\[([^\]]+)\]$/.exec(line);
+    if (header) { current = header[1].trim(); continue; }
+    const pair = /^([A-Za-z0-9_.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')$/.exec(line);
+    if (pair && current === table) keys[pair[1]] = pair[2] ?? pair[3];
+  }
+  return keys;
+}
+
+/**
+ * The model a CLI answers with when it is not told one, read where the CLI itself reads it and before any turn
+ * (owner 2026-12-03 19:39: "각 회사마다 model보는 방법 있지 않아? '/model'로 정한다던지"). Claude Code: ANTHROPIC_MODEL,
+ * then the project's settings.local.json and settings.json, then the person's settings.json (where /model keeps it).
+ * Codex: the project's then the person's config.toml, the chosen profile first, with model_reasoning_effort. Gemini
+ * CLI: GEMINI_MODEL, then settings.json's model.name. Only a name and an effort are taken; nothing found is
+ * "default", the CLI's own choice.
+ */
+export function configuredModel(client, { env = process.env, home = env.HOME || homedir(), cwd = '', read = (file) => readFileSync(file, 'utf8') } = {}) {
+  const text = (file) => { try { return read(file); } catch { return null; } };
+  const named = (model, effort) => MODEL_NAME.test(String(model ?? '')) ? { model, ...(EFFORT.test(String(effort ?? '')) ? { effort } : {}) } : null;
+  const inProject = (...parts) => cwd ? [join(cwd, ...parts)] : [];
+  if (client === 'claude') {
+    const found = named(env.ANTHROPIC_MODEL) ?? [...inProject('.claude', 'settings.local.json'), ...inProject('.claude', 'settings.json'), join(env.CLAUDE_CONFIG_DIR || join(home, '.claude'), 'settings.json')]
+      .map((file) => named(json(text(file) ?? '')?.model)).find(Boolean);
+    if (found) return found;
+  } else if (client === 'codex') {
+    for (const file of [...inProject('.codex', 'config.toml'), join(env.CODEX_HOME || join(home, '.codex'), 'config.toml')]) {
+      const body = text(file);
+      if (body === null) continue;
+      const top = tomlKeys(body), profile = top.profile ? tomlKeys(body, `profiles.${top.profile}`) : {};
+      const found = named(profile.model ?? top.model, profile.model_reasoning_effort ?? top.model_reasoning_effort);
+      if (found) return found;
+    }
+  } else if (client === 'gemini') {
+    const settings = (file) => { const value = json(text(file) ?? '')?.model; return named(typeof value === 'string' ? value : value?.name); };
+    const found = named(env.GEMINI_MODEL) ?? [...inProject('.gemini', 'settings.json'), join(home, '.gemini', 'settings.json')].map(settings).find(Boolean);
+    if (found) return found;
+  }
+  return { model: 'default' };
+}
 const cut = (text, length = 300) => String(text ?? '').replace(TICKETS, 'rll_…').replace(/\s+/g, ' ').trim().slice(0, length);
 const lastLine = (text) => String(text ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).at(-1) ?? '';
 
@@ -1117,6 +1169,8 @@ export class Listener {
     this.over = false;
     this.first = looked;
     this.onSession?.({ ticket, expiresAt: this.expiresAt, way: { mode: plan.mode, name: plan.name ?? null } });
+    // A new ticket is a new row on Research Loop's side: it has heard nothing of this computer yet.
+    this.said = null;
     void this.hello();
   }
 
@@ -1128,11 +1182,29 @@ export class Listener {
     return { name: this.machine, folders: this.shelf.folders().slice(-20).map(([project_id, path]) => ({ project_id, path })), devices: this.devices.map((device) => device.credentialId) };
   }
 
-  /** Says it to Research Loop. */
-  hello() {
-    const about = this.about();
-    this.said = JSON.stringify(about);
-    return this.post('/hello', about);
+  /**
+   * Says it to Research Loop, until Research Loop takes it (owner 2026-12-04: "이름 없는 컴퓨터? 페어링된 컴퓨터 없음?"):
+   * a hello that was refused or lost is said again with the next poll, one at a time, and a refusal is logged once.
+   * Until it is taken the website knows neither this computer's name nor the passkeys it paired.
+   */
+  async hello() {
+    if (this.telling) return;
+    this.telling = true;
+    const ticket = this.ticket, said = JSON.stringify(this.about());
+    try {
+      const response = await this.request('/hello', { method: 'POST', headers: { authorization: `Bearer ${ticket}`, 'content-type': 'application/json' }, body: said }, 10_000);
+      if (response.ok) {
+        if (ticket === this.ticket) this.said = said;
+        this.helloRefused = null;
+      } else if (this.helloRefused !== response.status) {
+        this.helloRefused = response.status;
+        this.log(this.words.helloFailed(response.status));
+      }
+    } catch {
+      // Offline or cut short: said again with the next poll.
+    } finally {
+      this.telling = false;
+    }
   }
 
   /**
@@ -1181,16 +1253,26 @@ export class Listener {
    * A poll that this listener hung up itself (`signal`) is to be asked `again`: nothing is wrong.
    */
   noteModel(model, effort) {
-    if (typeof model === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}$/.test(model)) {
-      this.modelInfo = { model, ...(typeof effort === 'string' && /^[a-zA-Z0-9_-]{1,24}$/.test(effort) ? { effort } : {}) };
+    if (typeof model === 'string' && MODEL_NAME.test(model)) {
+      this.modelInfo = { model, ...(typeof effort === 'string' && EFFORT.test(effort) ? { effort } : {}) };
     }
+  }
+
+  /** The model to tell: the one it was started with, else the one a turn reported, else what the CLI's settings say (read again each minute). */
+  modelNow() {
+    if (this.model) return { model: this.model };
+    if (this.modelInfo.model) return this.modelInfo;
+    if (!this.configured || this.now() - this.configured.at > 60_000) {
+      this.configured = { at: this.now(), info: configuredModel(this.client, { env: this.env, cwd: this.folder() }) };
+    }
+    return this.configured.info;
   }
 
   async poll(ticket, { busy = [], look = false, signal } = {}) {
     try {
       const query = new URLSearchParams(look ? { wait: '0' } : { slots: String(this.slots === 0 ? 0 : Math.max(this.slots, busy.length)) });
       if (this.installation) query.set('installation', this.installation);
-      for (const [name, value] of Object.entries(this.modelInfo)) query.set(name, value);
+      if (!look) for (const [name, value] of Object.entries(this.modelNow())) query.set(name, value);
       for (const turn of busy) query.append('busy', `${turn.request.projectId},${turn.request.id},${this.activityDetail ? turn.act : legacyAct(turn.act)}`);
       // The answers heard since the poll before: Research Loop forgets them once it is told.
       const heard = look ? [] : [...this.heard].slice(0, 9);
@@ -1629,6 +1711,9 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
     const secret = pairingSecret();
     if (!shelf.addSecret(secret)) { log(words.pairFailed); return 1; }
     log(words.pairLink(secret.link));
+    // The pairing is taken by a listener: said whether one listens here, or what to do when that is not known.
+    if (options.listener === 'started') log(words.pairStarted);
+    else if (options.listener !== 'running') log(words.pairMaybeOff);
     return 0;
   }
   const settings = {

@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Ask AI about the current page, follow long-running conversations, and find starred research records. You can drag a task into view on the schedule board and read paper annotations beside the passage they explain, even on a slow connection.",
+        "release_notes": "Ask AI opens at the latest message and shows the pages an answer created. Live pairing starts the listener on your computer, and connection settings show when it is ready. Pages put memos in the toolbar and the outline in the margin. Slides support double-click editing and improved PowerPoint export.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
