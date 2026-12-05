@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.11 — 2026-12-05
+
+Choose a model and reasoning effort from your connected computer in Ask AI. Codex supplies its own model list, and Claude Code can continue a conversation across requests. Diagrams wrap link labels and preserve figures. Project literature can now import and export BibTeX.
+
+- Codex 모델 목록을 받으면 모델별 추론 강도가 표시됩니다. 서버가 목록을 받지 못하면 연결을 유지한 채 다시 전송합니다.
+- 연구 도해에서 연결 문구와 수치가 들어갈 자리를 확보하고, 좁은 화면의 일정과 시작 창의 연구 제안을 다듬었습니다.
+- 프로젝트 문헌을 BibTeX로 주고받을 수 있습니다. 공유 페이지 요청 제한, 상태 확인 경로와 운영자 쓰기 중지 기능을 추가했습니다.
+
 ## 2.0.10 — 2026-12-04
 
 Use Ask AI beside a deck and control the presentation from your phone. Double-click an empty text box to write on the slide, or select an equation to edit its TeX. Page diagrams keep keyboard focus as the reading area changes width.

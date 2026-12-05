@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.10",
+  "version": "2.0.11",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Use Ask AI beside a deck and control the presentation from your phone. Double-click an empty text box to write on the slide, or select an equation to edit its TeX. Page diagrams keep keyboard focus as the reading area changes width.",
+        "release_notes": "Choose a model and reasoning effort from your connected computer in Ask AI. Codex supplies its own model list, and Claude Code can continue a conversation across requests. Diagrams wrap link labels and preserve figures. Project literature can now import and export BibTeX.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

@@ -20,8 +20,18 @@
 //   (the kind, the tool, and the command or file), and which computer this is. What you asked and what the Agent
 //   reads and writes pass between your CLI and Research Loop, as in any session of yours.
 // - It talks to no address but Research Loop's, opens no port, and runs nothing it is sent. What it keeps (the
-//   passkeys you paired, a pairing secret for a day, which project works in which folder here) is in one folder in
-//   your home folder, readable by you alone: ~/.research-loop/live.
+//   passkeys you paired, a pairing secret for a day, which project works in which folder here, and which Claude Code
+//   session each conversation goes on in) is in one folder in your home folder, readable by you alone:
+//   ~/.research-loop/live.
+// - A conversation you opened on the website goes on in one Claude Code session, so its next message follows from
+//   the last. Claude Code keeps that session where it keeps your own, on this computer; the listener keeps its id for
+//   two weeks. A request of the first conversation, and every request to Codex or Gemini CLI, starts anew and keeps
+//   nothing.
+// - A model and a reasoning effort you chose on the website for this computer come with Research Loop's answers, and
+//   a request's turn is started with them (--model and --effort, or your CLI's own way). Each is taken only as a
+//   name of letters, digits and . _ : / - ; anything else is dropped, and your CLI's settings decide as before.
+// - Codex is asked once which models it offers (its app-server's model/list, what /model shows you), and their names
+//   and the efforts each takes are told to Research Loop, so the website lists them for you to choose from.
 // - It drops API keys from a turn's environment, so a turn runs on your subscription and never on paid API use,
 //   unless you start it with --allow-api.
 // - Its ticket lives in memory for twelve hours. Ctrl+C stops it and says so to Research Loop.
@@ -262,6 +272,46 @@ export class Shelf {
     if (folders.some(([id, at]) => id === projectId && at === path)) return true;
     return this.write('folders.json', [...folders.filter(([id]) => id !== projectId), [projectId, path]].slice(-50));
   }
+
+  /**
+   * The CLI session each conversation goes on in, as [conversation, session id, folder, when], the latest last. A
+   * session is the CLI's own, kept by the CLI where it keeps the person's other sessions: this is only its name.
+   * Two weeks without a turn, or two hundred newer conversations, and the name is forgotten.
+   */
+  sessions(now = Date.now()) {
+    const kept = this.read('sessions.json', []);
+    return (Array.isArray(kept) ? kept : []).filter((entry) => Array.isArray(entry) && entry.length === 4 && sessionHolds(entry)
+      && now - entry[3] < SESSION_KEPT_MS).slice(-200);
+  }
+
+  /** The session a conversation goes on in, when its last turn ran in this folder; else null. */
+  session(conversation, folder) {
+    const found = this.sessions().find(([name]) => name === conversation);
+    return found && found[2] === folder ? found[1] : null;
+  }
+
+  keepSession(conversation, sessionId, folder, now = Date.now()) {
+    const entry = [conversation, sessionId, folder, now];
+    if (!sessionHolds(entry)) return false;
+    return this.write('sessions.json', [...this.sessions(now).filter(([name]) => name !== conversation), entry].slice(-200));
+  }
+
+  dropSession(conversation) {
+    return this.write('sessions.json', this.sessions().filter(([name]) => name !== conversation));
+  }
+}
+
+const SESSION_KEPT_MS = 14 * 24 * 3_600_000;
+/** A kept session's name as it can be believed: a conversation's key, the CLI's own session id, an absolute folder and a time. */
+const sessionHolds = ([conversation, sessionId, folder, at]) => typeof conversation === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\/[A-Za-z0-9][A-Za-z0-9_:-]{0,63}$/.test(conversation)
+  && typeof sessionId === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$/.test(sessionId)
+  && typeof folder === 'string' && isAbsolute(folder) && folder.length <= 1_024 && !/[\u0000-\u001f\u007f-\u009f]/.test(folder)
+  && Number.isFinite(at);
+
+/** The conversation a request belongs to, read from its id as Research Loop reads it (`<conversation>.<turn>`; without a dot, the window's first). */
+export function conversationOf(requestId) {
+  const dot = requestId.indexOf('.');
+  return dot > 0 ? requestId.slice(0, dot) : 'first';
 }
 
 /** A project's folder as it can be kept and told: a whole id, and an absolute path on one line, 1,024 characters at most. */
@@ -324,8 +374,8 @@ export function childEnv(env, allowApi = false) {
 const isOurs = (url) => url === SITE_URL || url === FUNCTION_URL;
 const json = (text) => { try { return JSON.parse(text); } catch { return undefined; } };
 
-/** A model's name or a reasoning effort as a CLI writes it: nothing else from a settings file leaves this computer. */
-const MODEL_NAME = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}$/, EFFORT = /^[a-zA-Z0-9_-]{1,24}$/;
+import { EFFORT, MODEL_NAME, codexModels, readCodexModels } from './live-models.mjs';
+export { codexModels };
 
 /** Top-level keys of a config.toml, or those of one [table]: only quoted strings are read. */
 function tomlKeys(text, table = '') {
@@ -537,20 +587,27 @@ export function turnArgs(client, plan, { cwd = '', model = '' } = {}) {
 /**
  * The arguments of a request's turn, which runs as the person's own CLI runs. Claude Code is hosted the way the Agent
  * SDK hosts it: stream-json both ways, what it would ask at the terminal sent to this listener (`--permission-prompt-
- * tool stdio`), no transcript kept, Research Loop's line added to its own system prompt, and Research Loop's own tools
+ * tool stdio`), the conversation's session kept by Claude Code itself so its next turn goes on from this one (spec
+ * 2026-12-03-conversation-sessions §B), Research Loop's line added to its own system prompt, and Research Loop's own tools
  * run without asking: they are the request's own steps. Codex is its app-server, with Research Loop's connection
  * approved and the lean settings. Nothing else is set: the person's settings, plugins and permissions decide the rest.
+ * A model and an effort are named only when the listener was started with a model or the person chose them on the
+ * website (spec 2026-12-05-model-and-effort-design); otherwise the CLI's own settings decide.
  */
-export function requestArgs(client, plan, { model = '', line = TURN_LINE } = {}) {
+export function requestArgs(client, plan, { model = '', effort = '', line = TURN_LINE, session } = {}) {
   if (client === 'claude') {
+    // A conversation goes on in one session (`session`): Claude Code keeps it, and the next turn resumes it by its id.
+    // Without one the turn keeps nothing, as every turn did before conversations had sessions.
+    const kept = !session ? ['--no-session-persistence'] : session.resume ? ['--resume', session.resume] : [];
     return ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--permission-prompt-tool', 'stdio',
-      '--no-session-persistence', '--append-system-prompt', line, '--allowedTools', plan.rule, ...(model ? ['--model', model] : [])];
+      ...kept, '--append-system-prompt', line, '--allowedTools', plan.rule, ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : [])];
   }
   if (client === 'gemini') {
     return ['--experimental-acp', ...(model ? ['--model', model] : [])];
   }
   const settings = (plan.config ?? []).filter((setting) => setting.endsWith('.default_tools_approval_mode="approve"') || CODEX_LEAN.includes(setting));
-  return ['app-server', ...[...settings, 'features.sleep_tool=false'].flatMap((setting) => ['-c', setting])];
+  // Codex takes an effort as a setting; its model is named when the thread starts (codexTalk). Gemini CLI takes none.
+  return ['app-server', ...[...settings, 'features.sleep_tool=false', ...(effort ? [`model_reasoning_effort="${effort}"`] : [])].flatMap((setting) => ['-c', setting])];
 }
 
 /** Escape sequences and control characters, but for tab and new line: a question shows words, never a terminal's codes. */
@@ -754,6 +811,8 @@ function claudeTalk(listener, turn, prompt) {
     async line(text) {
       const event = json(text);
       if (event?.type === 'system' && event.subtype === 'init') listener.noteModel(event.model, event.effort);
+      // The session this turn runs in, as Claude Code names it: the conversation's next turn resumes it.
+      if (typeof event?.session_id === 'string' && (event.type === 'result' || (event.type === 'system' && event.subtype === 'init'))) turn.sessionId = event.session_id;
       if (event?.type === 'result') {
         const reminder = !event.is_error && event.subtype === 'success' && deliveryReminder(turn, event.result);
         if (reminder) send({ type: 'user', message: { role: 'user', content: reminder }, parent_tool_use_id: null });
@@ -933,7 +992,10 @@ export class Listener {
     this.onBackground = options.onBackground;
     this.installation = options.installation;
     this.slots = SLOTS;
+    // A conversation goes on in one CLI session; `memory: false` starts every request anew, as before.
+    this.memory = options.memory !== false;
     this.modelInfo = {};
+    this.choice = { model: '', effort: '' };
     this.liveUrl = options.liveUrl ?? LIVE_URL;
     let url = null;
     try { url = new URL(this.liveUrl); } catch { /* Said below. */ }
@@ -958,6 +1020,9 @@ export class Listener {
     // How much of the plan is used, as the CLI last told, and what was last sent of it.
     this.usage = {};
     this.usageSaid = '';
+    // The models the CLI lists (Codex), asked once while this listener runs: the question in flight, or its answer.
+    this.models = null;
+    this.modelsRetryAt = Infinity;
     // The poll in flight (hung up to say what the turns are on now), when the last one went out, and a hang-up that waits.
     this.idle = null;
     this.polledAt = 0;
@@ -1172,6 +1237,8 @@ export class Listener {
     // A new ticket is a new row on Research Loop's side: it has heard nothing of this computer yet.
     this.said = null;
     void this.hello();
+    this.modelsRetryAt = 0;
+    void this.tellModels();
   }
 
   /**
@@ -1205,6 +1272,23 @@ export class Listener {
     } finally {
       this.telling = false;
     }
+  }
+
+  /**
+   * Codex lists its models (its app-server's model/list): asked once while this listener runs and told to Research
+   * Loop for each ticket, so the box on the website lists them in place of a name to type. A CLI that lists nothing
+   * leaves the website as it was, and is asked again with the next ticket.
+   */
+  async tellModels() {
+    if (this.client !== 'codex') return;
+    const ticket = this.ticket;
+    this.modelsRetryAt = Infinity;
+    this.models ??= readCodexModels(talk => this.cli(['app-server'], null, this.listTimeoutMs, { talk }));
+    const models = await this.models;
+    if (!models.length) { this.models = null; return; }
+    if (ticket !== this.ticket) return;
+    const sent = await this.post('/models', { models });
+    if (!sent && ticket === this.ticket) this.modelsRetryAt = this.now() + 60_000;
   }
 
   /**
@@ -1258,14 +1342,38 @@ export class Listener {
     }
   }
 
-  /** The model to tell: the one it was started with, else the one a turn reported, else what the CLI's settings say (read again each minute). */
+  /**
+   * What the person chose on the website for this computer: a model and an effort as the CLI writes them, each empty
+   * for "as the CLI is set". It comes with a poll's answer and is used from the next request's turn on; what the last
+   * turn reported is forgotten, since it ran with the choice before. Anything that is not a name is no choice.
+   */
+  choose(model, effort) {
+    const next = { model: typeof model === 'string' && MODEL_NAME.test(model) ? model : '', effort: typeof effort === 'string' && EFFORT.test(effort) ? effort : '' };
+    if (next.model === this.choice.model && next.effort === this.choice.effort) return;
+    this.choice = next;
+    this.modelInfo = {};
+  }
+
+  /** The model and effort a request's turn is started with: the person's choice, else the model the listener was started with. */
+  turnModel() {
+    return { model: this.choice.model || this.model, effort: this.choice.effort };
+  }
+
+  /**
+   * The model to tell. Started with a model and none chosen on the website: that name, as it was typed. Otherwise what
+   * the last turn reported (the model that really ran), else the chosen name, else what the CLI's settings say (read
+   * again each minute). The chosen effort is told wherever the source says none.
+   */
   modelNow() {
-    if (this.model) return { model: this.model };
-    if (this.modelInfo.model) return this.modelInfo;
+    const { model, effort } = this.turnModel();
+    const said = (info) => (info.effort || !effort ? info : { ...info, effort });
+    if (this.model && !this.choice.model) return said({ model: this.model });
+    if (this.modelInfo.model) return said(this.modelInfo);
+    if (model) return said({ model });
     if (!this.configured || this.now() - this.configured.at > 60_000) {
       this.configured = { at: this.now(), info: configuredModel(this.client, { env: this.env, cwd: this.folder() }) };
     }
-    return this.configured.info;
+    return said(this.configured.info);
   }
 
   async poll(ticket, { busy = [], look = false, signal } = {}) {
@@ -1273,6 +1381,8 @@ export class Listener {
       const query = new URLSearchParams(look ? { wait: '0' } : { slots: String(this.slots === 0 ? 0 : Math.max(this.slots, busy.length)) });
       if (this.installation) query.set('installation', this.installation);
       if (!look) for (const [name, value] of Object.entries(this.modelNow())) query.set(name, value);
+      // The choice of model and effort this listener holds: Research Loop tells another one at once.
+      if (!look && this.installation) query.set('choice', `${this.choice.model},${this.choice.effort}`);
       for (const turn of busy) query.append('busy', `${turn.request.projectId},${turn.request.id},${this.activityDetail ? turn.act : legacyAct(turn.act)}`);
       // The answers heard since the poll before: Research Loop forgets them once it is told.
       const heard = look ? [] : [...this.heard].slice(0, 9);
@@ -1288,6 +1398,7 @@ export class Listener {
       this.activityDetail = body?.activityDetail === true;
       if (Number.isInteger(body?.slotLimit) && body.slotLimit >= 0 && body.slotLimit <= 32767) this.slots = body.slotLimit;
       if (typeof body?.background === 'boolean') this.onBackground?.(body.background && body.end !== true);
+      if (body && ('modelChoice' in body || 'effortChoice' in body)) this.choose(body.modelChoice, body.effortChoice);
       for (const id of heard) this.heard.delete(id);
       const named = (list) => (Array.isArray(list) ? list : []).filter((request) => typeof request?.id === 'string' && typeof request.projectId === 'string' && ID.test(request.id) && ID.test(request.projectId));
       const answers = (Array.isArray(body?.answers) ? body.answers : []).filter((answer) => typeof answer?.id === 'string');
@@ -1364,9 +1475,10 @@ export class Listener {
 
   async post(path, body) {
     try {
-      await this.request(path, { method: 'POST', headers: { authorization: `Bearer ${this.ticket}`, 'content-type': 'application/json' }, body: JSON.stringify(body) }, 10_000);
+      const response = await this.request(path, { method: 'POST', headers: { authorization: `Bearer ${this.ticket}`, 'content-type': 'application/json' }, body: JSON.stringify(body) }, 10_000);
+      return response.ok;
     } catch {
-      // The website shows a silent listener for what it is; nothing more can be done from here.
+      return false;
     }
   }
 
@@ -1400,6 +1512,18 @@ export class Listener {
   }
 
   /**
+   * The conversation a request's turn goes on, `<project>/<conversation>`, where the CLI can go on in a session of its
+   * own: Claude Code, in a conversation the person opened. A request of the window's first conversation starts anew, as
+   * every request did: what a button asks for (a paper's reading, a deck) is there too, side by side with the talk, and
+   * one session for all of it would carry each task into the next. Codex and Gemini CLI start every request anew
+   * (spec 2026-12-03-conversation-sessions).
+   */
+  conversationOf(request) {
+    const name = conversationOf(request.id);
+    return this.client === 'claude' && this.memory && name !== 'first' ? `${request.projectId}/${name}` : null;
+  }
+
+  /**
    * Answers one request, beside the poll and the other turns: a turn of the person's own CLI takes it and answers it,
    * in the project's folder here when one is known, asking on the website what the CLI would ask at the terminal.
    * What the turn is on is read from the lines it prints. A turn the person took back (`interrupt`, told by a poll)
@@ -1408,7 +1532,7 @@ export class Listener {
   async answer(request) {
     const prompt = requestPrompt(request.projectId, request.id);
     const key = `${request.projectId}/${request.id}`;
-    const turn = { request, act: 'starting', interrupt: null, takenBack: false, paused: false };
+    const turn = { request, act: 'starting', interrupt: null, takenBack: false, paused: false, conversation: this.conversationOf(request) };
     this.turns.set(key, turn);
     this.attempted.add(key);
     this.started.push(this.now());
@@ -1416,22 +1540,33 @@ export class Listener {
     const started = this.now();
     const cwd = this.folderFor(request.projectId);
     const line = cwd === this.folder() ? TURN_LINE + EMPTY_FOLDER_LINE : TURN_LINE;
-    const talk = this.client === 'claude'
-      ? claudeTalk(this, turn, prompt)
-      : this.client === 'gemini'
-        ? geminiTalk(this, turn, prompt, { cwd, line, serverName: this.plan?.name })
-        : codexTalk(this, turn, prompt, { cwd, model: this.model, line });
-    const ended = await this.cli(requestArgs(this.client, this.plan, { model: this.model, line }), null, this.turnTimeoutMs, {
-      cwd, talk,
-      onStart: (interrupt) => { turn.interrupt = () => { talk.cancel?.(); interrupt(); }; },
-      onLine: (text) => {
-        const act = actOf(this.client, text);
-        if (act === 'answering') turn.answered = true;
-        if (act && act !== turn.act && turn.act !== 'asking') { turn.act = act; this.nudge(false); }
-        const usage = usageOf(this.client, text);
-        if (usage) this.tellUsage(usage);
-      },
-    });
+    // A conversation's turn goes on in the session its last turn left (Claude Code). When that session cannot be
+    // opened (removed, or kept by another version), the turn starts once more in a new one: nothing had been done yet.
+    let resume = turn.conversation ? this.shelf.session(turn.conversation, cwd) : null;
+    let talk, ended;
+    for (;;) {
+      talk = this.client === 'claude'
+        ? claudeTalk(this, turn, prompt)
+        : this.client === 'gemini'
+          ? geminiTalk(this, turn, prompt, { cwd, line, serverName: this.plan?.name })
+          : codexTalk(this, turn, prompt, { cwd, model: this.turnModel().model, line });
+      ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), line, ...(turn.conversation ? { session: { resume } } : {}) }), null, this.turnTimeoutMs, {
+        cwd, talk,
+        onStart: (interrupt) => { turn.interrupt = () => { talk.cancel?.(); interrupt(); }; },
+        onLine: (text) => {
+          const act = actOf(this.client, text);
+          if (act === 'answering') turn.answered = true;
+          if (act && act !== turn.act && turn.act !== 'asking') { turn.act = act; turn.acted = true; this.nudge(false); }
+          const usage = usageOf(this.client, text);
+          if (usage) this.tellUsage(usage);
+        },
+      });
+      if (!resume || ended.code === 0 || ended.timedOut || turn.acted || turn.takenBack || turn.paused || this.stopped) break;
+      this.shelf.dropSession(turn.conversation);
+      resume = null;
+      turn.sessionId = undefined;
+    }
+    if (turn.conversation && turn.sessionId && ended.code === 0) this.shelf.keepSession(turn.conversation, turn.sessionId, cwd, this.now());
     for (const waiting of [...this.questions.values()]) if (waiting.turn === turn) waiting.done({ decision: 'decline', why: 'ended' });
     this.turns.delete(key);
     // Stopped in the middle of the turn: `stop` already said which requests were left.
@@ -1553,6 +1688,7 @@ export class Listener {
       this.heed(polled.answers);
       // A folder was learned, or a passkey paired or forgotten, since this computer last said what it is: it says it again.
       if (JSON.stringify(this.about()) !== this.said) void this.hello();
+      if (this.client === 'codex' && this.now() >= this.modelsRetryAt) void this.tellModels();
       // The person stopped this computer: its turns stop, what they wait on is refused, and the session ends.
       if (polled.end) { this.log(this.words.halted); await this.stop(); break; }
       // Every listener was paused: what waits is refused, the turns stop, and nothing is started until it goes on.
@@ -1573,6 +1709,9 @@ export class Listener {
       for (const request of polled.requests) {
         if ((this.slots > 0 && this.turns.size >= this.slots) || this.paused) break;
         if (this.attempted.has(`${request.projectId}/${request.id}`)) continue;
+        // A conversation is one line of talk: its next request waits for the turn it follows.
+        const conversation = this.conversationOf(request);
+        if (conversation && [...this.turns.values()].some((turn) => turn.conversation === conversation)) continue;
         if (!this.mayStart()) { full = true; break; }
         const answer = this.answer(request).catch(() => undefined).finally(() => answers.delete(answer));
         answers.add(answer);
