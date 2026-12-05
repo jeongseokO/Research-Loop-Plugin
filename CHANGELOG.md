@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.12 — 2026-12-05
+
+Read your week one day at a time and expand empty dates to add a task. Research pages open from the current local copy while the server checks for updates. Implementation reviews show the AI’s choices alongside the original request.
+
+- 달력의 빈 날을 펼쳐 날짜를 고를 수 있습니다. 화면이 좁아도 일정 이름을 읽을 자리가 남습니다.
+- 구현 확인에서 요청, 처리 내용, 확인 근거를 함께 볼 수 있습니다. Ask AI가 답변을 마치면 전체 내용을 바로 읽을 수 있습니다.
+- 발표를 처음 열 때 목록을 확인합니다. 목록이 손상된 경우 원문을 읽고 수정할 수 있습니다.
+
 ## 2.0.11 — 2026-12-05
 
 Choose a model and reasoning effort from your connected computer in Ask AI. Codex supplies its own model list, and Claude Code can continue a conversation across requests. Diagrams wrap link labels and preserve figures. Project literature can now import and export BibTeX.
