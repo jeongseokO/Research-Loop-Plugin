@@ -2,6 +2,12 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.13 — 2026-12-05
+
+Research Loop Live checks whether Codex can renew its connection before starting a model turn. When sign-in is needed, it names the connection to repair and explains how to keep another computer connected.
+
+- Codex가 저장된 로그인으로 접속하지 못하면 해당 컴퓨터에서 다시 로그인할 연결을 표시합니다. 다른 컴퓨터의 AI를 계속 사용하는 방법도 함께 안내합니다.
+
 ## 2.0.12 — 2026-12-05
 
 Read your week one day at a time and expand empty dates to add a task. Research pages open from the current local copy while the server checks for updates. Implementation reviews show the AI’s choices alongside the original request.

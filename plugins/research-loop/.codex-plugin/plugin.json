@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.12",
+  "version": "2.0.13",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Read your week one day at a time and expand empty dates to add a task. Research pages open from the current local copy while the server checks for updates. Implementation reviews show the AI’s choices alongside the original request.",
+        "release_notes": "Research Loop Live checks whether Codex can renew its connection before starting a model turn. When sign-in is needed, it names the connection to repair and explains how to keep another computer connected.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

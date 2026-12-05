@@ -330,7 +330,7 @@ export function requestPrompt(projectId, taskId) {
   ].join('\n');
 }
 
-import { korean, messages } from './live-messages.mjs';
+import { codexLoginProblem, connectionProblem, korean, messages, problem } from './live-messages.mjs';
 export { korean, messages };
 
 export function parseArgs(argv) {
@@ -374,7 +374,7 @@ export function childEnv(env, allowApi = false) {
 const isOurs = (url) => url === SITE_URL || url === FUNCTION_URL;
 const json = (text) => { try { return JSON.parse(text); } catch { return undefined; } };
 
-import { EFFORT, MODEL_NAME, codexModels, readCodexModels } from './live-models.mjs';
+import { EFFORT, MODEL_NAME, codexModels, codexNeedsFreshLogin, readCodexModels } from './live-models.mjs';
 export { codexModels };
 
 /** Top-level keys of a config.toml, or those of one [table]: only quoted strings are read. */
@@ -780,8 +780,6 @@ const needsApproval = (turn) => /cancelled MCP tool call|approval is unavailable
 /** For cmd.exe, which starts the .cmd shims npm installs: an argument with a space or a quote goes in quotes. */
 export const quoteForCmd = (arg) => /^[A-Za-z0-9_\-./:=*,@+]+$/.test(arg) ? arg : `"${arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, '$1$1')}"`;
 
-const problem = (reason, message, detail = '') => Object.assign(new Error(message), { reason, detail });
-
 // Some clients finish with the answer in chat before saving it. Ask the same session once to deliver
 // its own final words. This sends no transcript over the listening ticket and never reruns the task.
 function deliveryReminder(turn, reply) {
@@ -1141,7 +1139,7 @@ export class Listener {
    * Reads the CLI's own lists for Research Loop's connections. `ours` is what they hold (null when they could not
    * be read) and `plans` the ways to start a turn that follow.
    */
-  async discover() {
+  async discover({ verifyOAuth = false } = {}) {
     if (this.client === 'claude') {
       const listed = await this.cli(['mcp', 'list'], '', this.listTimeoutMs);
       if (listed.missing) return { missing: true, ours: null, plans: [] };
@@ -1157,24 +1155,36 @@ export class Listener {
     const all = await this.cli(['mcp', 'list', '--json'], '', this.listTimeoutMs);
     if (all.missing) return { missing: true, ours: null, plans: [] };
     const lean = async () => (await this.cli(['features', 'list', ...CODEX_LEAN.flatMap((setting) => ['-c', setting])], '', this.listTimeoutMs)).code === 0 ? CODEX_LEAN : [];
-    if (all.code !== 0 || codexFound(all.stdout, null, null) === null) return { ours: null, plans: plansFor('codex', null, await lean()) };
+    const listed = json(all.stdout);
+    if (all.code !== 0 || !Array.isArray(listed)) return { ours: null, plans: plansFor('codex', null, await lean()) };
+    const rejected = new Set();
+    if (verifyOAuth) {
+      // mcp list reports the saved credential type. Ask about the actual server before loading the plugin catalog.
+      const ours = listed.filter(server => server?.enabled !== false && typeof server?.name === 'string' && ADDRESSABLE.test(server.name) && isOurs(server.transport?.url));
+      for (const server of ours.filter(server => server.auth_status === 'o_auth').slice(0, 2)) {
+        if (await this.codexRefreshFailed(server.name)) rejected.add(server.name);
+      }
+      if (ours.length && ours.every(server => rejected.has(server.name))) {
+        return { ours: ours.map(server => ({ name: server.name, state: 'refresh_failed' })), plans: [] };
+      }
+    }
     const plugins = await this.cli(['plugin', 'list', '--json'], '', this.listTimeoutMs);
     const installed = json(plugins.stdout)?.installed;
     const enabled = (Array.isArray(installed) ? installed : []).filter((plugin) => plugin?.enabled && typeof plugin.pluginId === 'string' && ADDRESSABLE.test(plugin.pluginId));
     // What the person added by hand is what is left with every plugin off.
     const byHand = plugins.code === 0 && enabled.length ? await this.cli(['mcp', 'list', '--json', ...enabled.flatMap((plugin) => ['-c', `plugins.${plugin.pluginId}.enabled=false`])], '', this.listTimeoutMs) : null;
     const found = codexFound(all.stdout, plugins.code === 0 ? plugins.stdout : null, byHand?.code === 0 ? byHand.stdout : null);
+    for (const server of found.ours) if (rejected.has(server.name)) server.state = 'refresh_failed';
     return { ours: found.ours, plans: plansFor('codex', found, await lean()) };
+  }
+
+  codexRefreshFailed(server) {
+    return codexNeedsFreshLogin(talk => this.cli(['app-server'], null, Math.min(this.listTimeoutMs, 6_000), { talk }), server);
   }
 
   /** What keeps a turn from being started, when the CLI's lists were read and hold no connection that can be used. */
   unusable(found) {
-    if (found.missing) return problem('missing', this.words.noCli(this.bin));
-    if (!found.ours || found.plans.length) return null;
-    const waiting = found.ours.find((server) => server.state === 'needs_auth');
-    if (waiting) return problem('needs_login', this.words.needsLogin(this.client === 'gemini' ? `gemini (/mcp auth ${waiting.name})` : `${this.client} mcp login ${waiting.name}`));
-    if (found.ours.some((server) => server.state === 'failed')) return problem('unreachable', this.words.unreachable(this.name));
-    return problem('no_connection', this.words.noConnection(this.name));
+    return connectionProblem(found, this);
   }
 
   /**
@@ -1184,9 +1194,11 @@ export class Listener {
    */
   async open({ pinned = false, found = null } = {}) {
     let plans;
-    if (pinned && this.plan) plans = [this.plan];
-    else {
-      const read = found ?? await this.discover();
+    if (pinned && this.plan) {
+      if (this.client === 'codex' && this.plan.name && await this.codexRefreshFailed(this.plan.name)) throw codexLoginProblem(this.words, this.plan.name);
+      plans = [this.plan];
+    } else {
+      const read = found ?? await this.discover({ verifyOAuth: true });
       const trouble = this.unusable(read);
       if (trouble) throw trouble;
       plans = [...read.plans];
@@ -1217,7 +1229,7 @@ export class Listener {
     }
     if (last) {
       const diagnostic = said(last);
-      const hint = /invalid_grant|unauthorized|refresh token|HTTP.?401/i.test(diagnostic) ? this.words.authFailed(this.name)
+      const hint = /invalid_grant|unauthorized|refresh[ _]token|OAuth token refresh failed:\s*Failed to parse server response|HTTP.?401/i.test(diagnostic) ? this.words.authFailed(this.name)
         : /handshak|MCP startup failed|resources\/list failed|failed to get client/i.test(diagnostic) ? this.words.mcpFailed(this.name) : '';
       if (hint) throw problem('no_ticket', hint);
     }
@@ -1818,7 +1830,7 @@ export async function check(options) {
     const trouble = signInTrouble(listener, await signedIn(listener), options.allowApi === true);
     say(!trouble, words.checkAuth);
     if (trouble) { listener.log(trouble); return false; }
-    const found = await listener.discover();
+    const found = await listener.discover({ verifyOAuth: true });
     const blocked = listener.unusable(found);
     say(!blocked, found.plans[0]?.name ? `${words.checkServer}: ${found.plans[0].name}` : words.checkServer);
     if (blocked) { listener.log(blocked.message); return false; }

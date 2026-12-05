@@ -38,6 +38,7 @@ const KO = {
   needsLogin: (command) => `Research Loop 연결에 로그인이 필요합니다. 이 줄을 실행한 뒤 다시 해 보세요: ${command}`,
   unreachable: (name) => `${name}가 Research Loop에 닿지 못했습니다. 잠시 뒤 다시 해 보세요.`,
   authFailed: name => `${name}의 Research Loop 인증을 갱신하세요. 작업을 실행하는 컴퓨터에서 MCP 연결을 열고 다시 로그인하세요.`,
+  codexReconnect: command => `이 컴퓨터에서 Codex의 Research Loop 로그인을 갱신하지 못했습니다. Codex의 MCP 설정에서 Research Loop에 다시 로그인하거나 다음 명령을 실행하세요.\n${command}\n다른 컴퓨터에서 같은 AI를 쓰고 있다면 ‘새 AI’를 선택해 이 컴퓨터의 이름을 따로 지어 주세요. 기존 AI를 선택하면 이전 연결이 끊깁니다.`,
   mcpFailed: name => `${name}가 이 컴퓨터에서 Research Loop MCP와 연결을 시작하지 못했습니다. 해당 CLI의 MCP 연결 화면에서 Research Loop의 주소와 로그인 상태를 확인하세요. 연결이 되어 있다면 서버에서 그 주소에 접속할 수 있는지 확인하세요.`,
   noTicket: 'Agent가 Research Loop 도구를 부르지 못했습니다.',
   oldCli: (name) => `${name} 버전이 낮습니다. 최신으로 올린 뒤 다시 해 보세요.`,
@@ -91,6 +92,7 @@ const EN = {
   needsLogin: (command) => `The Research Loop connection needs a sign-in. Run this line, then try again: ${command}`,
   unreachable: (name) => `${name} could not reach Research Loop. Try again in a moment.`,
   authFailed: name => `Renew the Research Loop login in ${name} on the computer running the work.`,
+  codexReconnect: command => `Codex could not renew its Research Loop login on this computer. Sign in to Research Loop again in the Codex MCP settings, or run:\n${command}\nIf the same AI is running on another computer, choose New AI and give this computer its own name. Choosing the existing AI disconnects its previous client.`,
   mcpFailed: name => `${name} could not complete the Research Loop MCP handshake on this computer. Open the CLI's MCP connections, check the Research Loop URL and sign-in, then check that the server can reach that URL.`,
   noTicket: 'The Agent could not call the Research Loop tools.',
   oldCli: (name) => `${name} is too old. Update it, then try again.`,
@@ -107,3 +109,23 @@ const EN = {
 /** Whether the person's terminal speaks Korean. */
 export const korean = (env = process.env) => /^ko/i.test(env.RESEARCH_LOOP_LANG || env.LC_ALL || env.LC_MESSAGES || env.LANG || '');
 export const messages = (env = process.env) => korean(env) ? KO : EN;
+
+export const problem = (reason, message, detail = '') => Object.assign(new Error(message), { reason, detail });
+
+export function codexLoginProblem(words, server) {
+  const options = '--scopes email --oauth-client-registration dcr';
+  const command = server.startsWith('-') ? `codex mcp login ${options} -- ${server}` : `codex mcp login ${server} ${options}`;
+  return problem('needs_login', words.codexReconnect(command));
+}
+
+/** The reason no Research Loop connection from the CLI can start a turn. */
+export function connectionProblem(found, { client, name, bin, words }) {
+  if (found.missing) return problem('missing', words.noCli(bin));
+  if (!found.ours || found.plans.length) return null;
+  const expired = found.ours.find(server => server.state === 'refresh_failed');
+  if (expired) return codexLoginProblem(words, expired.name);
+  const waiting = found.ours.find(server => server.state === 'needs_auth');
+  if (waiting) return problem('needs_login', words.needsLogin(client === 'gemini' ? `gemini (/mcp auth ${waiting.name})` : `${client} mcp login ${waiting.name}`));
+  if (found.ours.some(server => server.state === 'failed')) return problem('unreachable', words.unreachable(name));
+  return problem('no_connection', words.noConnection(name));
+}

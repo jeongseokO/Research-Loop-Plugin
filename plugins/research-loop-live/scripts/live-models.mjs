@@ -15,30 +15,36 @@ export function codexModels(result) {
   }));
 }
 
-/** How the listener asks Codex's app-server which models it offers: one question, and the server's input ends. */
-function codexModelsTalk() {
+/** One read from the local Codex app-server, without starting a model turn. */
+async function readCodexMetadata(run, method, params, capabilities = null) {
   let write = () => undefined, end = () => undefined;
+  let result;
   const send = (message) => write(`${JSON.stringify(message)}\n`);
-  const talk = {
-    models: null,
+  await run({
     async start(io) {
       ({ write, end } = io);
-      send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'research-loop-live', title: 'Research Loop Live', version: '1.1.0' }, capabilities: null } });
+      send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'research-loop-live', title: 'Research Loop Live', version: '1.1.0' }, capabilities } });
     },
     async line(text) {
       let message;
       try { message = JSON.parse(text); } catch { return; }
       if (!message || typeof message !== 'object' || 'method' in message) return;
-      if (message.id === 1 && !message.error) { send({ method: 'initialized' }); send({ id: 2, method: 'model/list', params: { limit: 50 } }); return; }
-      if (message.id === 2) talk.models = codexModels(message.result);
+      if (message.id === 1 && !message.error) { send({ method: 'initialized' }); send({ id: 2, method, params }); return; }
+      if (message.id === 2) result = message.result;
       end();
     },
-  };
-  return talk;
+  });
+  return result;
 }
 
 export async function readCodexModels(run) {
-  const talk = codexModelsTalk();
-  await run(talk);
-  return talk.models ?? [];
+  return codexModels(await readCodexMetadata(run, 'model/list', { limit: 50 }));
+}
+
+/** Only an explicit credential failure on this server calls for re-login. Older CLIs and timeouts keep their normal path. */
+export async function codexNeedsFreshLogin(run, serverName) {
+  const status = await readCodexMetadata(run, 'mcpServerStatus/list', { serverName, detail: 'toolsAndAuthOnly' }, { experimentalApi: true });
+  const row = Array.isArray(status?.data) ? status.data.find(server => server?.name === serverName) : undefined;
+  if (typeof row?.toolsError !== 'string' || Object.keys(row.tools ?? {}).length) return false;
+  return /\b(?:invalid_grant|refresh_token_not_found|refresh_token_already_used)\b|OAuth token refresh failed:\s*Failed to parse server response/i.test(row.toolsError);
 }
