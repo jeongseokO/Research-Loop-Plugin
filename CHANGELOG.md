@@ -2,6 +2,12 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.14 — 2026-12-05
+
+Research record titles now have more room below the desktop toolbar. On phones the title stays close to the toolbar, leaving more of the record visible.
+
+- 데스크톱 연구 기록의 제목 위 여백을 16px에서 40px로 늘렸습니다. 화면 너비가 720px 이하일 때는 16px로 표시합니다.
+
 ## 2.0.13 — 2026-12-05
 
 Research Loop Live checks whether Codex can renew its connection before starting a model turn. When sign-in is needed, it names the connection to repair and explains how to keep another computer connected.
