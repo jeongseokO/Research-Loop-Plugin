@@ -2,6 +2,13 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.16 — 2026-12-06
+
+Archive conversations directly from the sidebar or the list under the chat title. Your open conversation and unsent draft stay in place while you archive more chats. Restore a conversation from the archived list or from search results.
+
+- 사이드바와 채팅 제목 아래 목록에서 대화 오른쪽의 보관 버튼을 누르면 됩니다. 모바일에서는 버튼이 항상 보입니다.
+- 보관한 뒤에도 목록과 작성 중인 초안이 유지됩니다. 보관한 대화를 펼치거나 검색하면 같은 자리에서 보관을 해제할 수 있습니다.
+
 ## 2.0.15 — 2026-12-05
 
 Long pastes in chat become text attachments. You can preview the full text before sending and reopen it in the conversation. Connected agents can read the file through to its last line.

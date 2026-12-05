@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.15",
+  "version": "2.0.16",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Long pastes in chat become text attachments. You can preview the full text before sending and reopen it in the conversation. Connected agents can read the file through to its last line.",
+        "release_notes": "Archive conversations directly from the sidebar or the list under the chat title. Your open conversation and unsent draft stay in place while you archive more chats. Restore a conversation from the archived list or from search results.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
