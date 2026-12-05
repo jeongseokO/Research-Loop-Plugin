@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.14",
+  "version": "2.0.15",
   "description": "Research Loop in Gemini CLI: read and edit research pages, record experiments and what their results mean, read papers with their key sentences, propose weekly schedules, and answer queued AI requests.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {

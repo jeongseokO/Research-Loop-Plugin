@@ -2,6 +2,13 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.15 — 2026-12-05
+
+Long pastes in chat become text attachments. You can preview the full text before sending and reopen it in the conversation. Connected agents can read the file through to its last line.
+
+- 채팅에 1,000자를 넘게 붙여넣거나 입력칸의 남은 길이를 넘기면 원문을 텍스트 파일로 첨부합니다. 보내기 전에 파일을 열어 보거나 뺄 수 있습니다.
+- 설명 없이 첨부만 보내도 됩니다. 연결된 AI는 긴 파일을 나누어 끝까지 읽을 수 있습니다.
+
 ## 2.0.14 — 2026-12-05
 
 Research record titles now have more room below the desktop toolbar. On phones the title stays close to the toolbar, leaving more of the record visible.
