@@ -58,7 +58,7 @@ export function actOf(client, line) {
     return null;
   }
   const item = event.params?.item;
-  if (event.method === 'turn/started') return 'thinking';
+  if (event.method === 'turn/started' || (event.method === 'item/started' && item?.type === 'reasoning')) return 'thinking';
   if (event.method === 'item/started') return item?.type === 'mcpToolCall' && typeof item.tool === 'string' ? toolAct(item.tool, item.arguments?.name) : CODEX_ACTS[item?.type] ?? null;
   return event.method === 'item/completed' && (item?.type === 'mcpToolCall' || item?.type in CODEX_ACTS) ? 'thinking' : null;
 }

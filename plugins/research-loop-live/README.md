@@ -42,7 +42,8 @@ The plugin starts a listener on that computer and learns the project folder when
 - Diagnostic logs are named `live-claude.log`, `live-codex.log` or `live-gemini.log` in the plugin’s data folder.
 - The plugin keeps its installation ID, settings, locks, session markers and a 12-hour listening ticket in its private data folder. The ticket lets the listener learn that a request is waiting and report whether its turn ended.
 - In `~/.research-loop/live`, also readable by you alone, it keeps the passkeys this computer paired, the pairing links it printed (a day each) and each project's folder. Claude Code and Codex share it.
-- A conversation you opened on the website goes on in one Claude Code session, so its next message follows from the last. Claude Code keeps that session on this computer, where it keeps your own sessions; the listener keeps only its ID, for two weeks. A request in the first conversation, and every request to Codex or Gemini CLI, starts anew and keeps nothing.
+- Each web chat queues follow-ups in order. Enter adds a message to the queue. When the connected Codex or Claude Code turn accepts live input, Ctrl+Enter or ⌘Enter sends the follow-up into that turn.
+- With conversation memory enabled, the listener resumes the matching Codex thread, Claude Code session or supported Gemini CLI session on the same computer. It keeps the native session ID for two weeks. Each connection and project scope has its own history. Changing providers carries recent eligible web turns into the next request. Provider-side prompt caching depends on the model and provider.
 - It starts nothing in a headless run, in a session on the web, or inside its own turns, and it starts no turn in its first minute.
 - It talks to `airesearchloop.com` and to nothing else.
 

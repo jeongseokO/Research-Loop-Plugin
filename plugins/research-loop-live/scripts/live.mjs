@@ -23,10 +23,8 @@
 //   passkeys you paired, a pairing secret for a day, which project works in which folder here, and which Claude Code
 //   session each conversation goes on in) is in one folder in your home folder, readable by you alone:
 //   ~/.research-loop/live.
-// - A conversation you opened on the website goes on in one Claude Code session, so its next message follows from
-//   the last. Claude Code keeps that session where it keeps your own, on this computer; the listener keeps its id for
-//   two weeks. A request of the first conversation, and every request to Codex or Gemini CLI, starts anew and keeps
-//   nothing.
+// - Each agent can resume its own native session for a web conversation on this computer. Research Loop binds the
+//   session to its owner, agent and project scope. Gemini advertises whether its sessions can be reopened.
 // - A model and a reasoning effort you chose on the website for this computer come with Research Loop's answers, and
 //   a request's turn is started with them (--model and --effort, or your CLI's own way). Each is taken only as a
 //   name of letters, digits and . _ : / - ; anything else is dropped, and your CLI's settings decide as before.
@@ -37,7 +35,7 @@
 // - Its ticket lives in memory for twelve hours. Ctrl+C stops it and says so to Research Loop.
 import { spawn } from 'node:child_process';
 import { createHash, createHmac, createPublicKey, randomBytes, randomUUID, timingSafeEqual, verify } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, hostname, tmpdir } from 'node:os';
 import { basename, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,11 +47,8 @@ export const FUNCTION_URL = 'https://ezmkpdnchcpjuvpilpxu.supabase.co/functions/
 export const LIVE_URL = `${SITE_URL}/live`;
 /** The plugin's own connections, as its .mcp.json and .mcp.codex.json name them. */
 const CLAUDE_PLUGIN_SERVER = 'plugin:research-loop:research';
-export const CODEX_PLUGIN_SERVER = 'research-loop-plugin';
 const CODEX_PLUGIN = 'research-loop@research-loop';
-export const GEMINI_PLUGIN_SERVER = 'research-loop';
 
-const TICKETS = /rll_[A-Za-z0-9_-]{43}/g;
 /** What a ticket looks like, whole. */
 export const ONE_TICKET = /^rll_[A-Za-z0-9_-]{43}$/;
 /** Set on every CLI this program starts: a listener that the CLI starts by itself (the plugin's) stands down inside a turn. */
@@ -66,13 +61,13 @@ const CLIENT_NAME = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI
 
 /** How many turns one listener runs at once. */
 export const SLOTS = 3;
-import { ACTS, actOf, codexProgress, legacyAct, usageOf } from './live-activity.mjs';
+import { TICKETS, CODEX_PLUGIN_SERVER, GEMINI_PLUGIN_SERVER, json, cut, upTo, claudeTalk, codexTalk, geminiTalk } from './live-turns.mjs';
+export { CODEX_PLUGIN_SERVER, GEMINI_PLUGIN_SERVER, claudeQuestion, claudeAnswer, codexQuestion, codexAnswer, geminiQuestion, geminiAnswer, refusal } from './live-turns.mjs';
+import { ACTS, actOf, legacyAct, usageOf } from './live-activity.mjs';
 export { ACTS, actOf, usageOf };
 /** How many turns one listener starts in an hour, at most. */
 export const TURNS_PER_HOUR = 30;
 /** What a CLI asks about, and how much of a question is sent: the database's own limits. */
-const KINDS = ['command', 'edit', 'tool', 'network', 'other'];
-const TITLE_MAX = 200, DETAIL_MAX = 2_000;
 /** A question waits ten minutes at Research Loop, and this much longer here, so an answer given in time is heard. */
 const ASK_FOR_MS = 10 * 60_000, ASK_GRACE_MS = 30_000;
 /** A turn that only changed what it does is said so this long after the poll before, at the soonest. */
@@ -286,6 +281,11 @@ export class Shelf {
 
   /** The session a conversation goes on in, when its last turn ran in this folder; else null. */
   session(conversation, folder) {
+    if (BOUND_CHAT.test(conversation)) {
+      const saved = this.read(`sessions/${conversation.replace('/', '-')}.json`, null);
+      return Array.isArray(saved) && sessionHolds(saved) && saved[0] === conversation && saved[2] === folder
+        && saved[3] > Date.now() - SESSION_KEPT_MS ? saved[1] : null;
+    }
     const found = this.sessions().find(([name]) => name === conversation);
     return found && found[2] === folder ? found[1] : null;
   }
@@ -293,15 +293,37 @@ export class Shelf {
   keepSession(conversation, sessionId, folder, now = Date.now()) {
     const entry = [conversation, sessionId, folder, now];
     if (!sessionHolds(entry)) return false;
+    if (BOUND_CHAT.test(conversation)) {
+      const records = new Shelf(join(this.dir, 'sessions'));
+      if (!records.write(`${conversation.replace('/', '-')}.json`, entry)) return false;
+      // Independent records let different CLI processes save at the same time.
+      try {
+        const files = readdirSync(records.dir).filter(name => /^(codex|claude|gemini)-[0-9a-f]{64}\.json$/.test(name));
+        const newest = files.map(name => ({ name, at: statSync(join(records.dir, name)).mtimeMs })).sort((a, b) => b.at - a.at);
+        for (const [index, file] of newest.entries()) if (index >= 200 || file.at < now - SESSION_KEPT_MS) rmSync(join(records.dir, file.name), { force: true });
+      } catch { /* Another process may already have pruned an old record. */ }
+      return true;
+    }
     return this.write('sessions.json', [...this.sessions(now).filter(([name]) => name !== conversation), entry].slice(-200));
   }
 
   dropSession(conversation) {
+    if (BOUND_CHAT.test(conversation)) return this.write(`sessions/${conversation.replace('/', '-')}.json`, null);
     return this.write('sessions.json', this.sessions().filter(([name]) => name !== conversation));
+  }
+
+  workingFolder(conversation, fallback) {
+    if (!BOUND_CHAT.test(conversation)) return fallback;
+    try {
+      const directory = join(this.dir, 'workspaces', conversation);
+      mkdirSync(directory, { recursive: true, mode: 0o700 });
+      return realpathSync(directory);
+    } catch { return fallback; }
   }
 }
 
 const SESSION_KEPT_MS = 14 * 24 * 3_600_000;
+const BOUND_CHAT = /^(codex|claude|gemini)\/[0-9a-f]{64}$/;
 /** A kept session's name as it can be believed: a conversation's key, the CLI's own session id, an absolute folder and a time. */
 const sessionHolds = ([conversation, sessionId, folder, at]) => typeof conversation === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\/[A-Za-z0-9][A-Za-z0-9_:-]{0,63}$/.test(conversation)
   && typeof sessionId === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$/.test(sessionId)
@@ -319,14 +341,14 @@ const placeHolds = (projectId, path) => typeof projectId === 'string' && ID.test
   && path.length <= 1_024 && !/[\u0000-\u001f\u007f-\u009f]/.test(path);
 
 /** The fixed prompt of one request. It holds the request's ids and none of its words. */
-export function requestPrompt(projectId, taskId) {
+export function requestPrompt(projectId, taskId, followUp = false) {
   if (typeof projectId !== 'string' || typeof taskId !== 'string' || !ID.test(projectId) || !ID.test(taskId)) throw new Error('A request is named by its ids.');
   return [
-    'A request waits for you in Research Loop. Nobody is here to answer questions, so do not ask any.',
+    followUp ? 'The person sent a follow-up in your current conversation. Incorporate it into the ongoing work.' : 'A request waits for you in Research Loop. Nobody is here to answer questions, so do not ask any.',
     `1. Call the Research Loop tool call_tool_write with {"name":"take_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}"}}.`,
-    '2. If the result says taken:false, reply "skipped" and stop.',
+    followUp ? '2. If the result says taken:false, continue your original request.' : '2. If the result says taken:false, reply "skipped" and stop.',
     '3. Otherwise do what the request asks, following the reply rules in the result.',
-    `4. Finish with call_tool_write {"name":"answer_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}","answer":"<your answer>"}}, then reply "done".`,
+    `4. Finish with call_tool_write {"name":"answer_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}","answer":"<your answer>"}}, ${followUp ? 'and finish the original request as well.' : 'then reply "done".'}`,
   ].join('\n');
 }
 
@@ -372,7 +394,6 @@ export function childEnv(env, allowApi = false) {
 }
 
 const isOurs = (url) => url === SITE_URL || url === FUNCTION_URL;
-const json = (text) => { try { return JSON.parse(text); } catch { return undefined; } };
 
 import { EFFORT, MODEL_NAME, codexModels, codexNeedsFreshLogin, readCodexModels } from './live-models.mjs';
 export { codexModels };
@@ -422,7 +443,6 @@ export function configuredModel(client, { env = process.env, home = env.HOME || 
   }
   return { model: 'default' };
 }
-const cut = (text, length = 300) => String(text ?? '').replace(TICKETS, 'rll_…').replace(/\s+/g, ' ').trim().slice(0, length);
 const lastLine = (text) => String(text ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).at(-1) ?? '';
 
 /**
@@ -610,113 +630,6 @@ export function requestArgs(client, plan, { model = '', effort = '', line = TURN
   return ['app-server', ...[...settings, 'features.sleep_tool=false', ...(effort ? [`model_reasoning_effort="${effort}"`] : [])].flatMap((setting) => ['-c', setting])];
 }
 
-/** Escape sequences and control characters, but for tab and new line: a question shows words, never a terminal's codes. */
-const UNSHOWN = /\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07]*(?:\x07|\x1b\\)|[\x00-\x08\x0b-\x1f\x7f-\x9f]/g;
-const upTo = (text, length) => [...String(text ?? '').replace(UNSHOWN, '')].slice(0, length).join('');
-/** A question as it is sent and signed: its kind, a title (the tool), the detail, and whether it may be allowed for the rest of the turn. */
-const question = (kind, title, detail, offersTurn) => ({
-  kind: KINDS.includes(kind) ? kind : 'other', title: upTo(title, TITLE_MAX).trim() || 'tool', detail: upTo(detail, DETAIL_MAX), offersTurn: offersTurn === true,
-});
-
-const CLAUDE_KINDS = { Bash: 'command', BashOutput: 'command', KillShell: 'command', Edit: 'edit', MultiEdit: 'edit', Write: 'edit', NotebookEdit: 'edit', WebFetch: 'network', WebSearch: 'network' };
-/** What Claude Code asks (a can_use_tool request), as a question: what kind, the tool, and what it would run, change or open. */
-export function claudeQuestion(asked) {
-  const tool = typeof asked?.tool_name === 'string' ? asked.tool_name : '';
-  const input = asked?.input && typeof asked.input === 'object' ? asked.input : {};
-  const main = ['command', 'file_path', 'notebook_path', 'url', 'query'].map((key) => input[key]).find((value) => typeof value === 'string') ?? JSON.stringify(input);
-  const detail = [main, asked?.blocked_path ? `(${asked.blocked_path})` : '', typeof asked?.decision_reason === 'string' ? asked.decision_reason : ''].filter(Boolean).join('\n');
-  const offersTurn = Array.isArray(asked?.permission_suggestions) && asked.permission_suggestions.length > 0 && asked.suppress_always_allow_rule !== true;
-  return question(CLAUDE_KINDS[tool] ?? (tool.startsWith('mcp__') ? 'tool' : 'other'), asked?.display_name || tool, detail, offersTurn);
-}
-
-/** Why a question was refused, as the Agent is told it: the person's answer, and what to do next. */
-const REFUSED = {
-  refused: 'The person refused this on the Research Loop website.',
-  expired: 'Nobody answered on the Research Loop website within ten minutes, so it is refused.',
-  unverified: 'The answer could not be verified as the person\'s own, so it is refused.',
-  unpaired: 'No passkey of the person is paired with this computer, so nothing can be allowed from the website. They can pair one here: /research-loop-live:pair in Claude Code or Gemini CLI, or $research-loop-live:pair in Codex.',
-  paused: 'Research Loop has paused every listener, so it is refused.',
-  busy: 'Three questions already wait on the website, so it is refused.',
-  offline: 'Research Loop could not be reached to ask the person, so it is refused.',
-  ended: 'The turn is ending, so it is refused.',
-};
-export const refusal = (why) => `${REFUSED[why] ?? REFUSED.refused} Go on without it and say what you could not do.`;
-
-/** The answer Claude Code is given: what the person decided, in its own terms. 이 작업 동안 허용 adds the CLI's own suggestions, for this turn only. */
-export function claudeAnswer(asked, answer) {
-  const input = asked?.input && typeof asked.input === 'object' ? asked.input : {};
-  if (answer.decision === 'accept') return { behavior: 'allow', updatedInput: input };
-  if (answer.decision === 'accept_turn') {
-    const suggestions = Array.isArray(asked?.permission_suggestions) ? asked.permission_suggestions : [];
-    return { behavior: 'allow', updatedInput: input, updatedPermissions: suggestions.map((update) => ({ ...update, destination: 'session' })) };
-  }
-  return { behavior: 'deny', message: refusal(answer.why) };
-}
-
-/** What Codex asks (a request of its app-server), as a question; null for what is never asked of the person. */
-export function codexQuestion(method, params, files = []) {
-  if (method === 'item/commandExecution/requestApproval') {
-    const network = params?.networkApprovalContext;
-    const what = typeof params?.command === 'string' ? params.command : network ? `${network.protocol ?? ''} ${network.host ?? ''}`.trim() : '';
-    return question(network ? 'network' : 'command', network ? 'network' : 'command', [what, params?.reason].filter(Boolean).join('\n'), true);
-  }
-  if (method === 'item/fileChange/requestApproval') return question('edit', 'apply_patch', [...files, params?.reason].filter(Boolean).join('\n'), true);
-  if (method === 'item/permissions/requestApproval') return question('other', 'permissions', [params?.reason, JSON.stringify(params?.permissions ?? {})].filter(Boolean).join('\n'), true);
-  return null;
-}
-
-/** The answer Codex is given: what the person decided, in its own terms. 이 작업 동안 허용 is its own acceptForSession. */
-export function codexAnswer(method, params, answer) {
-  const yes = answer.decision === 'accept' || answer.decision === 'accept_turn', wide = answer.decision === 'accept_turn';
-  if (method === 'item/permissions/requestApproval') {
-    const granted = {};
-    for (const part of ['network', 'fileSystem']) if (yes && params?.permissions?.[part]) granted[part] = params.permissions[part];
-    return { permissions: granted, scope: wide ? 'session' : 'turn' };
-  }
-  return { decision: !yes ? 'decline' : wide ? 'acceptForSession' : 'accept' };
-}
-
-const GEMINI_KINDS = { execute: 'command', edit: 'edit', fetch: 'network', run_shell_command: 'command', write_file: 'edit', replace: 'edit', web_fetch: 'network' };
-function isOwnGeminiTool(toolCall, serverName) {
-  const name = typeof toolCall?.name === 'string' ? toolCall.name : typeof toolCall?.title === 'string' ? toolCall.title : '';
-  const server = serverName || GEMINI_PLUGIN_SERVER;
-  return name.startsWith(`${server}__`) || name.startsWith(`mcp__${server}__`) || name.startsWith(`mcp_${server}_`);
-}
-/** What Gemini CLI's ACP server asks (session/request_permission), as a question on the website. */
-export function geminiQuestion(params) {
-  const call = params?.toolCall && typeof params.toolCall === 'object' ? params.toolCall : {};
-  const tool = typeof call.name === 'string' ? call.name : '';
-  const input = call.rawInput && typeof call.rawInput === 'object' ? call.rawInput : {};
-  const locations = Array.isArray(call.locations) ? call.locations.map((loc) => loc?.path).filter((p) => typeof p === 'string') : [];
-  const main = ['command', 'file_path', 'path', 'url', 'query'].map((key) => input[key]).find((value) => typeof value === 'string')
-    ?? (locations.length ? locations.join('\n') : Object.keys(input).length ? JSON.stringify(input) : '');
-  const kind = GEMINI_KINDS[call.kind] ?? GEMINI_KINDS[tool] ?? (tool.includes('__') ? 'tool' : 'other');
-  const options = Array.isArray(params?.options) ? params.options : [];
-  const offersTurn = options.some((option) => option?.kind === 'allow_always');
-  return question(kind, call.title || tool || 'tool', main, offersTurn);
-}
-/** The answer Gemini CLI's ACP server is given, using the optionId its own request offered. */
-export function geminiAnswer(params, answer) {
-  const options = Array.isArray(params?.options) ? params.options : [];
-  const pick = (...kinds) => {
-    for (const kind of kinds) {
-      const found = options.find((option) => option?.kind === kind && typeof option.optionId === 'string');
-      if (found) return found.optionId;
-    }
-    return undefined;
-  };
-  if (answer.decision === 'accept_turn') {
-    const id = pick('allow_always', 'allow_once');
-    if (id) return { outcome: { outcome: 'selected', optionId: id } };
-  }
-  if (answer.decision === 'accept') {
-    const id = pick('allow_once', 'allow_always');
-    if (id) return { outcome: { outcome: 'selected', optionId: id } };
-  }
-  const reject = pick('reject_once');
-  return reject ? { outcome: { outcome: 'selected', optionId: reject } } : { outcome: { outcome: 'cancelled' } };
-}
-
 /** The result record of a Claude Code turn: the last line it printed. */
 function claudeResult(stdout) {
   const last = json(lastLine(stdout));
@@ -779,191 +692,6 @@ const needsApproval = (turn) => /cancelled MCP tool call|approval is unavailable
 
 /** For cmd.exe, which starts the .cmd shims npm installs: an argument with a space or a quote goes in quotes. */
 export const quoteForCmd = (arg) => /^[A-Za-z0-9_\-./:=*,@+]+$/.test(arg) ? arg : `"${arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, '$1$1')}"`;
-
-// Some clients finish with the answer in chat before saving it. Ask the same session once to deliver
-// its own final words. This sends no transcript over the listening ticket and never reruns the task.
-function deliveryReminder(turn, reply) {
-  if (turn.answered || turn.reminded || turn.paused || turn.takenBack || typeof reply !== 'string'
-      || !reply.trim() || /^[\s.!"']*(?:done|skipped)[\s.!"']*$/i.test(reply)) return null;
-  turn.reminded = true;
-  const ids = JSON.stringify({ project_id: turn.request.projectId, task_id: turn.request.id });
-  return `Delivery only for ${ids}. Read get_ai_task. If it is still running and claimed by you, save your preceding final answer unchanged with answer_request. Otherwise do nothing. Use only these Research Loop tools. Do not repeat the work. Reply "done".`;
-}
-
-/**
- * How the listener talks with Claude Code in a request's turn, as the Agent SDK does over stdio: it starts the session
- * and sends the request, answers each can_use_tool with what the person answered on the website, refuses what nobody
- * here can answer, and ends the CLI's input once the turn's result is printed.
- */
-function claudeTalk(listener, turn, prompt) {
-  let write = () => undefined, end = () => undefined;
-  const waiting = new Map();
-  const send = (message) => write(`${JSON.stringify(message)}\n`);
-  return {
-    reply: '', trouble: '',
-    start(io) {
-      ({ write, end } = io);
-      send({ type: 'control_request', request_id: 'research-loop-initialize', request: { subtype: 'initialize' } });
-      send({ type: 'user', message: { role: 'user', content: prompt }, parent_tool_use_id: null });
-    },
-    async line(text) {
-      const event = json(text);
-      if (event?.type === 'system' && event.subtype === 'init') listener.noteModel(event.model, event.effort);
-      // The session this turn runs in, as Claude Code names it: the conversation's next turn resumes it.
-      if (typeof event?.session_id === 'string' && (event.type === 'result' || (event.type === 'system' && event.subtype === 'init'))) turn.sessionId = event.session_id;
-      if (event?.type === 'result') {
-        const reminder = !event.is_error && event.subtype === 'success' && deliveryReminder(turn, event.result);
-        if (reminder) send({ type: 'user', message: { role: 'user', content: reminder }, parent_tool_use_id: null });
-        else end();
-        return;
-      }
-      if (event?.type === 'control_cancel_request') { waiting.get(event.request_id)?.(); return; }
-      if (event?.type !== 'control_request' || typeof event.request_id !== 'string') return;
-      const asked = event.request ?? {};
-      if (asked.subtype !== 'can_use_tool') {
-        send({ type: 'control_response', response: { subtype: 'error', request_id: event.request_id, error: 'Nobody is at the terminal to answer this.' } });
-        return;
-      }
-      const answer = await listener.ask(turn, claudeQuestion(asked), (cancel) => waiting.set(event.request_id, cancel));
-      waiting.delete(event.request_id);
-      send({ type: 'control_response', response: { subtype: 'success', request_id: event.request_id, response: claudeAnswer(asked, answer) } });
-    },
-  };
-}
-
-/**
- * How the listener talks with Codex's app-server in a request's turn (JSON-RPC, one message a line): it starts a
- * thread that keeps nothing, in the turn's folder, with Research Loop's line as its instructions, and the turn with the
- * request; it answers each approval with what the person answered on the website and refuses what nobody here can
- * answer; it keeps the Agent's last words and how the turn ended, and ends the server's input once it has.
- */
-function codexTalk(listener, turn, prompt, { cwd, model, line }) {
-  let write = () => undefined, end = () => undefined, next = 0, threadId = '';
-  const calls = new Map(), files = new Map(), waiting = new Map();
-  const send = (message) => write(`${JSON.stringify(message)}\n`);
-  const call = (method, params) => new Promise((resolve) => { const id = ++next; calls.set(id, resolve); send({ id, method, params }); });
-  const progress = codexProgress(turn, listener.plan?.name ?? CODEX_PLUGIN_SERVER, call);
-  const talk = {
-    reply: '', trouble: '', failed: false,
-    async start(io) {
-      ({ write, end } = io);
-      const ready = await call('initialize', { clientInfo: { name: 'research-loop-live', title: 'Research Loop Live', version: '1.1.0' }, capabilities: null });
-      if (ready.error) return talk.fail(ready.error);
-      send({ method: 'initialized' });
-      const thread = await call('thread/start', { cwd, ephemeral: true, developerInstructions: line, ...(model ? { model } : {}) });
-      listener.noteModel(thread.result?.model, thread.result?.reasoningEffort);
-      threadId = thread.result?.thread?.id;
-      if (thread.error || typeof threadId !== 'string') return talk.fail(thread.error);
-      const started = await call('turn/start', { threadId, input: [{ type: 'text', text: prompt, text_elements: [] }] });
-      if (started.error) return talk.fail(started.error);
-      return undefined;
-    },
-    fail(error) {
-      talk.failed = true;
-      talk.trouble = cut(error?.message ?? 'Codex could not start the turn.');
-      end();
-    },
-    async line(text) {
-      const message = json(text);
-      if (!message || typeof message !== 'object') return;
-      if ('id' in message && !('method' in message)) { calls.get(message.id)?.(message); calls.delete(message.id); return; }
-      const { method, params } = message;
-      if ('id' in message) {
-        const asked = codexQuestion(method, params, files.get(params?.itemId) ?? []);
-        if (asked) {
-          const answer = await listener.ask(turn, asked, (cancel) => waiting.set(message.id, cancel));
-          waiting.delete(message.id);
-          send({ id: message.id, result: codexAnswer(method, params, answer) });
-        } else if (method === 'item/tool/requestUserInput') send({ id: message.id, result: { answers: {} } });
-        else if (method === 'mcpServer/elicitation/request') send({ id: message.id, result: { action: 'decline', content: null, _meta: null } });
-        else send({ id: message.id, error: { code: -32601, message: 'Nobody is at the terminal to answer this.' } });
-        return;
-      }
-      if (method === 'serverRequest/resolved') { waiting.get(params?.requestId)?.(); return; }
-      const item = params?.item;
-      void progress(method, params, threadId);
-      if (params?.threadId && params.threadId !== threadId) return;
-      if (method === 'item/started' && item?.type === 'fileChange' && Array.isArray(item.changes)) files.set(item.id, item.changes.map((change) => String(change?.path ?? '')).filter(Boolean));
-      if (method === 'item/completed' && item?.type === 'agentMessage' && item.phase !== 'commentary' && typeof item.text === 'string') talk.reply = item.text;
-      if (method === 'error' && params?.willRetry !== true) talk.trouble = cut(params?.error?.message ?? '');
-      if (method === 'turn/completed') {
-        const status = params?.turn?.status;
-        talk.failed = status === 'failed';
-        if (status === 'failed') talk.trouble = cut(params.turn.error?.message ?? talk.trouble);
-        const reminder = status === 'completed' && deliveryReminder(turn, talk.reply);
-        if (reminder) {
-          const next = await call('turn/start', { threadId, input: [{ type: 'text', text: reminder, text_elements: [] }] });
-          if (next.error) talk.fail(next.error);
-        } else end();
-      }
-    },
-  };
-  return talk;
-}
-
-/**
- * How the listener talks with Gemini CLI's ACP server (--experimental-acp) in a request's turn over stdio JSON-RPC 2.0.
- */
-function geminiTalk(listener, turn, prompt, { cwd, line, serverName }) {
-  let write = () => undefined, end = () => undefined, next = 0, sessionId = '';
-  const calls = new Map(), waiting = new Map();
-  const send = (message) => write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
-  const call = (method, params) => new Promise((resolve) => { const id = ++next; calls.set(id, resolve); send({ id, method, params }); });
-  const talk = {
-    reply: '', trouble: '', failed: false,
-    async start(io) {
-      ({ write, end } = io);
-      const ready = await call('initialize', { protocolVersion: 1, clientCapabilities: {} });
-      if (!ready || ready.error) return talk.fail(ready?.error);
-      const session = await call('session/new', { cwd, mcpServers: [] });
-      sessionId = typeof session?.result?.sessionId === 'string' ? session.result.sessionId : '';
-      if (!session || session.error || !sessionId) return talk.fail(session?.error);
-      const prompted = await call('session/prompt', { sessionId, prompt: [{ type: 'text', text: `${line}\n\n${prompt}` }] });
-      if (!prompted || prompted.error) return talk.fail(prompted?.error);
-      const reminder = prompted.result?.stopReason === 'end_turn' && deliveryReminder(turn, talk.reply);
-      if (reminder) {
-        talk.reply = '';
-        const delivery = await call('session/prompt', { sessionId, prompt: [{ type: 'text', text: reminder }] });
-        if (!delivery || delivery.error) return talk.fail(delivery?.error);
-      }
-      end();
-      return undefined;
-    },
-    cancel() {
-      if (sessionId) send({ method: 'session/cancel', params: { sessionId } });
-    },
-    fail(error) {
-      talk.failed = true;
-      talk.trouble = cut(error?.message ?? 'Gemini CLI could not start the turn.');
-      end();
-    },
-    async line(text) {
-      const message = json(text);
-      if (!message || typeof message !== 'object') return;
-      if ('id' in message && !('method' in message)) { calls.get(message.id)?.(message); calls.delete(message.id); return; }
-      const { method, params } = message;
-      if ('id' in message) {
-        if (method === 'session/request_permission') {
-          if (isOwnGeminiTool(params?.toolCall, serverName)) {
-            send({ id: message.id, result: geminiAnswer(params, { decision: 'accept' }) });
-            return;
-          }
-          const answer = await listener.ask(turn, geminiQuestion(params), (cancel) => waiting.set(message.id, cancel));
-          waiting.delete(message.id);
-          send({ id: message.id, result: geminiAnswer(params, answer) });
-          return;
-        }
-        send({ id: message.id, error: { code: -32601, message: 'Nobody is at the terminal to answer this.' } });
-        return;
-      }
-      if (method === 'session/update') {
-        const update = params?.update;
-        if (update?.sessionUpdate === 'agent_message_chunk' && typeof update.content?.text === 'string') talk.reply += update.content.text;
-      }
-    },
-  };
-  return talk;
-}
 
 export class Listener {
   constructor(options = {}) {
@@ -1391,11 +1119,13 @@ export class Listener {
   async poll(ticket, { busy = [], look = false, signal } = {}) {
     try {
       const query = new URLSearchParams(look ? { wait: '0' } : { slots: String(this.slots === 0 ? 0 : Math.max(this.slots, busy.length)) });
+      if (!look && this.client !== 'gemini') query.set('steer', '1');
       if (this.installation) query.set('installation', this.installation);
       if (!look) for (const [name, value] of Object.entries(this.modelNow())) query.set(name, value);
       // The choice of model and effort this listener holds: Research Loop tells another one at once.
       if (!look && this.installation) query.set('choice', `${this.choice.model},${this.choice.effort}`);
       for (const turn of busy) query.append('busy', `${turn.request.projectId},${turn.request.id},${this.activityDetail ? turn.act : legacyAct(turn.act)}`);
+      for (const turn of busy) if (turn.steer && turn.request.sessionKey) query.append('steerable', turn.request.id);
       // The answers heard since the poll before: Research Loop forgets them once it is told.
       const heard = look ? [] : [...this.heard].slice(0, 9);
       for (const id of heard) query.append('heard', id);
@@ -1417,7 +1147,8 @@ export class Listener {
       const devices = Array.isArray(body?.devices) ? body.devices.filter((id) => typeof id === 'string') : null;
       const pairings = (Array.isArray(body?.pairings) ? body.pairings : []).map((pairing) => ({ pairing, secret: secrets.find((secret) => secret.id === pairing?.pairingId) }));
       return {
-        kind: 'ok', requests: named(body?.requests), stop: named(body?.stop), waiting: Array.isArray(body?.requests) && body.requests.length > 0,
+        kind: 'ok', requests: named(body?.requests), steers: named(body?.steers), stop: named(body?.stop),
+        waiting: Boolean(body?.requests?.length || body?.steers?.length),
         expiresAt: Date.parse(String(body?.expiresAt ?? '')) || 0, answers, devices, pairings, paused: body?.paused === true, end: body?.end === true,
       };
     } catch {
@@ -1509,10 +1240,8 @@ export class Listener {
   }
 
   /**
-   * The next poll should say what the turns are on now, so the poll in flight is hung up and asked again. At once
-   * when a turn ended (a turn that began is said by the poll that follows the one that told of it); a turn that
-   * only changed what it does waits until the poll before is two seconds old, so a busy turn costs a poll every two
-   * seconds at most.
+   * Wake the long poll immediately for the first activity, readiness for input, permission requests and completion.
+   * Subsequent activity changes share a poll at most once every two seconds.
    */
   nudge(atOnce) {
     if (this.stopped || (this.nudging && !atOnce)) return;
@@ -1524,15 +1253,12 @@ export class Listener {
   }
 
   /**
-   * The conversation a request's turn goes on, `<project>/<conversation>`, where the CLI can go on in a session of its
-   * own: Claude Code, in a conversation the person opened. A request of the window's first conversation starts anew, as
-   * every request did: what a button asks for (a paper's reading, a deck) is there too, side by side with the talk, and
-   * one session for all of it would carry each task into the next. Codex and Gemini CLI start every request anew
-   * (spec 2026-12-03-conversation-sessions).
+   * The server binds native history to the authorized conversation. Older servers supplied only the Claude conversation name.
    */
   conversationOf(request) {
+    if (typeof request.sessionKey === 'string') return /^[0-9a-f]{64}$/.test(request.sessionKey) ? `${this.client}/${request.sessionKey}` : null;
     const name = conversationOf(request.id);
-    return this.client === 'claude' && this.memory && name !== 'first' ? `${request.projectId}/${name}` : null;
+    return this.client === 'claude' && this.memory && name !== 'first' && name !== 'focus' ? `${request.projectId}/${name}` : null;
   }
 
   /**
@@ -1544,42 +1270,52 @@ export class Listener {
   async answer(request) {
     const prompt = requestPrompt(request.projectId, request.id);
     const key = `${request.projectId}/${request.id}`;
-    const turn = { request, act: 'starting', interrupt: null, takenBack: false, paused: false, conversation: this.conversationOf(request) };
+    const conversation = this.conversationOf(request);
+    const turn = { request, conversation: this.memory ? conversation : null, act: 'starting', interrupt: null, takenBack: false, paused: false, steered: new Map() };
     this.turns.set(key, turn);
     this.attempted.add(key);
     this.started.push(this.now());
     this.log(this.words.received);
     const started = this.now();
-    const cwd = this.folderFor(request.projectId);
-    const line = cwd === this.folder() ? TURN_LINE + EMPTY_FOLDER_LINE : TURN_LINE;
-    // A conversation's turn goes on in the session its last turn left (Claude Code). When that session cannot be
-    // opened (removed, or kept by another version), the turn starts once more in a new one: nothing had been done yet.
+    let cwd = this.folderFor(request.projectId);
+    const unmapped = cwd === this.folder();
+    const line = unmapped ? TURN_LINE + EMPTY_FOLDER_LINE : TURN_LINE;
+    if (unmapped && turn.conversation) cwd = this.shelf.workingFolder(turn.conversation, cwd);
     let resume = turn.conversation ? this.shelf.session(turn.conversation, cwd) : null;
     let talk, ended;
     for (;;) {
       talk = this.client === 'claude'
         ? claudeTalk(this, turn, prompt)
         : this.client === 'gemini'
-          ? geminiTalk(this, turn, prompt, { cwd, line, serverName: this.plan?.name })
-          : codexTalk(this, turn, prompt, { cwd, model: this.turnModel().model, line });
+          ? geminiTalk(this, turn, prompt, { cwd, line, serverName: this.plan?.name, resume })
+          : codexTalk(this, turn, prompt, { cwd, model: this.turnModel().model, line, resume });
       ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), line, ...(turn.conversation ? { session: { resume } } : {}) }), null, this.turnTimeoutMs, {
         cwd, talk,
         onStart: (interrupt) => { turn.interrupt = () => { talk.cancel?.(); interrupt(); }; },
         onLine: (text) => {
+          if (talk.replaying) return;
           const act = actOf(this.client, text);
           if (act === 'answering') turn.answered = true;
-          if (act && act !== turn.act && turn.act !== 'asking') { turn.act = act; turn.acted = true; this.nudge(false); }
+          if (act && act !== turn.act && turn.act !== 'asking') {
+            const first = !turn.acted;
+            turn.act = act;
+            turn.acted = true;
+            this.nudge(first);
+          }
           const usage = usageOf(this.client, text);
           if (usage) this.tellUsage(usage);
         },
       });
-      if (!resume || ended.code === 0 || ended.timedOut || turn.acted || turn.takenBack || turn.paused || this.stopped) break;
+      if (this.client !== 'claude' || !resume || ended.code === 0 || ended.timedOut || turn.sessionId || turn.acted || turn.takenBack || turn.paused || this.stopped) break;
       this.shelf.dropSession(turn.conversation);
       resume = null;
       turn.sessionId = undefined;
     }
-    if (turn.conversation && turn.sessionId && ended.code === 0) this.shelf.keepSession(turn.conversation, turn.sessionId, cwd, this.now());
+    turn.steer = null;
+    if (turn.conversation && turn.sessionId && ended.code === 0 && !talk.failed) this.shelf.keepSession(turn.conversation, turn.sessionId, cwd, this.now());
     for (const waiting of [...this.questions.values()]) if (waiting.turn === turn) waiting.done({ decision: 'decline', why: 'ended' });
+    // A follow-up the agent never claimed remains queued. A claimed one left without an answer gets a receipt.
+    for (const child of turn.steered.values()) await this.post('/report', { project_id: child.projectId, task_id: child.id, reason: 'stopped' });
     this.turns.delete(key);
     // Stopped in the middle of the turn: `stop` already said which requests were left.
     if (this.stopped) return;
@@ -1717,13 +1453,22 @@ export class Listener {
         if (turn && !turn.takenBack) { turn.takenBack = true; turn.interrupt?.(); }
       }
       const before = this.turns.size;
+      for (const request of polled.steers ?? []) {
+        const active = this.turns.get(`${request.intoProjectId}/${request.into}`);
+        if (this.paused || !active?.steer || active.takenBack || active.paused || !request.sessionKey
+            || request.sessionKey !== active.request.sessionKey || active.steered.has(request.id)) continue;
+        active.steered.set(request.id, request);
+        const instruction = requestPrompt(request.projectId, request.id, true);
+        // The regular queue still owns this request until take_request succeeds.
+        void Promise.resolve(active.steer(instruction)).catch(() => undefined);
+      }
       let full = false;
       for (const request of polled.requests) {
         if ((this.slots > 0 && this.turns.size >= this.slots) || this.paused) break;
         if (this.attempted.has(`${request.projectId}/${request.id}`)) continue;
         // A conversation is one line of talk: its next request waits for the turn it follows.
         const conversation = this.conversationOf(request);
-        if (conversation && [...this.turns.values()].some((turn) => turn.conversation === conversation)) continue;
+        if (conversation && [...this.turns.values()].some((turn) => this.conversationOf(turn.request) === conversation)) continue;
         if (!this.mayStart()) { full = true; break; }
         const answer = this.answer(request).catch(() => undefined).finally(() => answers.delete(answer));
         answers.add(answer);

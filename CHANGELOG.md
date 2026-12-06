@@ -2,6 +2,13 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.19 — 2026-12-06
+
+Follow live AI activity in the sidebar as soon as you send a message. Queue a follow-up with Enter or send it to a running turn with Ctrl or Command and Enter when the listener supports it. Browse other days in a chat schedule and keep your place while writing a long message.
+
+- 사이드바에서 전송과 AI의 활동 상태를 바로 확인할 수 있습니다. 답변 중 Enter로 보낸 메시지는 같은 대화에서 차례를 기다립니다. 바로 보내기를 지원하는 에이전트에는 Ctrl+Enter 또는 ⌘+Enter로 말을 보탤 수 있습니다.
+- 채팅 일정에서 다른 요일로 이동할 수 있습니다. 긴 메시지를 쓰다가 잠시 멈춰도 입력창은 읽던 위치를 유지합니다.
+
 ## 2.0.18 — 2026-12-06
 
 Keep your place in a research record when you return from search or the editor, even if Markdown finishes loading in the meantime. If you move to another paragraph to edit it, saving brings you back to that paragraph.
