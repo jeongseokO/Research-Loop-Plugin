@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.20",
+  "version": "2.0.21",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Research Loop now checks the plugins installed in Codex before loading its marketplace. An existing Research Loop connection can receive chat requests even when the marketplace takes too long to respond.",
+        "release_notes": "Switch agents in a Research Loop chat and continue from the original messages. The next agent can read earlier questions, replies and attachments in that chat, including long passages and formatted answers.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

@@ -2,6 +2,13 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.21 — 2026-12-06
+
+Switch agents in a Research Loop chat and continue from the original messages. The next agent can read earlier questions, replies and attachments in that chat, including long passages and formatted answers.
+
+- 같은 채팅에서 Codex, Claude Code 등 다른 AI로 바꾸면 이전 질문과 답변을 원문으로 읽고, 이전 메시지에 첨부한 파일도 열 수 있습니다.
+- 요청을 받는 중 일시적인 데이터베이스 오류가 나면 같은 요청을 다시 시도합니다.
+
 ## 2.0.20 — 2026-12-06
 
 Research Loop now checks the plugins installed in Codex before loading its marketplace. An existing Research Loop connection can receive chat requests even when the marketplace takes too long to respond.

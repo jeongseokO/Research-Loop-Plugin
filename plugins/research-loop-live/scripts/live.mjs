@@ -334,13 +334,15 @@ const placeHolds = (projectId, path) => typeof projectId === 'string' && ID.test
   && path.length <= 1_024 && !/[\u0000-\u001f\u007f-\u009f]/.test(path);
 
 /** The fixed prompt of one request. It holds the request's ids and none of its words. */
-export function requestPrompt(projectId, taskId, followUp = false) {
+export function requestPrompt(projectId, taskId, followUp = false, freshChat = false) {
   if (typeof projectId !== 'string' || typeof taskId !== 'string' || !ID.test(projectId) || !ID.test(taskId)) throw new Error('A request is named by its ids.');
   return [
     followUp ? 'The person sent a follow-up in your current conversation. Incorporate it into the ongoing work.' : 'A request waits for you in Research Loop. Nobody is here to answer questions, so do not ask any.',
     `1. Call the Research Loop tool call_tool_write with {"name":"take_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}"}}.`,
     followUp ? '2. If the result says taken:false, continue your original request.' : '2. If the result says taken:false, reply "skipped" and stop.',
-    '3. Otherwise do what the request asks, following the reply rules in the result.',
+    '3. Only start work after taken:true. On a database error retry that exact take once. If it still fails, stop and report the error. Do not reconstruct the conversation from other project tasks.',
+    ...(freshChat ? ['This is a fresh native session. If the packet offers historyStart, read get_ai_task with history_cursor:historyStart.'] : []),
+    'Use the chat history and file instructions returned by the take before doing the requested work.',
     `4. Finish with call_tool_write {"name":"answer_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}","answer":"<your answer>"}}, ${followUp ? 'and finish the original request as well.' : 'then reply "done".'}`,
   ].join('\n');
 }
@@ -1037,7 +1039,6 @@ export class Listener {
    * ends without a report: nothing went wrong. One stopped because every listener was paused is reported as stopped.
    */
   async answer(request) {
-    const prompt = requestPrompt(request.projectId, request.id);
     const key = `${request.projectId}/${request.id}`;
     const conversation = this.conversationOf(request);
     const turn = { request, conversation: this.memory ? conversation : null, act: 'starting', interrupt: null, takenBack: false, paused: false, steered: new Map() };
@@ -1053,6 +1054,7 @@ export class Listener {
     let resume = turn.conversation ? this.shelf.session(turn.conversation, cwd) : null;
     let talk, ended;
     for (;;) {
+      const prompt = requestPrompt(request.projectId, request.id, false, Boolean(request.sessionKey) && !resume);
       talk = this.client === 'claude'
         ? claudeTalk(this, turn, prompt)
         : this.client === 'gemini'
