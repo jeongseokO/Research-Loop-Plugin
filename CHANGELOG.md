@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.17 — 2026-12-06
+
+Project home now shows the latest research conclusion, the question waiting for attention, and today’s work. On phones, date filters stay within reach even when a schedule search is empty. Scroll back in a mobile chat to see its title and navigation. Selection indicators, dialogs, and progress lines respect the device’s reduced-motion setting.
+
+- 프로젝트 첫 화면에서 현재까지의 결론과 오늘 할 일을 볼 수 있습니다. 확인이 필요한 연구 질문이 있으면 해당 단계도 함께 표시합니다.
+- 일정에서 밀린 일이나 오늘부터 이레 중 하루를 누르면 해당 할 일만 보입니다. 같은 날짜를 다시 누르면 전체 목록이 돌아옵니다. 모바일의 짧은 목록에서도 날짜를 바꿀 수 있습니다.
+- 휴대폰 채팅에서 이전 메시지로 스크롤하면 대화 제목과 이동 버튼이 나타납니다. 기록 필터, 사이드바의 선택 표시, 창 전환과 저장·AI 작업 표시의 움직임도 정리했습니다.
+
 ## 2.0.16 — 2026-12-06
 
 Archive conversations directly from the sidebar or the list under the chat title. Your open conversation and unsent draft stay in place while you archive more chats. Restore a conversation from the archived list or from search results.
