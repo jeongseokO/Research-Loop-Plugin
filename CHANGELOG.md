@@ -2,6 +2,12 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.18 — 2026-12-06
+
+Keep your place in a research record when you return from search or the editor, even if Markdown finishes loading in the meantime. If you move to another paragraph to edit it, saving brings you back to that paragraph.
+
+- 연구 기록에서 검색을 닫거나 편집 화면을 다녀오면 읽던 문단이 같은 높이에 보입니다. 편집 중 다른 문단으로 이동해 저장하면 그 문단으로 돌아옵니다.
+
 ## 2.0.17 — 2026-12-06
 
 Project home now shows the latest research conclusion, the question waiting for attention, and today’s work. On phones, date filters stay within reach even when a schedule search is empty. Scroll back in a mobile chat to see its title and navigation. Selection indicators, dialogs, and progress lines respect the device’s reduced-motion setting.

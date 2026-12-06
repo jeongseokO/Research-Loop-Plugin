@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.17",
+  "version": "2.0.18",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Project home now shows the latest research conclusion, the question waiting for attention, and today’s work. On phones, date filters stay within reach even when a schedule search is empty. Scroll back in a mobile chat to see its title and navigation. Selection indicators, dialogs, and progress lines respect the device’s reduced-motion setting.",
+        "release_notes": "Keep your place in a research record when you return from search or the editor, even if Markdown finishes loading in the meantime. If you move to another paragraph to edit it, saving brings you back to that paragraph.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
