@@ -1,11 +1,10 @@
 import { codexProgress } from './live-activity.mjs';
 
-export const CODEX_PLUGIN_SERVER = 'research-loop-plugin';
-export const GEMINI_PLUGIN_SERVER = 'research-loop';
+import { CODEX_PLUGIN_SERVER, GEMINI_PLUGIN_SERVER, json } from './live-connections.mjs';
+export { CODEX_PLUGIN_SERVER, GEMINI_PLUGIN_SERVER, json };
 export const TICKETS = /rll_[A-Za-z0-9_-]{43}/g;
 const KINDS = ['command', 'edit', 'tool', 'network', 'other'];
 const TITLE_MAX = 200, DETAIL_MAX = 2_000;
-export const json = (text) => { try { return JSON.parse(text); } catch { return undefined; } };
 export const cut = (text, length = 300) => String(text ?? '').replace(TICKETS, 'rll_…').replace(/\s+/g, ' ').trim().slice(0, length);
 
 /** Escape sequences and control characters, but for tab and new line: a question shows words, never a terminal's codes. */

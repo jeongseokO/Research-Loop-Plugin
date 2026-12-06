@@ -2,6 +2,12 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.20 — 2026-12-06
+
+Research Loop now checks the plugins installed in Codex before loading its marketplace. An existing Research Loop connection can receive chat requests even when the marketplace takes too long to respond.
+
+- 이 Mac에 설치된 Codex 플러그인을 먼저 확인합니다. 마켓플레이스 응답이 늦을 때 플러그인 연결을 수동 등록 서버로 잘못 판단해 채팅을 시작할 수 없던 문제를 고쳤습니다.
+
 ## 2.0.19 — 2026-12-06
 
 Follow live AI activity in the sidebar as soon as you send a message. Queue a follow-up with Enter or send it to a running turn with Ctrl or Command and Enter when the listener supports it. Browse other days in a chat schedule and keep your place while writing a long message.

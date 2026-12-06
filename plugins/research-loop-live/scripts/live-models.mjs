@@ -41,6 +41,22 @@ export async function readCodexModels(run) {
   return codexModels(await readCodexMetadata(run, 'model/list', { limit: 50 }));
 }
 
+/** Read installed plugins from Codex itself. Browsing every remote marketplace can stall even when the plugin is already installed. */
+export async function readCodexPlugins(run) {
+  const result = await readCodexMetadata(run, 'plugin/installed', {}, { experimentalApi: true });
+  if (!Array.isArray(result?.marketplaces) || result.marketplaceLoadErrors?.length) return null;
+  const installed = [];
+  for (const market of result.marketplaces) {
+    if (!Array.isArray(market?.plugins)) return null;
+    for (const plugin of market.plugins) {
+      if (!plugin?.installed || !plugin.enabled) continue;
+      if (typeof plugin.id !== 'string' || typeof plugin.name !== 'string') return null;
+      installed.push({ pluginId: plugin.id, name: plugin.name, enabled: true });
+    }
+  }
+  return installed;
+}
+
 /** Only an explicit credential failure on this server calls for re-login. Older CLIs and timeouts keep their normal path. */
 export async function codexNeedsFreshLogin(run, serverName) {
   const status = await readCodexMetadata(run, 'mcpServerStatus/list', { serverName, detail: 'toolsAndAuthOnly' }, { experimentalApi: true });

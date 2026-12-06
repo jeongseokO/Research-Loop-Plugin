@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.19",
+  "version": "2.0.20",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Follow live AI activity in the sidebar as soon as you send a message. Queue a follow-up with Enter or send it to a running turn with Ctrl or Command and Enter when the listener supports it. Browse other days in a chat schedule and keep your place while writing a long message.",
+        "release_notes": "Research Loop now checks the plugins installed in Codex before loading its marketplace. An existing Research Loop connection can receive chat requests even when the marketplace takes too long to respond.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
