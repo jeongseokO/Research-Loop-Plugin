@@ -12,7 +12,7 @@ if (major < 18) {
   // pair --start <client> --data <folder>: the person asked to pair here, so the runner that takes the pairing is
   // started first when none runs (live-auto.mjs wake), and the link says what it found.
   var woke = child.spawnSync(process.execPath, [path.join(__dirname, 'live-auto.mjs'), 'wake'].concat(args.slice(2)), { stdio: 'ignore', timeout: 10000 });
-  var found = { 10: 'started', 11: 'running' }[woke.status] || 'off';
+  var found = { 10: 'started', 11: 'running', 13: 'updating', 14: 'legacy' }[woke.status] || 'off';
   var paired = child.spawnSync(process.execPath, [path.join(__dirname, 'live.mjs'), 'pair', '--listener', found], { stdio: 'inherit' });
   process.exitCode = typeof paired.status === 'number' ? paired.status : 1;
 } else {

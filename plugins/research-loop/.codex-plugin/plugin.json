@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.23",
+  "version": "2.0.24",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Explore publication-style architecture figures in research pages and AI chat. Select a component to trace its incoming and outgoing connections, or step through the diagram with the keyboard. Printing and SVG downloads show the complete figure.",
+        "release_notes": "Research Loop offers a retry when sign-in or workspace loading takes longer than expected. A pairing link opens directly and survives a refresh. Updated listeners can finish an active answer and hand the connection to the next version. Open chat from the sidebar and move saved decks to the trash from their list.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

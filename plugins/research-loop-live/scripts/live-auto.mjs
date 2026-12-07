@@ -36,6 +36,25 @@ import { fileURLToPath } from 'node:url';
 import { ID, Listener, ONE_TICKET, Shelf, TURN_MARK, korean, messages, signedIn } from './live.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
+const RELEASE = /^\d{1,9}\.\d{1,9}\.\d{1,9}$/;
+function installedVersion() {
+  for (const file of ['../.claude-plugin/plugin.json', '../.codex-plugin/plugin.json', '../gemini/gemini-extension.json']) {
+    try {
+      const { version } = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
+      if (RELEASE.test(version)) return version;
+    } catch { /* The host may ship only its own manifest. */ }
+  }
+  return '';
+}
+const VERSION = installedVersion();
+function newer(version, previous) {
+  if (!RELEASE.test(version) || !RELEASE.test(previous)) return false;
+  const before = previous.split('.').map(Number);
+  for (const [i, part] of version.split('.').entries()) {
+    if (Number(part) !== before[i]) return Number(part) > before[i];
+  }
+  return false;
+}
 const CLIENT_NAME = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI' };
 const MINUTE = 60_000, DAY = 24 * 60 * MINUTE;
 /** A lock that was not touched for this long is taken for abandoned; a runner touches its own every twenty seconds. */
@@ -129,6 +148,8 @@ const nameOf = (id) => PLAIN.test(id) ? id : `x${createHash('sha256').update(Str
 export class Keep {
   constructor(dir, client, options = {}) {
     this.dir = dir;
+    this.version = options.version ?? VERSION;
+    this.upgradePrefix = `live-${client}.next-`;
     this.pid = options.pid ?? process.pid;
     this.alive = options.alive ?? pidAlive;
     this.space = options.space ?? pidSpace();
@@ -168,12 +189,12 @@ export class Keep {
 
   // ── The lock: one runner on a computer ──
 
-  readLock() {
+  readLock(file = this.lockFile) {
     try {
-      const text = readFileSync(this.lockFile, 'utf8'), { mtimeMs } = statSync(this.lockFile);
+      const text = readFileSync(file, 'utf8'), { mtimeMs } = statSync(file);
       let held = null;
       try { held = JSON.parse(text); } catch { /* It is judged by its age. */ }
-      return { text, mtimeMs, pid: Number.isInteger(held?.pid) ? held.pid : 0, token: typeof held?.token === 'string' ? held.token : '', space: typeof held?.space === 'string' ? held.space : null };
+      return { text, mtimeMs, version: RELEASE.test(held?.version) ? held.version : '', pid: Number.isInteger(held?.pid) ? held.pid : 0, token: typeof held?.token === 'string' ? held.token : '', space: typeof held?.space === 'string' ? held.space : null };
     } catch {
       return null;
     }
@@ -185,39 +206,48 @@ export class Keep {
   }
 
   /** Whether a runner holds the lock now. */
-  locked() {
-    const lock = this.readLock();
+  locked(file = this.lockFile) {
+    const lock = this.readLock(file);
     return lock !== null && !this.stale(lock);
   }
 
   /** Takes the lock when nobody holds it, or when whoever did abandoned it. */
-  tryLock() {
+  tryLock(file = this.lockFile) {
     if (!this.ensure()) return false;
     for (let round = 0; round < 2; round++) {
       try {
-        writeFileSync(this.lockFile, JSON.stringify({ pid: this.pid, token: this.token, space: this.space }), { flag: 'wx', mode: 0o600 });
+        writeFileSync(file, JSON.stringify({ version: this.version, pid: this.pid, token: this.token, space: this.space }), { flag: 'wx', mode: 0o600 });
         return true;
       } catch (error) {
         if (error?.code !== 'EEXIST') return false;
       }
-      const lock = this.readLock();
+      const lock = this.readLock(file);
       if (lock === null) continue;
       if (lock.token === this.token) return true;
       if (!this.stale(lock)) return false;
       // Only what was judged is removed: if it changed since, another runner got here first.
-      try { if (readFileSync(this.lockFile, 'utf8') === lock.text) unlinkSync(this.lockFile); } catch { /* It is gone already. */ }
+      try { if (readFileSync(file, 'utf8') === lock.text) unlinkSync(file); } catch { /* It is gone already. */ }
     }
     return false;
   }
 
   /** Touches the lock. False when it is no longer this runner's: another took it for abandoned. */
-  beat() {
-    if (this.readLock()?.token !== this.token) return false;
-    try { const now = new Date(); utimesSync(this.lockFile, now, now); return true; } catch { return false; }
+  beat(file = this.lockFile) {
+    if (this.readLock(file)?.token !== this.token) return false;
+    try { const now = new Date(); utimesSync(file, now, now); return true; } catch { return false; }
   }
 
-  unlock() {
-    try { if (this.readLock()?.token === this.token) unlinkSync(this.lockFile); } catch { /* It is gone already. */ }
+  unlock(file = this.lockFile) {
+    try { if (this.readLock(file)?.token === this.token) unlinkSync(file); } catch { /* It is gone already. */ }
+  }
+
+  waitingFile() { return join(this.dir, this.upgradePrefix + this.version); }
+
+  newerWaiting() {
+    try {
+      return readdirSync(this.dir).some((entry) => entry.startsWith(this.upgradePrefix)
+        && newer(entry.slice(this.upgradePrefix.length), this.version) && this.locked(join(this.dir, entry)));
+    } catch { return false; }
   }
 
   // ── The ticket, for its twelve hours ──
@@ -350,6 +380,18 @@ function startRunner(client, data, env, start) {
   start(process.execPath, [SELF, 'run', client, '--data', data], { detached: true, stdio: 'ignore', windowsHide: true, env }).unref();
 }
 
+// Each candidate runs its own installed code. A file names only a version, never a program to execute.
+function scheduleRunner(keep, client, data, env, start) {
+  const holder = keep.readLock();
+  if (!holder || keep.stale(holder)) {
+    startRunner(client, data, env, start);
+    return 'started';
+  }
+  if (!keep.version || (holder.version && !newer(keep.version, holder.version))) return 'running';
+  if (!keep.locked(keep.waitingFile()) && !keep.newerWaiting()) startRunner(client, data, env, start);
+  return holder.version ? 'updating' : 'legacy';
+}
+
 /** A session started: it is noted, and the runner is started when none runs. Returns at once, and never fails. */
 export async function enter({ client, data, env = process.env, input = '', spawn: start = spawn, chain = ancestors }) {
   try {
@@ -357,7 +399,7 @@ export async function enter({ client, data, env = process.env, input = '', spawn
     if (unattended(env, told)) return 0;
     const keep = new Keep(data, client);
     keep.enter(sessionOf(told), { chain: chain(process.ppid) });
-    if (keep.sessions().length && !keep.locked()) startRunner(client, data, env, start);
+    if (keep.sessions().length) scheduleRunner(keep, client, data, env, start);
   } catch {
     // A hook never fails the CLI it runs in.
   }
@@ -374,7 +416,7 @@ export async function enter({ client, data, env = process.env, input = '', spawn
  * plugin is used if it is there. Codex is not woken: a command its model runs may be sandboxed away from the network.
  */
 /** What waking found, as the exit code live-node.cjs reads. */
-export const WOKE = { started: 10, running: 11, off: 12 };
+export const WOKE = { started: 10, running: 11, off: 12, updating: 13, legacy: 14 };
 export async function wake({ client, data, env = process.env, spawn: start = spawn, chain = ancestors, home = homedir() }) {
   try {
     if (client === 'codex' || unattended(env, {})) return 'off';
@@ -384,9 +426,7 @@ export async function wake({ client, data, env = process.env, spawn: start = spa
     const keep = new Keep(folder, client);
     keep.enter(`pair-${process.pid}-${randomBytes(4).toString('hex')}`, { chain: chain(process.ppid) });
     if (!keep.sessions().length) return 'off';
-    if (keep.locked()) return 'running';
-    startRunner(client, folder, env, start);
-    return 'started';
+    return scheduleRunner(keep, client, folder, env, start);
   } catch {
     return 'off';
   }
@@ -438,13 +478,30 @@ export async function auto(options) {
   const { client, data } = options;
   const env = options.env ?? process.env;
   if (env[TURN_MARK]) return 0;
-  const keep = new Keep(data, client);
-  if (!keep.tryLock()) return 0;
+  const keep = new Keep(data, client, { version: options.version });
+  const watchMs = options.watchMs ?? 3_000;
+  if (!keep.tryLock()) {
+    const previous = keep.readLock();
+    if (!keep.version || (previous?.version && !newer(keep.version, previous.version))) return 0;
+    const waiting = keep.waitingFile();
+    if (!keep.tryLock(waiting)) return 0;
+    let cancelled = false;
+    options.until?.then(() => { cancelled = true; });
+    try {
+      while (true) {
+        const owner = keep.readLock();
+        if (cancelled || keep.newerWaiting() || (owner?.version && !newer(keep.version, owner.version))) return 0;
+        if (keep.tryLock()) break;
+        if (!keep.beat(waiting)) return 0;
+        await new Promise(resolve => setTimeout(resolve, watchMs));
+      }
+    } finally { keep.unlock(waiting); }
+  }
 
   const name = CLIENT_NAME[client];
   const words = korean(env) ? KO : EN, said = messages(env);
   const say = (line) => keep.log(line);
-  const graceMs = options.graceMs ?? MINUTE, beatMs = options.beatMs ?? 20_000, watchMs = options.watchMs ?? 3_000, lingerMs = options.lingerMs ?? 5_000;
+  const graceMs = options.graceMs ?? MINUTE, beatMs = options.beatMs ?? 20_000, lingerMs = options.lingerMs ?? 5_000;
   const openRetryMs = options.openRetryMs ?? [5 * MINUTE, 30 * MINUTE], endedRetryMs = options.endedRetryMs ?? 10 * MINUTE;
   const started = Date.now();
 
@@ -454,7 +511,7 @@ export async function auto(options) {
   const gone = () => leaving.signal.aborted;
   /** Says to Research Loop how this ends, once: resting with the ticket kept, or nothing when another runner took over. */
   const quit = () => {
-    stopping ??= listener ? listener.stop(why === 'lost' ? { handover: true } : { rest: true }) : Promise.resolve();
+    stopping ??= listener ? listener.stop(why === 'lost' || why === 'upgrade' ? { handover: true } : { rest: true }) : Promise.resolve();
     return stopping;
   };
   const go = (reason) => {
@@ -462,7 +519,7 @@ export async function auto(options) {
     why = reason;
     leaving.abort();
     // The CLI was closed: an answer in flight ends first. Told to stop, or pushed out, it stops now.
-    if (reason === 'empty') listener?.wind();
+    if (reason === 'empty' || reason === 'upgrade') listener?.wind({ upgrade: reason === 'upgrade' });
     else void quit();
   };
   const pause = (ms) => new Promise((resolve) => {
@@ -477,6 +534,7 @@ export async function auto(options) {
   // A session that ends and starts again at once (cleared, resumed) leaves a moment with none: it lingers.
   let emptySince = keep.sessions().length ? 0 : Date.now();
   const watch = setInterval(() => {
+    if (keep.newerWaiting()) { go('upgrade'); return; }
     if (keep.background() || keep.sessions().length) { emptySince = 0; return; }
     emptySince ||= Date.now();
     if (Date.now() - emptySince >= lingerMs) go('empty');
@@ -558,7 +616,7 @@ export async function auto(options) {
     clearInterval(beat);
     clearInterval(watch);
     await quit();
-    say(why === 'lost' ? words.handed : why === 'empty' ? words.resting : words.stopped);
+    say(why === 'lost' || why === 'upgrade' ? words.handed : why === 'empty' ? words.resting : words.stopped);
     // Only its own lock goes: one that another runner took stays that runner's.
     keep.unlock();
     // A session that started while this runner was leaving saw the lock still held, and started nothing.

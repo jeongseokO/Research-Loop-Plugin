@@ -358,7 +358,7 @@ export function parseArgs(argv) {
     const arg = argv[index];
     if (arg === '--allow-api') options.allowApi = true;
     // Whether a listener here takes the pairing: told by live-node.cjs, which woke it (live-auto.mjs wake).
-    else if (arg === '--listener') { listener = String(argv[++index] ?? ''); if (!['started', 'running', 'off'].includes(listener)) help = true; }
+    else if (arg === '--listener') { listener = String(argv[++index] ?? ''); if (!['started', 'running', 'off', 'updating', 'legacy'].includes(listener)) help = true; }
     else if (arg === '--model') { options.model = String(argv[++index] ?? ''); if (!/^[A-Za-z0-9][A-Za-z0-9._:[\]-]{0,80}$/.test(options.model)) help = true; }
     else if (String(arg).startsWith('-')) help = true;
     else rest.push(arg);
@@ -541,6 +541,7 @@ export class Listener {
     this.attempted = new Set();
     this.stopped = false;
     this.winding = false;
+    this.upgrading = false;
     this.over = false;
     this.offline = false;
     // Every CLI this listener started that still runs, and the one that opens a session.
@@ -889,7 +890,8 @@ export class Listener {
 
   async poll(ticket, { busy = [], look = false, signal } = {}) {
     try {
-      const query = new URLSearchParams(look ? { wait: '0' } : { slots: String(this.slots === 0 ? 0 : Math.max(this.slots, busy.length)) });
+      const slots = this.upgrading ? Math.max(1, busy.length) : this.slots === 0 ? 0 : Math.max(this.slots, busy.length);
+      const query = new URLSearchParams(look ? { wait: '0' } : { slots: String(slots) });
       if (!look && this.client !== 'gemini') query.set('steer', '1');
       if (this.installation) query.set('installation', this.installation);
       if (!look) for (const [name, value] of Object.entries(this.modelNow())) query.set(name, value);
@@ -1157,7 +1159,13 @@ export class Listener {
    * left to end; a turn that only opens a session is cut short). Nothing is said to Research Loop: `stop` says
    * how it ends. For a listener whose CLI was closed by nobody's order to stop.
    */
-  wind() {
+  wind({ upgrade = false } = {}) {
+    if (upgrade && this.turns.size > 0) {
+      // Keep polling for an active answer's approvals, stop requests and heartbeat.
+      this.upgrading = true;
+      this.idle?.abort();
+      return;
+    }
     this.winding = true;
     this.idle?.abort();
     this.opener?.();
@@ -1235,13 +1243,16 @@ export class Listener {
       }
       let full = false;
       for (const request of polled.requests) {
-        if ((this.slots > 0 && this.turns.size >= this.slots) || this.paused) break;
+        if (this.upgrading || this.paused || (this.slots > 0 && this.turns.size >= this.slots)) break;
         if (this.attempted.has(`${request.projectId}/${request.id}`)) continue;
         // A conversation is one line of talk: its next request waits for the turn it follows.
         const conversation = this.conversationOf(request);
         if (conversation && [...this.turns.values()].some((turn) => this.conversationOf(turn.request) === conversation)) continue;
         if (!this.mayStart()) { full = true; break; }
-        const answer = this.answer(request).catch(() => undefined).finally(() => answers.delete(answer));
+        const answer = this.answer(request).catch(() => undefined).finally(() => {
+          answers.delete(answer);
+          if (this.upgrading && answers.size === 0) this.wind();
+        });
         answers.add(answer);
       }
       // What waits could not be started: this session tried it already or it cannot be started at all (Research Loop
@@ -1380,6 +1391,8 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
     log(words.pairLink(secret.link));
     // The pairing is taken by a listener: said whether one listens here, or what to do when that is not known.
     if (options.listener === 'started') log(words.pairStarted);
+    else if (options.listener === 'updating') log(words.pairUpdating);
+    else if (options.listener === 'legacy') log(words.pairLegacy);
     else if (options.listener !== 'running') log(words.pairMaybeOff);
     return 0;
   }

@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.24 — 2026-12-07
+
+Research Loop offers a retry when sign-in or workspace loading takes longer than expected. A pairing link opens directly and survives a refresh. Updated listeners can finish an active answer and hand the connection to the next version. Open chat from the sidebar and move saved decks to the trash from their list.
+
+- 서버 응답이 늦으면 홈에서 다시 시도할 수 있고, 페어링은 프로젝트 목록을 기다리지 않고 열립니다.
+- 새 수신기는 이전 수신기가 쓰던 연결을 이어받습니다. 인계를 지원하는 버전부터 진행 중인 답변을 마치고 자동으로 교대합니다.
+- 왼쪽 채팅에서 대화창을 바로 열고, 발표 목록에서 덱을 휴지통으로 옮길 수 있습니다. Ask AI 버튼의 모양도 통일했습니다.
+
 ## 2.0.23 — 2026-12-07
 
 Explore publication-style architecture figures in research pages and AI chat. Select a component to trace its incoming and outgoing connections, or step through the diagram with the keyboard. Printing and SVG downloads show the complete figure.
