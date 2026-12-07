@@ -9,7 +9,7 @@ description: Plan an experiment, or check a plan before compute is spent. Asked 
 - Work from the records and files you read, and name them; keep observed, inferred and suggested apart.
 - Never invent a paper, number or result. A reference counts as found only after a lookup returned it.
 - A skill proposes; the person decides. It never authorizes running experiments, spending compute or changing direction.
-- Answer with the table first, then the bottom line and the smallest next action with the result that would change it.
+- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the smallest next action with the result that would change it.
 - For each conclusion give the wording the evidence allows, and name the stronger wording it does not.
 - Keep an outcome in Research Loop only when asked or when the request is to record; otherwise answer and name where it would go.
 
@@ -22,10 +22,10 @@ The question the experiment serves, its hypothesis, earlier experiments and thei
 ## Steps
 
 1. Decision first: what will be done differently for each outcome. When every outcome leads to the same next step, the experiment is not needed.
-2. Write the hypothesis and the prediction before running: the expected direction and rough size, and the result that would count against it.
+2. Write the hypothesis and the prediction before running: the expected direction and rough size, and the result that would count against it. With none given, propose one from the numbers at hand, mark it as yours and ask.
 3. Variables: what is changed (one thing per comparison), what is measured (the metric and why it measures the claim, with time and memory beside quality), and what is held fixed (data, budget, tuning effort, evaluation code, seeds).
 4. Comparisons: the strongest fair baseline and a simple one, one ablation for each component that is credited, and a control that should show no effect, to catch a broken pipeline.
-5. Enough runs to see the predicted size over the spread, with seeds and splits fixed in advance, not chosen afterwards.
+5. Enough runs to see the predicted size over the spread, with seeds and splits fixed in advance, not chosen afterwards. With no spread known, ask for the runs' values or measure it in the pilot.
 6. Order by cost: a pilot that can fail in minutes, then the smallest run that can decide, then the full grid only if still needed. State the stop rule and the compute estimate.
 
 ## Answer

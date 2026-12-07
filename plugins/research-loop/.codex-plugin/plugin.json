@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.24",
+  "version": "2.0.25",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Research Loop offers a retry when sign-in or workspace loading takes longer than expected. A pairing link opens directly and survives a refresh. Updated listeners can finish an active answer and hand the connection to the next version. Open chat from the sidebar and move saved decks to the trash from their list.",
+        "release_notes": "Research Loop gives long project names more room on the home page and brings the first scheduled task higher on a phone. Architecture previews sit above their titles on narrow screens, the plugin gives Ask AI a 44-pixel touch target, and research skills now lead with a one-sentence verdict before the evidence.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

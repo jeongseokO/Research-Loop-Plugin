@@ -9,7 +9,7 @@ description: Attack a claim, a result page or a draft before a reviewer does. As
 - Work from the records and files you read, and name them; keep observed, inferred and suggested apart.
 - Never invent a paper, number or result. A reference counts as found only after a lookup returned it.
 - A skill proposes; the person decides. It never authorizes running experiments, spending compute or changing direction.
-- Answer with the table first, then the bottom line and the smallest next action with the result that would change it.
+- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the smallest next action with the result that would change it.
 - For each conclusion give the wording the evidence allows, and name the stronger wording it does not.
 - Keep an outcome in Research Loop only when asked or when the request is to record; otherwise answer and name where it would go.
 
@@ -23,7 +23,7 @@ The claim or draft, and each piece of evidence it cites as recorded (runs, setti
 
 1. State each claim in one sentence in its strongest form: criticism of a weaker claim is wasted.
 2. For each claim list the evidence actually shown, and grade the step from evidence to claim: shown, suggested or asserted.
-3. Write at least two rival explanations that would produce the same evidence (a confound, a baseline tuned less, leakage, chosen seeds or examples, a metric that rewards something else), each with the observation that would tell it from the claim.
+3. For each main claim write the rival explanations that would produce the same evidence, two where they exist (a confound, a baseline tuned less, leakage, chosen seeds or examples, a metric that rewards something else), each with the observation that would tell it from the claim. A claim the evidence contradicts needs none: say it is refuted.
 4. Look for what is absent: a baseline, an ablation, a control, spread over seeds, a failure case, a statement of scope.
 5. Rank the issues: fatal (the claim does not follow), major (a reviewer would ask), minor (clarity), and say apart from that how sure you are of each. Give each the cheapest check or rewording that settles it.
 6. Say what survives: the version of the claim the present evidence supports.

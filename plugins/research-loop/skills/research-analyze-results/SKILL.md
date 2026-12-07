@@ -9,7 +9,7 @@ description: Read a finished set of runs and say what happened, why, and what it
 - Work from the records and files you read, and name them; keep observed, inferred and suggested apart.
 - Never invent a paper, number or result. A reference counts as found only after a lookup returned it.
 - A skill proposes; the person decides. It never authorizes running experiments, spending compute or changing direction.
-- Answer with the table first, then the bottom line and the smallest next action with the result that would change it.
+- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the smallest next action with the result that would change it.
 - For each conclusion give the wording the evidence allows, and name the stronger wording it does not.
 - Keep an outcome in Research Loop only when asked or when the request is to record; otherwise answer and name where it would go.
 
@@ -22,7 +22,7 @@ The experiment pages with their run inventory and settings, the numbers per run 
 ## Steps
 
 1. Inventory first: for each condition the runs planned, finished, failed and left out, and the metric with its direction and unit. With no numbers per run, describe only: nothing here says one condition beats another.
-2. Trust the numbers before explaining them: a known baseline reproduces its reported value, a control shows no effect, train and test do not overlap, and both sides share data, metric, budget and evaluation code. Suspect an odd number of a bug, then a difference in setup, then too few runs, and only then a real effect.
+2. Trust the numbers before explaining them: a known baseline reproduces its reported value, a control shows no effect, train and test do not overlap, and both sides share data, metric, budget and evaluation code. Suspect an odd number of a bug, then a difference in setup, then too few runs, and only then a real effect. A failed check opens the answer, and what it touches is worded as unconfirmed.
 3. Table every condition, per task as well as overall: the value, the change in the metric's own unit (points for a rate) and in relative terms, the spread or interval, and the cost (time, memory, compute). The losses stay in.
 4. Observations, apart from explanations: what holds across tasks, scales and seeds, where a trend bends or reverses, the outliers, and where the prediction failed. With few runs show each run or an interval, not a mean alone; say how many comparisons were looked at.
 5. For each observation worth explaining write two or more mechanisms and what each predicts that the others do not. Mark each: shown by a result here, suggested, or speculation.

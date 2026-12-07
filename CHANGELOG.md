@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.25 — 2026-12-07
+
+Research Loop gives long project names more room on the home page and brings the first scheduled task higher on a phone. Architecture previews sit above their titles on narrow screens, the plugin gives Ask AI a 44-pixel touch target, and research skills now lead with a one-sentence verdict before the evidence.
+
+- 모바일 주간 일정에서 이번 주 공유 버튼을 진행 건수 옆에 배치했습니다.
+- 연구 스킬은 한 문장 결론을 먼저 쓰고, 실험 설계에 필요한 가정과 근거를 구분하도록 안내합니다.
+- 문서에 넣은 프로젝트 목록에서 중복 글머리표와 불필요한 들여쓰기를 없앴습니다.
+- 채팅 메시지를 저장하는 동안 이전 대화를 읽으면 입력창이 포커스나 스크롤 위치를 다시 가져가지 않습니다.
+
 ## 2.0.24 — 2026-12-07
 
 Research Loop offers a retry when sign-in or workspace loading takes longer than expected. A pairing link opens directly and survives a refresh. Updated listeners can finish an active answer and hand the connection to the next version. Open chat from the sidebar and move saved decks to the trash from their list.
