@@ -1,1 +1,1 @@
-export function architectureFigure(source: string): { title: string; svg: string; panels: string[] };
+export function architectureFigure(source: string, forScreen?: boolean): { title: string; svg: string; panels: string[]; interactive: boolean };

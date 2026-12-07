@@ -1,7 +1,7 @@
 {
   "name": "research-loop-live",
   "displayName": "Research Loop Live",
-  "version": "2.0.22",
+  "version": "2.0.23",
   "description": "Answer Research Loop requests in the project's folder with your Claude Code subscription and permissions. Enable background listening in Research Loop to keep answering after you close the terminal.",
   "author": {
     "name": "오정석",

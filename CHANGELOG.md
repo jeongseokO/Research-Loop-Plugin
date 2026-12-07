@@ -2,6 +2,12 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.23 — 2026-12-07
+
+Explore publication-style architecture figures in research pages and AI chat. Select a component to trace its incoming and outgoing connections, or step through the diagram with the keyboard. Printing and SVG downloads show the complete figure.
+
+- 잔차 합산점이나 전문가를 선택하면 연결된 입력과 출력을 따라갈 수 있습니다. 휴대폰에서는 선택한 패널을 크게 봅니다.
+
 ## 2.0.22 — 2026-12-07
 
 Ask about the current slide from the presentation editor header. Research Loop now uses IBM Plex Sans KR for presentations, requests concise slide headings and guides AI writers to use forms of address appropriate to the presenter and audience. Ten research skills are available in the workspace and plugin. Paste images into chat for AI inspection and create paper-style architecture figures with an SVG download.

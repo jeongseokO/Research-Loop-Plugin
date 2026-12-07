@@ -46,6 +46,16 @@ const join = (x, y, symbol) =>
   words(x, y + 4.5, symbol, 14);
 const blockWidth = (labels) => Math.max(106, ...labels.map((value) => textWidth(value) + 24));
 
+// Both views use the same drawing order and geometry. Only the screen carries hit targets.
+function component(index, name, svg, kind = '', note) {
+  return { svg, attrs: `data-arch-node="${index}" data-label="${escape(name)}"` +
+    (kind ? ` data-kind="${kind}"` : '') + (note == null ? '' : ` data-note="${escape(label(note, 240))}"`) };
+}
+const edge = (from, to, svg) => ({ svg, attrs: `data-arch-from="${from}" data-arch-to="${to}"` });
+const inset = (owner, svg) => ({ svg, attrs: `data-arch-inset="${owner}"` });
+const paper = (part) => typeof part === 'string' ? part : part.svg;
+const screen = (part) => typeof part === 'string' ? part : `<g ${part.attrs}>${part.svg}</g>`;
+
 function stack(panel) {
   const layers = list(panel.layers, 1, 12);
   const ids = layers.map((layer) => layer.id);
@@ -71,7 +81,8 @@ function stack(panel) {
   const w = blockWidth([panel.input, panel.output, ...layers.filter((l) => l.kind !== 'add').map((l) => l.label)]);
   const x = 38 + skips.length * 12 + w / 2, step = 60, y = (i) => 102 + (layers.length - 1 - i) * step;
   const top = 46, bottom = y(-1), right = x + w / 2;
-  let marks = '', links = '', nodes = '', width = Math.max(right + 30, textWidth(panel.title, 16) + 36);
+  const marks = [], links = [], nodes = [];
+  let width = Math.max(right + 30, textWidth(panel.title, 16) + 36);
   if (panel.repeat) {
     const r = panel.repeat, a = ref(r.from), b = ref(r.to);
     check(
@@ -79,25 +90,27 @@ function stack(panel) {
       'Use the verified repeat range and count.',
     );
     const left = 13, rw = right + 14 - left;
-    marks += box(left, y(b) - 30, rw, y(a) - y(b) + 60, '#eff4f6', '#acbac2', 7);
+    marks.push(box(left, y(b) - 30, rw, y(a) - y(b) + 60, '#eff4f6', '#acbac2', 7));
     // The count sits in the left margin of the repeated block, clear of the signal.
-    marks += words(left + 6, y(b) - 15, '×' + r.count, 10, 'start', 600, muted);
+    marks.push(words(left + 6, y(b) - 15, '×' + r.count, 10, 'start', 600, muted));
   }
   const inputY = bottom, outputY = top;
-  nodes += pill(x, inputY, w, panel.input) + pill(x, outputY, w, panel.output);
+  nodes.push(component(0, panel.input, pill(x, inputY, w, panel.input)),
+    component(layers.length + 1, panel.output, pill(x, outputY, w, panel.output)));
   for (const [i, layer] of layers.entries()) {
     const cy = y(i), isAdd = layer.kind === 'add', radius = isAdd ? 10 : 13;
-    links += up(x, i ? y(i - 1) - (layers[i - 1].kind === 'add' ? 10 : 13) : inputY - 13, cy + radius);
-    nodes += isAdd ? join(x, cy, '+') : pill(x, cy, w, layer.label, layer.kind === 'norm' ? neutral : blue);
+    links.push(edge(i, i + 1, up(x, i ? y(i - 1) - (layers[i - 1].kind === 'add' ? 10 : 13) : inputY - 13, cy + radius)));
+    const shape = isAdd ? join(x, cy, '+') : pill(x, cy, w, layer.label, layer.kind === 'norm' ? neutral : blue);
+    nodes.push(component(i + 1, layer.label, shape, layer.kind, layer.note));
   }
-  links += up(x, y(layers.length - 1) - (layers.at(-1).kind === 'add' ? 10 : 13), outputY + 13);
+  links.push(edge(layers.length, layers.length + 1, up(x, y(layers.length - 1) - (layers.at(-1).kind === 'add' ? 10 : 13), outputY + 13)));
   for (const [i, [a, b]] of skips.entries()) {
     const take = (a < 0 ? inputY : y(a)) - (a < 0 || layers[a].kind !== 'add' ? 13 : 10) - 7;
     const lane = 26 + i * 12, to = y(b);
-    links += stroke(`M${x} ${take} H${lane} V${to} H${x - 14}`) +
+    links.push(edge(a + 1, b + 1, stroke(`M${x} ${take} H${lane} V${to} H${x - 14}`) +
       `<circle cx="${x}" cy="${take}" r="2.2" fill="${line}"/><path d="M${x - 16} ${to - 3.4} L${x - 10} ${to} L${
         x - 16
-      } ${to + 3.4}Z" fill="${line}"/>`;
+      } ${to + 3.4}Z" fill="${line}"/>`));
   }
   let height = bottom + 34;
   if (panel.detail) {
@@ -111,16 +124,17 @@ function stack(panel) {
     const dx = right + 44, dy = Math.max(32, Math.min(y(at) - dh / 2, height - dh - 12));
     const rowY = (j) => dy + dh - 23 - j * 41,
       colX = (j, k) => dx + dw / 2 + (k - (rows[j].length - 1) / 2) * (cell + 9);
-    marks += box(dx, dy, dw, dh, '#fbfcfc', '#81949d', 5, 'stroke-dasharray="3 3"');
-    marks += words(dx + 12, dy + 18, caption, 12, 'start', 600);
-    links += stroke(
+    marks.push(inset(at + 1, box(dx, dy, dw, dh, '#fbfcfc', '#81949d', 5, 'stroke-dasharray="3 3"') +
+      words(dx + 12, dy + 18, caption, 12, 'start', 600)));
+    links.push(inset(at + 1, stroke(
       `M${right} ${y(at)} L${dx} ${Math.max(dy + 8, Math.min(y(at), dy + dh - 8))}`,
       'stroke-dasharray="2 3"',
-    );
+    )));
+    const detailIndex = (row, col) => layers.length + 2 + 3 * row + col;
     rows.forEach((row, j) =>
       row.forEach((s, k) => {
         const cx = colX(j, k), cy = rowY(j);
-        nodes += pill(cx, cy, cell, s, 'white', 11);
+        nodes.push(component(detailIndex(j, k), s, pill(cx, cy, cell, s, 'white', 11)));
         if (!j) return;
         const previous = rows[j - 1];
         check(
@@ -130,14 +144,15 @@ function stack(panel) {
         previous.forEach((_, m) => {
           if (previous.length > 1 && row.length > 1 && k !== m) return;
           const lower = colX(j - 1, m), middle = cy + 20;
-          links += stroke(`M${lower} ${rowY(j - 1) - 13} V${middle} H${cx} V${cy + 17}`) + headUp(cx, cy + 13);
+          links.push(edge(detailIndex(j - 1, m), detailIndex(j, k),
+            stroke(`M${lower} ${rowY(j - 1) - 13} V${middle} H${cx} V${cy + 17}`) + headUp(cx, cy + 13)));
         });
       })
     );
     width = Math.max(width, dx + dw + 16);
     height = Math.max(height, dy + dh + 14);
   }
-  return { width, height, art: marks + links + nodes };
+  return { width, height, parts: [...marks, ...links, ...nodes] };
 }
 
 function routing(panel) {
@@ -158,31 +173,35 @@ function routing(panel) {
     height = 280;
   const mid = width / 2, inputY = 248, routerY = 189, expertY = 125, mergeY = 73, outputY = 36;
   const ew = blockWidth([panel.input, panel.output]), rw = blockWidth([router + ' · k=' + active]);
-  let lines = up(mid, inputY - 13, routerY + 13) + up(mid, mergeY - 10, outputY + 13);
-  let nodes = pill(mid, inputY, ew, panel.input) + pill(mid, routerY, rw, router + ' · k=' + active, sand) +
-    join(mid, mergeY, 'Σ') + pill(mid, outputY, ew, panel.output);
+  const sum = experts.length + 2;
+  const lines = [edge(0, 1, up(mid, inputY - 13, routerY + 13)), edge(sum, sum + 1, up(mid, mergeY - 10, outputY + 13))];
+  const nodes = [component(0, panel.input, pill(mid, inputY, ew, panel.input)),
+    component(1, router, pill(mid, routerY, rw, router + ' · k=' + active, sand)),
+    component(sum, 'Σ', join(mid, mergeY, 'Σ')), component(sum + 1, panel.output, pill(mid, outputY, ew, panel.output))];
   // Only token paths that run are solid; unselected experts have no token path.
   experts.forEach((e, i) => {
     const x = mid + (i - (experts.length - 1) / 2) * (cell + gap), shared = e.role === 'shared';
-    nodes += pill(x, expertY, cell, e.label, shared ? green : e.role === 'active' ? blue : neutral, 12);
+    nodes.push(component(i + 2, e.label, pill(x, expertY, cell, e.label, shared ? green : e.role === 'active' ? blue : neutral, 12), e.role, e.note));
     if (e.role === 'inactive') return;
+    let branch;
     if (shared) {
       const lane = x <= mid ? 8 : width - 8;
-      lines += stroke(`M${mid} ${inputY - 22} H${lane} V${expertY + 24} H${x} V${expertY + 18}`) +
+      branch = stroke(`M${mid} ${inputY - 22} H${lane} V${expertY + 24} H${x} V${expertY + 18}`) +
         `<circle cx="${mid}" cy="${inputY - 22}" r="2.2" fill="${line}"/>`;
     } else {
-      lines += stroke(`M${mid} ${routerY - 13} L${x} ${expertY + 24} V${expertY + 18}`);
+      branch = stroke(`M${mid} ${routerY - 13} L${x} ${expertY + 24} V${expertY + 18}`);
     }
-    lines += headUp(x, expertY + 13) + stroke(`M${x} ${expertY - 13} L${mid} ${mergeY + 18} V${mergeY + 14}`) +
-      headUp(mid, mergeY + 10);
+    lines.push(edge(shared ? 0 : 1, i + 2, branch + headUp(x, expertY + 13)),
+      edge(i + 2, sum, stroke(`M${x} ${expertY - 13} L${mid} ${mergeY + 18} V${mergeY + 14}`) + headUp(mid, mergeY + 10)));
   });
-  return { width, height, art: lines + nodes };
+  return { width, height, parts: [...lines, ...nodes] };
 }
 
-export function architectureFigure(source) {
+export function architectureFigure(source, forScreen = false) {
   check(typeof source === 'string' && source.length <= 24000, 'Figure source exceeds 24,000 characters.');
   const spec = JSON.parse(source);
   check(spec && spec.version === 1, 'Expected architecture version 1.');
+  const interactive = forScreen && spec.interactive !== false;
   const title = label(spec.title, 64),
     panels = list(spec.panels, 1, 6).map((panel, i) => {
       label(panel.title, 40);
@@ -191,12 +210,14 @@ export function architectureFigure(source) {
       check(panel.kind === 'stack' || panel.kind === 'routing', 'Unknown panel kind.');
       const part = panel.kind === 'stack' ? stack(panel) : routing(panel);
       const heading = String.fromCharCode(97 + i);
-      const art = words(12, 16, '(' + heading + ')', 13, 'start', 600, muted) +
-        words(39, 16, panel.title, 15, 'start', 600) + part.art;
-      return { ...part, width: Math.max(part.width, textWidth(panel.title, 15) + 56), art, title: panel.title };
+      const headingArt = words(12, 16, '(' + heading + ')', 13, 'start', 600, muted) +
+        words(39, 16, panel.title, 15, 'start', 600);
+      const art = headingArt + part.parts.map(paper).join('');
+      return { width: Math.max(part.width, textWidth(panel.title, 15) + 56), height: part.height, art,
+        screenArt: interactive ? headingArt + part.parts.map(screen).join('') : art, title: panel.title };
     });
-  function svg(w, h, art, alt) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${
+  function svg(w, h, art, alt, attrs = '') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"${attrs} role="img" aria-label="${
       escape(alt)
     }" font-family="${font}"><title>${
       escape(alt)
@@ -223,8 +244,9 @@ export function architectureFigure(source) {
     return g;
   }).join('');
   return {
-    title,
+    title, interactive,
     svg: svg(x - 16, Math.max(...panels.map((p) => p.height)), art, title + '. ' + descriptions.join('; ')),
-    panels: panels.map((p, i) => svg(p.width, p.height, p.art, p.title + '. ' + descriptions[i])),
+    panels: panels.map((p, i) => svg(p.width, p.height, p.screenArt, p.title + '. ' + descriptions[i],
+      interactive ? ` data-arch-panel="${escape(p.title)}"` : '')),
   };
 }

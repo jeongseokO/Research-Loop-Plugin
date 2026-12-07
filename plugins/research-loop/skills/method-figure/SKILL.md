@@ -5,7 +5,7 @@ description: Create or revise a static methodology figure (architecture or algor
 
 # Method figure
 
-In chat or pages, put [architecture JSON](references/architecture.md) in a `research-loop-architecture` code block for a downloadable SVG. Use an explainer for interactive steps. For other static figures, **default to code-authored vectors** using the renderer below. [Explain](../research-loop/references/visual-explanations.md) the figure in its caption. Rendering grants no write access.
+In chat or pages, put [architecture JSON](references/architecture.md) in a `research-loop-architecture` code block for a paper SVG with optional path exploration. Add grounded notes to layers or experts; use an explainer for a scripted sequence. For other static figures, **default to code-authored vectors** using the renderer below. [Explain](../research-loop/references/visual-explanations.md) the figure in its caption. Rendering grants no write access.
 
 ## Choose the content
 

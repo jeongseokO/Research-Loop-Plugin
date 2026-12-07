@@ -1,6 +1,6 @@
 # Architecture figures
 
-A chat reply can carry a `code` block in `answer_request.document.blocks`. Set `language` to `research-loop-architecture` and `text` to the serialized JSON. A research page accepts the same block. It also works as a fenced Markdown language. No upload or shell is required to display it. The SVG download includes all panels and selectable labels.
+A chat reply can carry a `code` block in `answer_request.document.blocks`. Set `language` to `research-loop-architecture` and `text` to the serialized JSON. A research page accepts the same block. It also works as a fenced Markdown language. No upload or shell is required to display it. The SVG download includes all panels and selectable labels. In the app, a reader can select a layer, an inset operation or an expert to trace its actual incoming and outgoing edges, or use the step selector. The full paper figure is shown first. Set top-level `"interactive": false` for a paper-only figure. A layer or expert may include a short `note` (up to 240 characters) explaining its role from the source. An inactive expert has no token path; exploring never reroutes a token.
 
 Start with [residual stack and gated projection](../examples/residual-stack.json) or [expert routing for one token](../examples/expert-routing.json). Both are synthetic illustrations. Replace their labels, counts and paths with the verified architecture. Unreported depths or internal stages can be omitted.
 
