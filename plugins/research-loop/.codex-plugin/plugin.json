@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Switch agents in a Research Loop chat and continue from the original messages. The next agent can read earlier questions, replies and attachments in that chat, including long passages and formatted answers.",
+        "release_notes": "Ask about the current slide from the presentation editor header. Research Loop now uses IBM Plex Sans KR for presentations, requests concise slide headings and guides AI writers to use forms of address appropriate to the presenter and audience. Ten research skills are available in the workspace and plugin. Paste images into chat for AI inspection and create paper-style architecture figures with an SVG download.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

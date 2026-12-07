@@ -1,9 +1,10 @@
 # Visual explanations: help the reader connect the picture to the research
 
-Read when a visual explains something, in chat, on a page or in a figure file. The visual and its prose answer one research question; neither replaces the other.
+Pair each visual with prose that answers the same research question, in chat, on a page or in a figure file.
 
-- Say in prose the question the visual answers, how to read it (axes, colours, arrows, controls), what is observed or changes, what that means for the method or decision, and what is unverified. Fit length and order to the question: no fixed headings, no retelling of every label or step.
+- State the question, how to read axes, colours, arrows or controls, what changed, what it means for the method or decision, and what is unverified. Fit the prose to the question; avoid retelling each label.
 - Put that reading beside the visual, in page text or the external caption, and give it again briefly in the final chat reply: a file, widget, link, tooltip or alt text alone is not the explanation. Image files carry labels and data, not explanatory paragraphs.
+- For paper architectures in chat or pages use code language research-loop-architecture. See get_guide(topic:visualization, section:method-overview) for the grammar and examples.
 - Use interaction only when changing a condition, following a mechanism or stepping through a calculation shows the relation better than a static figure, table or sentence. An explainer's steps are authored, not simulated, and chat HTML or scripts do not run on a page; in chat, follow the host's own visual tool if it has one.
 - Across states keep unchanged objects where they were, and scales, identities and colours fixed. Move something only when its position is the change: a new query direction leaves the reference samples in place, so the reader sees which scores and selections change.
 - Expose only the controls the question needs, each with its name, range and current value. Computed values (scores, selections, outputs) come from the same current inputs and update together; authored or schematic states say so. Never pass off motion or fixed outcomes as live computation.

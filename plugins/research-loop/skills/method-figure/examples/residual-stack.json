@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "title": "Residual stack and gated projection",
+  "panels": [
+    {
+      "kind": "stack",
+      "title": "Residual block",
+      "input": "Token states",
+      "output": "Readout",
+      "layers": [
+        {
+          "id": "norm",
+          "label": "Layer norm",
+          "kind": "norm"
+        },
+        {
+          "id": "ffn",
+          "label": "Gated feed-forward"
+        },
+        {
+          "id": "add",
+          "label": "Residual sum",
+          "kind": "add"
+        }
+      ],
+      "repeat": {
+        "from": "norm",
+        "to": "add",
+        "count": 4
+      },
+      "skips": [
+        {
+          "from": "input",
+          "to": "add"
+        }
+      ],
+      "detail": {
+        "of": "ffn",
+        "title": "Gated feed-forward",
+        "rows": [
+          [
+            "Features"
+          ],
+          [
+            "Value",
+            "Gate + SiLU"
+          ],
+          [
+            "Product"
+          ],
+          [
+            "Projection"
+          ]
+        ]
+      }
+    }
+  ]
+}

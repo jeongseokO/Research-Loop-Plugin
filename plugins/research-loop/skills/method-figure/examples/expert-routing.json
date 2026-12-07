@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "title": "Expert routing for one token",
+  "panels": [
+    {
+      "kind": "routing",
+      "title": "Top-1 routing",
+      "input": "Token state",
+      "output": "Mixed state",
+      "experts": [
+        {
+          "label": "E₁",
+          "role": "active"
+        },
+        {
+          "label": "E₂",
+          "role": "inactive"
+        },
+        {
+          "label": "E₃",
+          "role": "inactive"
+        }
+      ]
+    },
+    {
+      "kind": "routing",
+      "title": "Top-2 routing",
+      "input": "Token state",
+      "output": "Mixed state",
+      "experts": [
+        {
+          "label": "E₁",
+          "role": "active"
+        },
+        {
+          "label": "E₂",
+          "role": "inactive"
+        },
+        {
+          "label": "E₃",
+          "role": "active"
+        }
+      ]
+    },
+    {
+      "kind": "routing",
+      "title": "Shared expert",
+      "input": "Token state",
+      "output": "Mixed state",
+      "experts": [
+        {
+          "label": "Shared",
+          "role": "shared"
+        },
+        {
+          "label": "E₁",
+          "role": "inactive"
+        },
+        {
+          "label": "E₂",
+          "role": "active"
+        }
+      ]
+    }
+  ]
+}

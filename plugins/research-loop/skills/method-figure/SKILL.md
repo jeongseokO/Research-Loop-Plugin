@@ -1,11 +1,11 @@
 ---
 name: method-figure
-description: Create or revise a static methodology figure (architecture or algorithm diagram) as an image with editable source, for a paper, slides or an explicit image request. On a Research Loop page a mechanism is an explainer block instead; not for statistical plots or page editing.
+description: Create or revise a static methodology figure (architecture or algorithm diagram) as an image with editable source, for a paper, slides or an explicit image request. Use native paper-style architecture figures in Research Loop chat or pages; not for statistical plots or page editing.
 ---
 
 # Method figure
 
-On a Research Loop page a mechanism is an explainer block (writing guide section `explainer`); draw an image only when asked or for a paper or slides. Make the mechanism understandable through structure and concise labels. **Default to code-authored vectors** (Matplotlib shapes, lines, text and formulas, or another vector tool); image generation never supplies scientific structure. Keep explanations outside images; [explain](../research-loop/references/visual-explanations.md) in captions and final replies. Rendering does not grant project write access.
+In chat or pages, put [architecture JSON](references/architecture.md) in a `research-loop-architecture` code block for a downloadable SVG. Use an explainer for interactive steps. For other static figures, **default to code-authored vectors** using the renderer below. [Explain](../research-loop/references/visual-explanations.md) the figure in its caption. Rendering grants no write access.
 
 ## Choose the content
 

@@ -144,19 +144,19 @@
     "talk": {
       "claim-figure": {
         "w": 653,
-        "h": 379
+        "h": 371
       },
       "figure": {
         "w": 1136,
-        "h": 403
+        "h": 395
       },
       "comparison": {
         "w": 556,
-        "h": 275
+        "h": 267
       },
       "big-number": {
         "w": 556,
-        "h": 331
+        "h": 323
       }
     },
     "progress": {

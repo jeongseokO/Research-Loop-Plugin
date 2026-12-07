@@ -30,6 +30,23 @@ Either way, open `/mcp` once, choose `plugin:research-loop:research` and sign in
 
 The `research-plot` and `method-figure` skills draw charts and method diagrams as image files on your computer, in Python, when a page's own table chart or diagram is not enough.
 
+Ten research skills do the judging part of research the same careful way each time. Ask in your own words and the matching skill loads; each answers with one table, reads your project's records when Research Loop is connected, and works from the files at hand when it is not.
+
+| Skill | Ask | Answers with |
+| --- | --- | --- |
+| `research-critique` | "find the weaknesses in this claim" | claim, evidence shown, weakest step, rival explanation, check that settles it |
+| `research-evaluate` | "is this result real?" | claim, measurement, size against spread, threat, verdict |
+| `research-analyze-results` | "analyse these results" | condition, value and spread, change, cost, note |
+| `research-theory` | "check this proof", "derive this" | step, rests on, status, issue or witness |
+| `research-rethink-method` | "should we change the approach?" | assumption, status, evidence, consequence if false |
+| `research-ideate` | "other ways to attack this" | idea, move, why it could work, cheapest test, what kills it |
+| `research-contribution` | "what is our contribution, is it novel?" | contribution, kind, nearest prior work, difference, evidence |
+| `research-framing` | "how should we frame this?" | framing, thesis, reader, leading evidence, risk |
+| `research-references` | "find references for this" | paper, role, what it shows, identifier, status |
+| `research-experiment-design` | "design an experiment for this" | condition, what changes, what is fixed, metric, predicted |
+
+No skill invents a paper, a number or a result: a reference counts as found only after a lookup returned it. A skill proposes and you decide; a design is not permission to run.
+
 ## What it sends
 
 The connector talks to `https://airesearchloop.com/mcp` over OAuth. It carries what Claude asks for, such as a page to read or an edit to save, and brings back what your account may see. The plugin keeps no credentials. Three helpers run on your computer: a script that reads changed code lines from git so an implementation report quotes them exactly (those lines go into the report), a script that uploads an image you asked to put on a page, and the figure scripts, which draw locally and send nothing.
