@@ -149,6 +149,7 @@ export function claudeTalk(listener, turn, prompt) {
       const event = json(text);
       if (event?.type === 'system' && event.subtype === 'init') {
         listener.noteModel(event.model, event.effort);
+        listener.noteMode?.(event.permissionMode);
         if (!turn.steer) {
           turn.steer = (text) => { user(text); return true; };
           if (turn.request.sessionKey) listener.nudge(true);
@@ -157,7 +158,10 @@ export function claudeTalk(listener, turn, prompt) {
       // The session this turn runs in, as Claude Code names it: the conversation's next turn resumes it.
       if (typeof event?.session_id === 'string' && (event.type === 'result' || (event.type === 'system' && event.subtype === 'init'))) turn.sessionId = event.session_id;
       if (event?.type === 'result') {
-        pending--;
+        // Claude Code may answer sends that waited together with one result (owner 2026-12-08: "무한 대기중"), so a
+        // count of one result a send would wait for a result that never comes; where it says how many sends still
+        // wait (queued_sends), that is believed. An older CLI that does not say is counted as before.
+        pending = Number.isSafeInteger(event.queued_sends) && event.queued_sends >= 0 ? event.queued_sends : pending - 1;
         const reminder = !event.is_error && event.subtype === 'success' && deliveryReminder(turn, event.result);
         if (reminder) user(reminder);
         else if (pending === 0 || event.is_error) { turn.steer = null; end(); }

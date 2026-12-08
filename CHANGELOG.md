@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.27 — 2026-12-08
+
+Research Loop confirms repeat pairing with the computer that issued the link. A timed-out pairing can be checked again without registering the passkey twice. Chat returns to the page you opened it from, queued messages can proceed after an interrupted turn, and Claude Code offers a passkey-authorized permission mode for each computer.
+
+- 같은 패스키로 다시 페어링할 때 링크를 만든 컴퓨터가 온라인이고 패스키를 보유하면 완료를 표시합니다. 대기가 끝나면 패스키를 다시 등록하지 않고 수신을 확인할 수 있습니다.
+- 채팅에서 원래 페이지로 돌아갈 수 있고, 끝난 요청이 다음 메시지를 계속 붙잡던 문제를 수정했습니다.
+- Claude Code의 컴퓨터별 권한 모드를 선택하고 패스키로 승인할 수 있습니다.
+
 ## 2.0.26 — 2026-12-08
 
 Research Loop finds matches inside research pages and opens the matching block. Review individual changes in an AI proposal, preview Markdown files before importing them as notes, and link to a block or a table row. The presentation editor offers four typefaces, and chat puts model selection and reasoning effort in one menu.

@@ -193,13 +193,14 @@ export function turnArgs(client, plan, { cwd = '', model = '' } = {}) {
  * A model and an effort are named only when the listener was started with a model or the person chose them on the
  * website (spec 2026-12-05-model-and-effort-design); otherwise the CLI's own settings decide.
  */
-export function requestArgs(client, plan, { model = '', effort = '', line = TURN_LINE, session } = {}) {
+export function requestArgs(client, plan, { model = '', effort = '', mode = '', line = TURN_LINE, session } = {}) {
   if (client === 'claude') {
     // A conversation goes on in one session (`session`): Claude Code keeps it, and the next turn resumes it by its id.
-    // Without one the turn keeps nothing, as every turn did before conversations had sessions.
+    // Without one the turn keeps nothing, as every turn did before conversations had sessions. A permission mode the
+    // person chose on the website, and the listener checked (`mode`), is the mode the turn starts in.
     const kept = !session ? ['--no-session-persistence'] : session.resume ? ['--resume', session.resume] : [];
     return ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--permission-prompt-tool', 'stdio',
-      ...kept, '--append-system-prompt', line, '--allowedTools', plan.rule, ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : [])];
+      ...kept, '--append-system-prompt', line, '--allowedTools', plan.rule, ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : []), ...(mode ? ['--permission-mode', mode] : [])];
   }
   if (client === 'gemini') {
     return ['--experimental-acp', ...(model ? ['--model', model] : [])];

@@ -114,6 +114,14 @@ export const questionDigest = ({ kind, title, detail }) => sha256(`${kind}\n${ti
 /** The words a 허용 signs: the question's id, the digest of what it showed, the decision and when it was signed. */
 export const decisionText = (question, decision, signedAt) =>
   ['research-loop/live/answer/v1', question.id, questionDigest(question), decision, String(signedAt)].join('\n');
+/**
+ * The permission modes a person may choose on the website for this computer's Claude Code turns (spec
+ * 2026-12-04-ten-of-ten-design §AP): edits allowed without asking, or Claude Code's auto mode. Bypassing every
+ * permission, plan and dontAsk are not offered. Nothing chosen is the CLI's own settings.
+ */
+export const PERMISSION_MODES = ['acceptEdits', 'auto'];
+/** The words a choice of permission mode signs: this computer's installation, the mode and when it was signed. */
+export const modeText = (installation, mode, signedAt) => ['research-loop/live/mode/v1', installation, mode, String(signedAt)].join('\n');
 /** The words a passkey signs to let a key the browser made sign for it until `expiresAt`. */
 export const grantText = (key, expiresAt) => ['research-loop/live/grant/v1', key, String(expiresAt)].join('\n');
 
@@ -155,20 +163,20 @@ export function assertionHolds(assertion, device, text, { origin = SIGN_ORIGIN, 
 }
 
 /**
- * Why a 허용's proof does not hold for the question this listener asked, in a word, or null when it holds: signed by a
- * passkey this computer paired and still kept, or by a key such a passkey granted for at most eight hours, over this
- * question, this decision, and not before the question was asked.
+ * Why a proof does not hold, in a word, or null when it holds: signed by a passkey this computer paired and still
+ * kept, or by a key such a passkey granted for at most eight hours as of `at`, over `textAt(signedAt)`, and signed
+ * not before `notBefore` nor after now.
  */
-export function proofTrouble(proof, { question, decision, askedAt, devices, now = Date.now(), origin, rpId }) {
+function signedTrouble(proof, textAt, { notBefore, at, devices, now, origin, rpId }) {
   if (!proof || proof.v !== 1 || typeof proof.signedAt !== 'number' || !['passkey', 'session'].includes(proof.by)) return 'shape';
-  if (proof.signedAt < askedAt - SKEW_MS || proof.signedAt > now + SKEW_MS) return 'time';
-  const text = decisionText(question, decision, proof.signedAt);
+  if (proof.signedAt < notBefore || proof.signedAt > now + SKEW_MS) return 'time';
+  const text = textAt(proof.signedAt);
   const signer = proof.by === 'passkey' ? proof : proof.grant;
   const device = devices.find((paired) => paired.credentialId === signer?.credentialId);
   if (!device) return 'unpaired';
   if (proof.by === 'passkey') return assertionHolds(proof, device, text, { origin, rpId }) ? null : 'signature';
-  const grant = proof.grant;
-  if (typeof grant.expiresAt !== 'number' || grant.expiresAt < now || grant.expiresAt > now + GRANT_MS + SKEW_MS) return 'time';
+  const grant = proof.grant, granted = at ?? proof.signedAt;
+  if (typeof grant.expiresAt !== 'number' || grant.expiresAt < granted || grant.expiresAt > granted + GRANT_MS + SKEW_MS) return 'time';
   if (!assertionHolds(grant, device, grantText(grant.key, grant.expiresAt), { origin, rpId })) return 'signature';
   const key = spkiKey(grant.key, PASSKEY_KINDS['-7']), signature = bytesOf(proof.signature);
   if (!key || signature?.length !== 64) return 'signature';
@@ -177,6 +185,25 @@ export function proofTrouble(proof, { question, decision, askedAt, devices, now 
   } catch {
     return 'signature';
   }
+}
+
+/**
+ * Why a 허용's proof does not hold for the question this listener asked, in a word, or null when it holds: over this
+ * question, this decision, not before the question was asked, by a passkey or a key it granted that holds now.
+ */
+export function proofTrouble(proof, { question, decision, askedAt, devices, now = Date.now(), origin, rpId }) {
+  return signedTrouble(proof, (signedAt) => decisionText(question, decision, signedAt), { notBefore: askedAt - SKEW_MS, at: now, devices, now, origin, rpId });
+}
+
+/**
+ * Why the proof of a permission mode chosen on the website does not hold, in a word, or null when it holds: over this
+ * computer's installation and this mode, signed after the last choice this listener took (`after`), so an old choice
+ * handed again is not taken, by a passkey or a key it granted that held when it was signed (the listener may hear
+ * the choice hours later). Going back to the CLI's own settings needs no proof, and is not checked here.
+ */
+export function modeTrouble(proof, { installation, mode, after = 0, devices, now = Date.now(), origin, rpId }) {
+  if (!PERMISSION_MODES.includes(mode) || typeof installation !== 'string' || !installation) return 'shape';
+  return signedTrouble(proof, (signedAt) => modeText(installation, mode, signedAt), { notBefore: after + 1, at: null, devices, now, origin, rpId });
 }
 
 /** Added when the turn works in an empty folder because the project's folder is unknown. */
@@ -246,6 +273,20 @@ export class Shelf {
 
   addSecret(secret) {
     return this.write('pairing.json', [...this.secrets(), { id: secret.id, key: secret.key, expiresAt: secret.expiresAt }].slice(-3));
+  }
+
+  /**
+   * The permission mode last taken for this installation's Claude Code turns, and when the person signed the choice:
+   * { mode, signedAt }, mode empty for the CLI's own settings. A choice is taken only when signed after this one.
+   */
+  permission(installation) {
+    const kept = this.read('permission.json', null);
+    return kept?.installation === installation && Number.isSafeInteger(kept.signedAt) && kept.signedAt >= 0 && (kept.mode === '' || PERMISSION_MODES.includes(kept.mode))
+      ? { mode: kept.mode, signedAt: kept.signedAt } : { mode: '', signedAt: 0 };
+  }
+
+  keepPermission(installation, { mode, signedAt }) {
+    return this.write('permission.json', { installation, mode, signedAt });
   }
 
   /** Which project works in which folder here, as [project id, folder], the latest last: where the person last used Research Loop. */
@@ -527,6 +568,12 @@ export class Listener {
     this.memory = options.memory !== false;
     this.modelInfo = {};
     this.choice = { model: '', effort: '' };
+    // The permission mode chosen on the website for Claude Code turns (read from the shelf when first needed), the last
+    // choice a poll handed over, as `<mode>:<signed at>` (said back, so the same one is not handed again at once), and
+    // the mode the last turn said it ran in since that choice (until one does, the mode it holds is told).
+    this.permission = null;
+    this.permissionHeard = null; // No reply about this computer's preference since startup.
+    this.permissionRan = '';
     this.liveUrl = options.liveUrl ?? LIVE_URL;
     let url = null;
     try { url = new URL(this.liveUrl); } catch { /* Said below. */ }
@@ -866,6 +913,42 @@ export class Listener {
     this.modelInfo = {};
   }
 
+  /** The permission mode a request's turn of Claude Code starts in: empty for the CLI's own settings. */
+  permissionMode() {
+    if (this.client !== 'claude' || !this.installation || !this.permissionHeard) return '';
+    this.permission ??= this.shelf.permission(this.installation);
+    return this.permission.mode;
+  }
+
+  /**
+   * The permission mode the person chose on the website for this computer, with the proof their browser signed. A
+   * mode that lets a turn act without asking stands in for their 허용, so it is taken only when the proof holds
+   * (modeTrouble) and is newer than the choice taken before; one that does not hold leaves the CLI's own settings,
+   * as does nothing chosen. What was taken is kept on the shelf, so a listener started again keeps it.
+   */
+  permit(choice, proof) {
+    if (this.client !== 'claude' || !this.installation) return;
+    const mode = PERMISSION_MODES.includes(choice) ? choice : '';
+    const heard = mode && Number.isSafeInteger(proof?.signedAt) ? `${mode}:${proof.signedAt}` : '';
+    if (heard === this.permissionHeard) return;
+    this.permissionHeard = heard;
+    const kept = (this.permission ??= this.shelf.permission(this.installation));
+    if (mode && kept.mode === mode && kept.signedAt === proof?.signedAt) return;
+    const trouble = mode ? modeTrouble(proof, { installation: this.installation, mode, after: kept.signedAt, devices: this.devices, now: this.now(), origin: this.signOrigin, rpId: this.signRpId }) : null;
+    const next = trouble || !mode ? { mode: '', signedAt: kept.signedAt } : { mode, signedAt: proof.signedAt };
+    if (trouble) this.log(this.words.modeRefused(trouble));
+    if (next.mode === kept.mode && next.signedAt === kept.signedAt) return;
+    this.permission = next;
+    this.permissionRan = '';
+    this.shelf.keepPermission(this.installation, next);
+    if (!trouble) this.log(this.words.modeChosen(next.mode));
+  }
+
+  /** The permission mode a Claude Code turn said it runs in, told to the person beside what they chose. */
+  noteMode(mode) {
+    if (typeof mode === 'string' && /^[A-Za-z]{1,24}$/.test(mode)) this.permissionRan = mode;
+  }
+
   /** The model and effort a request's turn is started with: the person's choice, else the model the listener was started with. */
   turnModel() {
     return { model: this.choice.model || this.model, effort: this.choice.effort };
@@ -897,6 +980,11 @@ export class Listener {
       if (!look) for (const [name, value] of Object.entries(this.modelNow())) query.set(name, value);
       // The choice of model and effort this listener holds: Research Loop tells another one at once.
       if (!look && this.installation) query.set('choice', `${this.choice.model},${this.choice.effort}`);
+      // The permission mode chosen last heard, and the one its turns run in (Claude Code): another is handed at once.
+      if (!look && this.installation && this.client === 'claude') {
+        query.set('permission', this.permissionHeard ?? '');
+        query.set('ran', this.permissionRan || this.permissionMode() || 'default');
+      }
       for (const turn of busy) query.append('busy', `${turn.request.projectId},${turn.request.id},${this.activityDetail ? turn.act : legacyAct(turn.act)}`);
       for (const turn of busy) if (turn.steer && turn.request.sessionKey) query.append('steerable', turn.request.id);
       // The answers heard since the poll before: Research Loop forgets them once it is told.
@@ -914,6 +1002,7 @@ export class Listener {
       if (Number.isInteger(body?.slotLimit) && body.slotLimit >= 0 && body.slotLimit <= 32767) this.slots = body.slotLimit;
       if (typeof body?.background === 'boolean') this.onBackground?.(body.background && body.end !== true);
       if (body && ('modelChoice' in body || 'effortChoice' in body)) this.choose(body.modelChoice, body.effortChoice);
+      if (!look) this.permit(body?.permissionChoice, body?.permissionProof);
       for (const id of heard) this.heard.delete(id);
       const named = (list) => (Array.isArray(list) ? list : []).filter((request) => typeof request?.id === 'string' && typeof request.projectId === 'string' && ID.test(request.id) && ID.test(request.projectId));
       const answers = (Array.isArray(body?.answers) ? body.answers : []).filter((answer) => typeof answer?.id === 'string');
@@ -1062,7 +1151,7 @@ export class Listener {
         : this.client === 'gemini'
           ? geminiTalk(this, turn, prompt, { cwd, line, serverName: this.plan?.name, resume })
           : codexTalk(this, turn, prompt, { cwd, model: this.turnModel().model, line, resume });
-      ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), line, ...(turn.conversation ? { session: { resume } } : {}) }), null, this.turnTimeoutMs, {
+      ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), mode: this.permissionMode(), line, ...(turn.conversation ? { session: { resume } } : {}) }), null, this.turnTimeoutMs, {
         cwd, talk,
         onStart: (interrupt) => { turn.interrupt = () => { talk.cancel?.(); interrupt(); }; },
         onLine: (text) => {

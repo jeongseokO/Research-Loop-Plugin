@@ -38,6 +38,7 @@ The plugin starts a listener on that computer and learns the project folder when
 
 - Each request runs as a turn in the selected CLI. Use the computer’s session setting to run 1, 2, 3, 5, 8 or unlimited turns at once. The default is three. A long turn can continue beyond 30 minutes.
 - A turn works in its project's folder, with the permissions you set in the CLI. What the CLI would ask you at the terminal is asked on the website; with no answer in ten minutes, it declines.
+- For Claude Code you can choose, in the website's AI menu, the permission mode its turns start in: as the CLI is set, accept edits, or auto mode. Accept edits and auto mode are signed by a device paired to that computer, as an approval is; the listener checks the signature and keeps the choice in `~/.research-loop/live`.
 - Approval on the website requires a device paired to that computer.
 - Diagnostic logs are named `live-claude.log`, `live-codex.log` or `live-gemini.log` in the plugin’s data folder.
 - The plugin keeps its installation ID, settings, locks, session markers and a 12-hour listening ticket in its private data folder. The ticket lets the listener learn that a request is waiting and report whether its turn ended.

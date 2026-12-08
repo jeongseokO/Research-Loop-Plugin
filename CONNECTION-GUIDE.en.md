@@ -271,6 +271,7 @@ In **Settings → AI connections**, turn on **Keep listening on this computer af
 - Claude Code, Codex or Gemini CLI on that computer has to be connected to Research Loop as described above, and Node 18 or later is needed. On Windows, Claude Code needs Git for Windows.
 - It answers with your own subscription. It does not turn on in a CLI signed in with an API key.
 - It works in the project's folder, with the permissions you set in that CLI. It learns each project's folder as you use Research Loop on that computer.
+- For Claude Code, the website's AI menu can choose the permission mode its turns start in (as the CLI is set, accept edits, or auto mode). A mode that acts without asking is signed by a device paired to that computer.
 - What the CLI would ask you at the terminal is asked in the website's conversation instead. With no answer in ten minutes, it declines. After you allow, it does not ask again for eight hours.
 - In **Settings → AI connections**, set the number of simultaneous sessions for each computer to 1, 2, 3, 5, 8 or unlimited. The default is three. Queued requests begin as slots become available. You stop the listener there too.
 - Cancelling a request on the website stops its answer within a few seconds.

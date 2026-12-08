@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.26",
+  "version": "2.0.27",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Research Loop finds matches inside research pages and opens the matching block. Review individual changes in an AI proposal, preview Markdown files before importing them as notes, and link to a block or a table row. The presentation editor offers four typefaces, and chat puts model selection and reasoning effort in one menu.",
+        "release_notes": "Research Loop confirms repeat pairing with the computer that issued the link. A timed-out pairing can be checked again without registering the passkey twice. Chat returns to the page you opened it from, queued messages can proceed after an interrupted turn, and Claude Code offers a passkey-authorized permission mode for each computer.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
