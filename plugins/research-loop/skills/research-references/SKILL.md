@@ -9,7 +9,7 @@ description: Find papers for a claim, a topic, a baseline or a gap in related wo
 - Work from the records and files you read, and name them; keep observed, inferred and suggested apart.
 - Never invent a paper, number or result. A reference counts as found only after a lookup returned it.
 - A skill proposes; the person decides. It never authorizes running experiments, spending compute or changing direction.
-- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the smallest next action with the result that would change it.
+- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the one next action, the smallest, with the result that would change the verdict.
 - For each conclusion give the wording the evidence allows, and name the stronger wording it does not.
 - Keep an outcome in Research Loop only when asked or when the request is to record; otherwise answer and name where it would go.
 
@@ -23,8 +23,8 @@ The sentence or question that needs support, and the project's literature record
 
 1. Say what each reference is for: background, the origin of a method, a baseline to compare, supporting evidence or contrary evidence. Search for contrary evidence on purpose.
 2. Plan three to six queries: the field's own terms, synonyms, the method's name, and the papers an anchor paper cites and is cited by.
-3. Search with the tools at hand (a scholarly search or the web). With none, say so and stop at the query plan: never list papers from memory as found.
-4. Verify each candidate: it exists (DOI, arXiv id or publisher page), its title, authors and year match, and its abstract or the cited passage says what the sentence needs. Mark each verified, mismatch or unchecked: a page that would not open is unchecked, not missing.
+3. Search with the tools at hand (a scholarly search or the web). With none, say so and stop at the query plan: never list papers from memory as found. One you remember is a query to look up.
+4. Verify each candidate: it exists (DOI, arXiv id or publisher page), its title, authors and year match, and its abstract or the cited passage says what the sentence needs. Mark each verified, mismatch, not found (with the queries tried) or unchecked: a page that would not open is unchecked, not missing.
 5. Keep the few that matter: the original source over a later mention, the reviewed version over a preprint when both exist. Say when a result is contested.
 6. Give each kept paper one line: what it shows and how it relates to this work.
 

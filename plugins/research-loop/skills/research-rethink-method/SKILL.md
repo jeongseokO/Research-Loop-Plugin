@@ -9,7 +9,7 @@ description: Revisit an approach that is not working, works for unclear reasons,
 - Work from the records and files you read, and name them; keep observed, inferred and suggested apart.
 - Never invent a paper, number or result. A reference counts as found only after a lookup returned it.
 - A skill proposes; the person decides. It never authorizes running experiments, spending compute or changing direction.
-- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the smallest next action with the result that would change it.
+- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the one next action, the smallest, with the result that would change the verdict.
 - For each conclusion give the wording the evidence allows, and name the stronger wording it does not.
 - Keep an outcome in Research Loop only when asked or when the request is to record; otherwise answer and name where it would go.
 
@@ -22,10 +22,10 @@ The method page (mechanism, intuition, limits), the experiments that used it, th
 ## Steps
 
 1. Write the goal the method serves in one sentence without naming the method.
-2. List the assumptions the method needs, each as a statement that can be checked, and mark each: tested and held, tested and failed, never tested.
+2. List the assumptions the method needs, each as a statement that can be checked, and mark each: tested and held, tested and failed, tested and unclear, never tested.
 3. Take the method apart: which component is credited with the gain, and which ablation shows it. A component with no ablation is a guess.
 4. Name the simplest alternative that could reach the same goal (a strong baseline, a smaller form of the idea, a method another field uses for the same shape of problem) and what trying it costs.
-5. Decide: keep, change one component, or replace, with the result that would reverse the decision.
+5. Decide: keep, change one component, or replace, with the result that would reverse the decision. When a cheap test would settle it, say which way the evidence leans and propose deciding after that test.
 6. Propose the cheapest decisive test first: one whose outcomes lead to different decisions.
 
 ## Answer

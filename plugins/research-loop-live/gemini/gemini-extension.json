@@ -1,5 +1,5 @@
 {
   "name": "research-loop-live",
-  "version": "2.0.25",
+  "version": "2.0.26",
   "description": "Answer Research Loop requests in the project's folder with your Gemini CLI subscription and permissions. Enable background listening in Research Loop to keep answering after you close the terminal."
 }

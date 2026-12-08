@@ -9,7 +9,7 @@ description: Produce different ways forward when the work is stuck or the obviou
 - Work from the records and files you read, and name them; keep observed, inferred and suggested apart.
 - Never invent a paper, number or result. A reference counts as found only after a lookup returned it.
 - A skill proposes; the person decides. It never authorizes running experiments, spending compute or changing direction.
-- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the smallest next action with the result that would change it.
+- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the one next action, the smallest, with the result that would change the verdict.
 - For each conclusion give the wording the evidence allows, and name the stronger wording it does not.
 - Keep an outcome in Research Loop only when asked or when the request is to record; otherwise answer and name where it would go.
 
@@ -29,7 +29,7 @@ The question and its sub-questions, what was tried and why it failed (experiment
 
 ## Answer
 
-Table: idea | move | why it could work | cheapest test | what kills it. Then the recommended ideas, at most three.
+Table: idea | move | why it could work | cheapest test | what kills it. Then the nearest known work for each, or "not checked" with no lookup, and the recommended ideas, at most three.
 
 Example row (invented): train on the failures only | make the failure the finding | the failures share one cause | fine-tune on 200 failed cases | no gain on failures held out.
 

@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.25",
+  "version": "2.0.26",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Research Loop gives long project names more room on the home page and brings the first scheduled task higher on a phone. Architecture previews sit above their titles on narrow screens, the plugin gives Ask AI a 44-pixel touch target, and research skills now lead with a one-sentence verdict before the evidence.",
+        "release_notes": "Research Loop finds matches inside research pages and opens the matching block. Review individual changes in an AI proposal, preview Markdown files before importing them as notes, and link to a block or a table row. The presentation editor offers four typefaces, and chat puts model selection and reasoning effort in one menu.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

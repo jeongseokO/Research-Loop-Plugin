@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.26 — 2026-12-08
+
+Research Loop finds matches inside research pages and opens the matching block. Review individual changes in an AI proposal, preview Markdown files before importing them as notes, and link to a block or a table row. The presentation editor offers four typefaces, and chat puts model selection and reasoning effort in one menu.
+
+- 연구 기록의 본문을 검색하고 일치하는 문단으로 이동할 수 있습니다. 블록과 표의 특정 행에도 링크를 걸 수 있습니다.
+- AI가 제안한 수정 중 반영할 변경을 고를 수 있습니다. Markdown 파일은 메모로 가져오기 전에 내용을 확인할 수 있습니다.
+- 발표의 다른 서식을 유지하면서 글꼴만 바꿀 수 있습니다. 채팅에서는 대기 중인 메시지를 바로 보내거나 AI 메뉴에서 모델과 추론 강도를 고를 수 있습니다.
+- 생각 정리에 붙여넣는 목록은 들여쓰기를 유지합니다. 기존 AI 연결의 키도 다시 발급할 수 있습니다.
+
 ## 2.0.25 — 2026-12-07
 
 Research Loop gives long project names more room on the home page and brings the first scheduled task higher on a phone. Architecture previews sit above their titles on narrow screens, the plugin gives Ask AI a 44-pixel touch target, and research skills now lead with a one-sentence verdict before the evidence.

@@ -9,7 +9,7 @@ description: Say what the work adds over prior work, or test whether it is new. 
 - Work from the records and files you read, and name them; keep observed, inferred and suggested apart.
 - Never invent a paper, number or result. A reference counts as found only after a lookup returned it.
 - A skill proposes; the person decides. It never authorizes running experiments, spending compute or changing direction.
-- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the smallest next action with the result that would change it.
+- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the one next action, the smallest, with the result that would change the verdict.
 - For each conclusion give the wording the evidence allows, and name the stronger wording it does not.
 - Keep an outcome in Research Loop only when asked or when the request is to record; otherwise answer and name where it would go.
 
@@ -23,7 +23,7 @@ The paper page's central message and claims, the results behind them, and the li
 
 1. Write each candidate contribution as a difference: before this work X, after it Y, with the evidence that shows Y.
 2. Name its kind: a new problem, method, finding, analysis or explanation, resource (data, benchmark, tool), or negative result. One work rarely holds more than three.
-3. Find the three to five nearest prior works by searching (references). For each: what it already does, the exact difference, and the overlap (the same result, the same in other terms, a corollary of it, a new proof of it, adjacent, or none found in this search). Keep the search terms and the date.
+3. Find the three to five nearest prior works by searching (references). With no search tool, say so, take the project's records as unverified leads and make the search the next action. For each: what it already does, the exact difference, and the overlap (the same result, the same in other terms, a corollary of it, a new proof of it, adjacent, or none found in this search). Keep the search terms and the date.
 4. Write the skeptic's sentence, "this is only A plus B", and answer it with a difference in mechanism, scope or evidence, not in wording.
 5. Check each contribution against its evidence: one with no result that only it explains is a claim to drop or an experiment to run.
 6. Order the contributions by what a reader could use tomorrow, each in one sentence a reviewer could quote.
