@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.31 — 2026-12-10
+
+Presentation template previews follow the width of the picker. Chart labels are easier to read on light and dark backgrounds. The web app loads interactive figures when a page first needs one, and AI panels load them with their reader.
+
+- 발표 디자인 여섯 개가 선택 창의 너비에 맞춰 6열, 3열, 2열, 1열로 배치됩니다.
+- 차트와 수식 그래프에서 계열 이름의 글자색을 조정했습니다. 설정의 Pro 안내에는 달력과 별도의 스타일을 사용합니다.
+- 웹에서는 차트, 수식, 도해가 있는 페이지를 처음 열 때 해당 코드를 불러옵니다. AI 패널은 문서 리더와 함께 불러옵니다.
+
 ## 2.0.30 — 2026-12-10
 
 Draw on a slide and ask your AI to rebuild it from the sketch. A redraw preserves newer edits to that slide. Prepare lab meeting decks with a short title, bullet points above a figure, and distinct colors for compared series.
