@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.28 — 2026-12-09
+
+Research Loop Live can run with a compatible Node.js already installed on the computer when the AI client uses an older default. Pairing shows when the passkey is registered and when the receiving computer confirms it. Codex retries an initially unavailable model list for the same connection.
+
+- Codex의 기본 Node가 10이어도 플러그인이 설치된 호환 버전으로 리스너를 실행합니다.
+- 페어링 화면에 패스키 등록과 컴퓨터의 수신 확인을 따로 표시합니다.
+- Codex 모델 목록을 처음 가져오지 못해도 같은 연결에서 다시 조회합니다.
+
 ## 2.0.27 — 2026-12-08
 
 Research Loop confirms repeat pairing with the computer that issued the link. A timed-out pairing can be checked again without registering the passkey twice. Chat returns to the page you opened it from, queued messages can proceed after an interrupted turn, and Claude Code offers a passkey-authorized permission mode for each computer.

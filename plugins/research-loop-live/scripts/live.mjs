@@ -796,6 +796,7 @@ export class Listener {
     // A new ticket is a new row on Research Loop's side: it has heard nothing of this computer yet.
     this.said = null;
     void this.hello();
+    this.modelsRetryDelay = 60_000;
     this.modelsRetryAt = 0;
     void this.tellModels();
   }
@@ -836,7 +837,7 @@ export class Listener {
   /**
    * Codex lists its models (its app-server's model/list): asked once while this listener runs and told to Research
    * Loop for each ticket, so the box on the website lists them in place of a name to type. A CLI that lists nothing
-   * leaves the website as it was, and is asked again with the next ticket.
+   * is retried on the current ticket with increasing intervals, up to one hour.
    */
   async tellModels() {
     if (this.client !== 'codex') return;
@@ -844,8 +845,13 @@ export class Listener {
     this.modelsRetryAt = Infinity;
     this.models ??= readCodexModels(talk => this.cli(['app-server'], null, this.listTimeoutMs, { talk }));
     const models = await this.models;
-    if (!models.length) { this.models = null; return; }
     if (ticket !== this.ticket) return;
+    if (!models.length) {
+      this.models = null;
+      this.modelsRetryAt = this.now() + this.modelsRetryDelay;
+      this.modelsRetryDelay = Math.min(this.modelsRetryDelay * 2, 3_600_000);
+      return;
+    }
     const sent = await this.post('/models', { models });
     if (!sent && ticket === this.ticket) this.modelsRetryAt = this.now() + 60_000;
   }
