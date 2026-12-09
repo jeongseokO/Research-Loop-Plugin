@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.28",
+  "version": "2.0.29",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Research Loop Live can run with a compatible Node.js already installed on the computer when the AI client uses an older default. Pairing shows when the passkey is registered and when the receiving computer confirms it. Codex retries an initially unavailable model list for the same connection.",
+        "release_notes": "Continue a full-screen conversation in the AI sidebar. Recover an existing passkey after losing browser storage. Ask your AI to format a table from a page memo and report the saved result.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

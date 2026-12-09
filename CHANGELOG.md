@@ -2,6 +2,16 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.29 — 2026-12-09
+
+Continue a full-screen conversation in the AI sidebar. Recover an existing passkey after losing browser storage. Ask your AI to format a table from a page memo and report the saved result.
+
+- 접은 사이드바에서 프로필 메뉴를 옆으로 펼쳐 모든 항목을 누를 수 있습니다.
+- 다른 페이지의 AI 사이드바에서도 방금 대화의 진행 상황과 답변을 이어 봅니다.
+- 표 안에서 요청한 값이나 단어만 굵게 표시하고 발표를 PowerPoint로 내보내도 편집할 수 있습니다.
+- 연구 기록 메모에서 표 서식을 요청하면 편집 권한과 저장 결과를 확인해 같은 메모에 답합니다.
+- 브라우저의 기기 기록이 사라져도 설정이나 승인 요청에서 기존 패스키로 다시 확인할 수 있습니다.
+
 ## 2.0.28 — 2026-12-09
 
 Research Loop Live can run with a compatible Node.js already installed on the computer when the AI client uses an older default. Pairing shows when the passkey is registered and when the receiving computer confirms it. Codex retries an initially unavailable model list for the same connection.

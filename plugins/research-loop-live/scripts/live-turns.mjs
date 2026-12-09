@@ -1,4 +1,4 @@
-import { codexProgress } from './live-activity.mjs';
+import { answerDelivery, codexProgress } from './live-activity.mjs';
 
 import { CODEX_PLUGIN_SERVER, GEMINI_PLUGIN_SERVER, json } from './live-connections.mjs';
 export { CODEX_PLUGIN_SERVER, GEMINI_PLUGIN_SERVER, json };
@@ -118,10 +118,11 @@ export function geminiAnswer(params, answer) {
 // its own final words. This sends no transcript over the listening ticket and never reruns the task.
 function deliveryReminder(turn, reply) {
   if (turn.answered || turn.reminded || turn.paused || turn.takenBack || typeof reply !== 'string'
-      || !reply.trim() || /^[\s.!"']*(?:done|skipped)[\s.!"']*$/i.test(reply)) return null;
+      || /^[\s.!"']*skipped[\s.!"']*$/i.test(reply)
+      || (!turn.answerAttempted && (!reply.trim() || /^[\s.!"']*done[\s.!"']*$/i.test(reply)))) return null;
   turn.reminded = true;
   const ids = JSON.stringify({ project_id: turn.request.projectId, task_id: turn.request.id });
-  return `Delivery only for ${ids}. Read get_ai_task. If it is still running and claimed by you, save your preceding final answer unchanged with answer_request. Otherwise do nothing. Use only these Research Loop tools. Do not repeat the work. Reply "done".`;
+  return `Delivery only for ${ids}. Read get_ai_task. If it is still running and claimed by you, deliver the answer from your preceding answer_request or final message with answer_request. Otherwise do nothing. Use only these Research Loop tools. Do not repeat the work. Reply "done".`;
 }
 
 /**
@@ -130,6 +131,8 @@ function deliveryReminder(turn, reply) {
  * here can answer, and ends the CLI's input once the turn's result is printed.
  */
 export function claudeTalk(listener, turn, prompt) {
+  const delivery = answerDelivery(turn);
+  const writeTool = listener.plan?.rule?.replace(/\*$/, 'call_tool_write');
   let write = () => undefined, end = () => undefined;
   let pending = 0;
   const waiting = new Map();
@@ -147,6 +150,12 @@ export function claudeTalk(listener, turn, prompt) {
     },
     async line(text) {
       const event = json(text);
+      if (!event?.parent_tool_use_id && Array.isArray(event?.message?.content)) {
+        for (const block of event.message.content) {
+          if (event.type === 'assistant' && block?.type === 'tool_use' && block.name === writeTool) delivery.start(block.id, block.input);
+          if (event.type === 'user' && block?.type === 'tool_result') delivery.finish(block.tool_use_id, block.content, block.is_error);
+        }
+      }
       if (event?.type === 'system' && event.subtype === 'init') {
         listener.noteModel(event.model, event.effort);
         listener.noteMode?.(event.permissionMode);
@@ -272,6 +281,7 @@ function missingNativeSession(error) {
 }
 
 export function geminiTalk(listener, turn, prompt, { cwd, line, serverName, resume }) {
+  const delivery = answerDelivery(turn);
   let write = () => undefined, end = () => undefined, next = 0, sessionId = '';
   const calls = new Map(), waiting = new Map();
   const send = (message) => write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
@@ -338,6 +348,10 @@ export function geminiTalk(listener, turn, prompt, { cwd, line, serverName, resu
       }
       if (method === 'session/update' && sessionId && (!params?.sessionId || params.sessionId === sessionId)) {
         const update = params?.update;
+        if (update?.sessionUpdate === 'tool_call' && isOwnGeminiTool(update, serverName) && /call_tool_write$/.test(update.name ?? update.title ?? ''))
+          delivery.start(update.toolCallId, update.rawInput);
+        if (update?.sessionUpdate === 'tool_call_update' && ['completed', 'failed'].includes(update.status))
+          delivery.finish(update.toolCallId, update.rawOutput ?? update.content, update.status === 'failed');
         if (update?.sessionUpdate === 'agent_message_chunk' && typeof update.content?.text === 'string') talk.reply += update.content.text;
       }
     },

@@ -1163,7 +1163,6 @@ export class Listener {
         onLine: (text) => {
           if (talk.replaying) return;
           const act = actOf(this.client, text);
-          if (act === 'answering') turn.answered = true;
           if (act && act !== turn.act && turn.act !== 'asking') {
             const first = !turn.acted;
             turn.act = act;

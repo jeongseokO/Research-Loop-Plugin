@@ -123,9 +123,31 @@ function remarkParts(text) {
   return parts;
 }
 
+/** A tool starting is activity. Only its matching server receipt confirms delivery. */
+export function answerDelivery(turn) {
+  const pending = new Set();
+  return {
+    start(id, input) {
+      const args = input?.arguments;
+      if (id && input?.name === 'answer_request' && args?.project_id === turn.request.projectId && args?.task_id === turn.request.id) {
+        pending.add(id);
+        turn.answerAttempted = true;
+      }
+    },
+    finish(id, output, failed) {
+      if (!pending.delete(id) || failed || output?.isError) return;
+      const content = output?.content ?? output;
+      const text = Array.isArray(content) ? content.map(part => part?.content ?? part).find(part => part?.type === 'text')?.text : content;
+      const receipt = output?.structuredContent ?? (typeof text === 'string' ? activityJson(text) : output);
+      if (receipt?.data?.answered === true) turn.answered = true;
+    },
+  };
+}
+
 /** Only completed, public remarks from the thread that took this exact request may enter its chat. */
 export function codexProgress(turn, serverName, call) {
   let connection = null, sending = false, unsupported = false;
+  const delivery = answerDelivery(turn);
   const pending = [], seen = new Set();
   const active = () => !turn.takenBack && !turn.paused && !turn.answered && !unsupported;
   async function drain() {
@@ -149,15 +171,21 @@ export function codexProgress(turn, serverName, call) {
     } finally { sending = false; }
   }
   return (method, params, threadId) => {
-    if (!active() || !threadId || params?.threadId !== threadId || method !== 'item/completed') return;
+    if (turn.takenBack || turn.paused || turn.answered || !threadId || params?.threadId !== threadId) return;
+    if (method !== 'item/started' && method !== 'item/completed') return;
     const item = params.item;
-    if (item?.type === 'mcpToolCall' && item.server === serverName && item.tool === 'call_tool_write'
-        && item.arguments?.name === 'take_request' && item.status === 'completed' && !item.error) {
-      const args = item.arguments.arguments, result = item.result;
+    if (item?.type === 'mcpToolCall' && item.server === serverName && item.tool === 'call_tool_write') {
+      delivery.start(item.id, item.arguments);
+      if (method !== 'item/completed') return;
+      delivery.finish(item.id, item.result, item.status !== 'completed' || item.error);
+      const args = item.arguments?.arguments, result = item.result;
+      if (args?.project_id !== turn.request.projectId || args?.task_id !== turn.request.id) return;
+      const name = item.arguments.name;
+      if (item.status !== 'completed' || item.error || result?.isError) return;
       const receipt = result?.structuredContent ?? activityJson(result?.content?.find(part => part.type === 'text')?.text);
-      if (args?.project_id === turn.request.projectId && args.task_id === turn.request.id && receipt?.data?.taken === true)
+      if (name === 'take_request' && receipt?.data?.taken === true)
         connection = { threadId, server: item.server, ...(item.environmentId ? { environmentId: item.environmentId } : {}) };
-    } else if (item?.type === 'agentMessage' && item.phase === 'commentary' && typeof item.id === 'string' && !seen.has(item.id)
+    } else if (method === 'item/completed' && connection && !unsupported && item?.type === 'agentMessage' && item.phase === 'commentary' && typeof item.id === 'string' && !seen.has(item.id)
         && typeof item.text === 'string' && item.text.trim()) {
       seen.add(item.id);
       pending.push(...remarkParts(item.text));
