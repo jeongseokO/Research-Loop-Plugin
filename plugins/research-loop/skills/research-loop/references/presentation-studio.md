@@ -4,7 +4,7 @@ Use **페이지 도구 → 발표 제작 · PPTX** on a saved research page. Con
 
 ## Authoring
 
-Read the presentation writing guide, project examples and exact evidence first. Choose a headline argument; place one claim/question and its evidence on each slide. Use a neutral 16:9 canvas, readable text, aligned comparisons and restrained colors. The editor supports draggable/resizable text, images, tables, native charts, labeled shapes and arrows, slide ordering/duplication, undo/redo, notes, source links and explicit page imports. Keep scientific figures and source data intact. Images keep their aspect ratio. Lines use the input category order at equal spacing, not a continuous numerical X scale. Use an imported research plot when error bars, log scales, unequal X spacing or other scientific encodings are needed. Never fabricate values to fill a chart.
+Read the presentation writing guide, project examples and exact evidence first. Choose the argument's order; place one claim/question and its evidence on each slide. Use a neutral 16:9 canvas, readable text, aligned comparisons, one accent for structure and a distinct hue per compared series. The editor supports draggable/resizable text, images, tables, native charts, labeled shapes and arrows, slide ordering/duplication, undo/redo, notes, source links and explicit page imports. Keep scientific figures and source data intact. Images keep their aspect ratio. Lines use the input category order at equal spacing, not a continuous numerical X scale. Use an imported research plot when error bars, log scales, unequal X spacing or other scientific encodings are needed. Never fabricate values to fill a chart.
 
 ## Document contract for AI edits
 

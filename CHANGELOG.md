@@ -2,6 +2,16 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.30 — 2026-12-10
+
+Draw on a slide and ask your AI to rebuild it from the sketch. A redraw preserves newer edits to that slide. Prepare lab meeting decks with a short title, bullet points above a figure, and distinct colors for compared series.
+
+- 슬라이드에 세 가지 색 펜으로 그린 뒤 AI에게 그 장의 수정을 요청할 수 있습니다. 스케치는 저장되며 발표 화면에서는 숨겨집니다.
+- AI가 스케치를 읽은 뒤 같은 장의 그림이나 표가 바뀌면 최신 장을 다시 읽도록 합니다.
+- 랩 미팅용 디자인과 그림 위에 요점을 놓는 레이아웃을 추가했습니다. 페이지·발표·플러그인 그래프에서 비교할 계열을 색으로 구분합니다.
+- 발표 목록에는 저장된 발표 자료가, 연구 노트에는 발표 초안이 표시됩니다.
+- 계정 메뉴에서 문의 메일을 열 수 있습니다. 설정에는 현재 플랜과 함께 ‘Pro 업데이트 예정’이 표시됩니다.
+
 ## 2.0.29 — 2026-12-09
 
 Continue a full-screen conversation in the AI sidebar. Recover an existing passkey after losing browser storage. Ask your AI to format a table from a page memo and report the saved result.

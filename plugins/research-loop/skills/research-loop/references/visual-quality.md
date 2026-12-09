@@ -14,10 +14,10 @@ Use [Visual explanations](visual-explanations.md) for choosing between interacti
 ## 2. Compose deliberately
 
 - Use a shared alignment grid. Align panel edges, axes, component centers and labels. Use consistent internal padding and inter-panel gaps; leave whitespace around distinct groups.
-- Establish hierarchy through position, size and contrast. Use one primary accent for the focal intervention and quieter, still legible comparators. Do not turn every module into an emphasized card.
+- Establish hierarchy through position, size and contrast. Use one accent for the focal intervention; compared series each keep their own distinct hue and marker, never greys or shades of one colour (grey only for a single baseline). Do not turn every module into an emphasized card.
 - Use a light neutral canvas, dark labels and restrained strokes by default. Remove shadows, ornamental gradients, generic AI/brain icons and decorative perspective unless the form explains the actual research.
 - Use the same shapes for the same kinds of objects. Represent arrays, state, samples, operators and modules distinctly when that difference matters. Do not use an identical box for every scientific object.
-- Use consistent panel identifiers such as (a) and (b), with short descriptive labels. Put the slide's claim in its separate headline; keep the reusable figure free of explanatory paragraphs and baked-in captions.
+- Use consistent panel identifiers such as (a) and (b), with short descriptive labels. Put the slide's claim in its title; keep the reusable figure free of explanatory paragraphs and baked-in captions.
 
 ## 3. Make type and color survive the destination
 

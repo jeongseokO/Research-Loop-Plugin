@@ -26,7 +26,7 @@ axes.spines.right: False
 axes.spines.left: False
 axes.spines.bottom: False
 axes.grid: False
-axes.prop_cycle: cycler('color', ['2563B9', 'C97212', 'B5BFCB', '7652AF'])
+axes.prop_cycle: cycler('color', ['0961BB', 'D8670E', '018E7D', 'B88A01', 'B53C7F', '227008', '653EAE', 'C13C3B'])
 xtick.color: 334155
 ytick.color: 334155
 xtick.major.size: 0

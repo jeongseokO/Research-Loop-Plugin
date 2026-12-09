@@ -41,7 +41,7 @@ Keep shared-server work serial and bounded: no polling, recursive scans, install
 
 ## Load only the current operation
 
-Reuse an already-read guide unless its revision changed.
+Reread a guide once get_project_instructions `guides` moves.
 
 | Operation | Guidance |
 | --- | --- |

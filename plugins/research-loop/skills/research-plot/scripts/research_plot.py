@@ -36,6 +36,11 @@ BLUE = "#2563B9"
 ORANGE = "#C97212"
 GRAY = "#B5BFCB"
 PURPLE = "#7652AF"
+# Several series, each a hue of its own, in this order (the app's series colours, spec §AR): none
+# reads as grey, neighbours stay apart under colour-blind simulation, each is 3:1 on white.
+SERIES = ("#0961BB", "#D8670E", "#018E7D", "#B88A01", "#B53C7F", "#227008", "#653EAE", "#C13C3B")
+MARKERS = ("o", "s", "^", "D", "v", "P", "X", "*")
+LINESTYLES = ("-", "--", "-.", ":")
 INK = "#223047"
 TEXT = "#334155"
 GRID = "#E7EDF4"
@@ -164,6 +169,7 @@ class SlideStyle(NamedTuple):
     rule: str
     focus: str
     ramp: tuple
+    series: tuple
     categories: tuple
     sequential: Colormap
     family: str
@@ -217,13 +223,14 @@ def _slide_fonts(family, font_paths):
 def slide_context(look, slot="claim-figure", purpose="talk", accent=None, font_paths=(), portable=True):
     """Apply a deck's look to a figure for one of its slides, yielding its ``SlideStyle``.
 
-    ``look`` is the deck's look (notebook, vivid, paper, stage, report), ``slot`` the layout the
-    figure goes in (claim-figure, figure, comparison, big-number), ``purpose`` what the
+    ``look`` is the deck's look (notebook, lab, vivid, paper, stage, report), ``slot`` the layout the
+    figure goes in (claim-figure, points-figure, figure, comparison, big-number), ``purpose`` what the
     deck is for (talk, progress, memo, journal) and ``accent`` the deck's accent, one of
     the look's four (its first when omitted). The canvas is the slot's picture box at
     96 px an inch, so 16 pt in the figure is 16 pt on the slide. Axis names take the
-    purpose's caption size and ticks and legends 2 pt less; the stressed series takes
-    ``style.focus`` and the others the look's quiet ramp, as the slide's own charts.
+    purpose's caption size and ticks and legends 2 pt less; the colour cycle is
+    ``style.series``: the accent for the first series, then a hue of its own for each
+    other, none close to the accent, as the slide's own charts.
     Save with ``save_figure(fig, stem, background=style.background)``. Both rcParams
     and the temporary font registrations are restored, including when drawing fails.
     """
@@ -237,6 +244,7 @@ def slide_context(look, slot="claim-figure", purpose="talk", accent=None, font_p
     focus = hexed(str(accent).lstrip("#").upper()) if accent is not None else accents[0]
     _one_of(focus, accents, f"accent for the {look} look")
     background, ramp = hexed(colors["background"]), tuple(hexed(value) for value in colors["ramp"])
+    series = tuple(hexed(value) for value in colors["series"][focus.lstrip("#")])
     figsize = (box["w"] / SLIDE_PX_PER_INCH, box["h"] / SLIDE_PX_PER_INCH)
     serif = colors["family"] == "serif"
     manager = font_manager.fontManager
@@ -247,7 +255,7 @@ def slide_context(look, slot="claim-figure", purpose="talk", accent=None, font_p
         style = SlideStyle(
             look=look, slot=slot, purpose=purpose, background=background, strong=hexed(colors["strong"]),
             body=hexed(colors["body"]), muted=hexed(colors["muted"]), axis=hexed(colors["axis"]), rule=hexed(colors["rule"]),
-            focus=focus, ramp=ramp, categories=tuple([focus, *(color for color in accents if color != focus)]),
+            focus=focus, ramp=ramp, series=series, categories=tuple([focus, *(color for color in accents if color != focus)]),
             sequential=LinearSegmentedColormap.from_list(f"research-loop-{look}", [background, focus]),
             family=families[0], label_size=sizes["label"], tick_size=sizes["tick"], figsize=figsize,
         )
@@ -260,7 +268,7 @@ def slide_context(look, slot="claim-figure", purpose="talk", accent=None, font_p
             "xtick.labelcolor": style.muted, "ytick.labelcolor": style.muted,
             "axes.spines.left": True, "axes.spines.bottom": True, "axes.spines.top": False, "axes.spines.right": False,
             "grid.color": style.rule,
-            "axes.prop_cycle": cycler(color=[focus, *ramp]),
+            "axes.prop_cycle": cycler(color=list(series)),
             "font.family": families, "font.serif" if serif else "font.sans-serif": families,
             "mathtext.fontset": "dejavuserif" if serif else "dejavusans",
             "font.size": sizes["tick"], "axes.labelsize": sizes["label"], "axes.titlesize": sizes["label"],
@@ -341,6 +349,17 @@ def style_axes(ax, grid="y"):
     if grid is not None:
         ax.grid(True, which="major", axis=grid, color=GRID, linewidth=0.7, alpha=1.0)
     return ax
+
+
+def series_style(index):
+    """The ``index``-th series' colour, marker and line style (0-7), so series read apart in print and to colour-blind readers.
+
+    Pass it to ``ax.plot(x, y, **series_style(i))``; for bars use only its ``color``. A ninth series
+    has no hue of its own: fold the rest into "Other" or split the figure into panels.
+    """
+    if not isinstance(index, int) or isinstance(index, bool) or not 0 <= index < len(SERIES):
+        raise ValueError(f"series_style takes 0 to {len(SERIES) - 1}; fold more series into 'Other' or panels (got {index!r})")
+    return {"color": SERIES[index], "marker": MARKERS[index], "linestyle": LINESTYLES[index % len(LINESTYLES)]}
 
 
 def _finite_values(values, limit=MAX_POINTS):

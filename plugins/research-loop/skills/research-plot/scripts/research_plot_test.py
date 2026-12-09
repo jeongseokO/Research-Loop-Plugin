@@ -35,6 +35,14 @@ class PlotTests(unittest.TestCase):
             self.assertGreaterEqual(bounds.y0, ax.bbox.y0 - 0.5, text.get_text())
             self.assertLessEqual(bounds.y1, ax.bbox.y1 + 0.5, text.get_text())
 
+    def test_series_style_gives_each_series_a_colour_marker_and_line(self):
+        styles = [plot.series_style(index) for index in range(8)]
+        self.assertEqual([style["color"] for style in styles], list(plot.SERIES))
+        self.assertEqual(len({style["marker"] for style in styles}), 8)
+        for bad in (-1, 8, 1.0, True):
+            with self.assertRaisesRegex(ValueError, "Other"):
+                plot.series_style(bad)
+
     def test_context_isolated_even_after_error(self):
         original = deepcopy(dict(matplotlib.rcParams))
         fonts = list(font_manager.fontManager.ttflist)
@@ -44,8 +52,8 @@ class PlotTests(unittest.TestCase):
                 self.assertTrue(family)
                 self.assertEqual(matplotlib.rcParams["axes.facecolor"], "white")
                 self.assertEqual(matplotlib.rcParams["svg.fonttype"], "path")
-                self.assertEqual(matplotlib.rcParams["axes.prop_cycle"].by_key()["color"],
-                                 [plot.BLUE, plot.ORANGE, plot.GRAY, plot.PURPLE])
+                # Several series each take a hue of their own; no grey in the cycle (spec §AR).
+                self.assertEqual(matplotlib.rcParams["axes.prop_cycle"].by_key()["color"], list(plot.SERIES))
                 with plot.style_context(portable=False):
                     self.assertEqual(matplotlib.rcParams["svg.fonttype"], "none")
                 self.assertEqual(matplotlib.rcParams["svg.fonttype"], "path")
@@ -320,7 +328,11 @@ class SlideTests(unittest.TestCase):
                 self.assertEqual(to_rgba(matplotlib.rcParams[key]), to_rgba("#0F1B2E"), key)
             self.assertEqual(style.focus, "#5CC8FF")
             self.assertEqual(matplotlib.rcParams["axes.prop_cycle"].by_key()["color"][0], "#5CC8FF")
-            self.assertEqual(matplotlib.rcParams["axes.prop_cycle"].by_key()["color"][1:], list(style.ramp))
+            cycle = matplotlib.rcParams["axes.prop_cycle"].by_key()["color"]
+            self.assertEqual(cycle, list(style.series))
+            self.assertEqual(style.series, tuple(f"#{color}" for color in self.looks["looks"]["stage"]["series"]["5CC8FF"]))
+            self.assertEqual(len(set(cycle)), len(cycle))
+            self.assertNotIn(style.ramp[1], cycle)
             self.assertEqual(style.ramp, tuple(f"#{color}" for color in self.looks["looks"]["stage"]["ramp"]))
             self.assertEqual(style.categories, ("#5CC8FF", "#FFB547", "#7EE0A8", "#FF8A7A"))
             self.assertEqual(to_rgba(matplotlib.rcParams["axes.edgecolor"]), to_rgba("#2A3A56"))
@@ -369,7 +381,7 @@ class SlideTests(unittest.TestCase):
             self.assertEqual(style.focus, "#A84B4B")
 
     def test_unknown_names_say_what_is_possible(self):
-        cases = [({"look": "neon"}, "notebook, vivid, paper, stage, report"), ({"look": "vivid", "slot": "hero"}, "claim-figure, figure, comparison, big-number"),
+        cases = [({"look": "neon"}, "notebook, lab, vivid, paper, stage, report"), ({"look": "vivid", "slot": "hero"}, "claim-figure, points-figure, figure, comparison, big-number"),
                  ({"look": "vivid", "purpose": "keynote"}, "talk, progress, memo, journal"), ({"look": "vivid", "accent": "FFFFFF"}, "#2457D6")]
         for arguments, possible in cases:
             with self.subTest(arguments=arguments), self.assertRaisesRegex(ValueError, possible):

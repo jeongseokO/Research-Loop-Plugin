@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.29",
+  "version": "2.0.30",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Continue a full-screen conversation in the AI sidebar. Recover an existing passkey after losing browser storage. Ask your AI to format a table from a page memo and report the saved result.",
+        "release_notes": "Draw on a slide and ask your AI to rebuild it from the sketch. A redraw preserves newer edits to that slide. Prepare lab meeting decks with a short title, bullet points above a figure, and distinct colors for compared series.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
