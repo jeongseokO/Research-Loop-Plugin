@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.31",
+  "version": "2.0.32",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Presentation template previews follow the width of the picker. Chart labels are easier to read on light and dark backgrounds. The web app loads interactive figures when a page first needs one, and AI panels load them with their reader.",
+        "release_notes": "Research pages keep the paragraph in place when a chart finishes loading, including when returning from search. In a shared presentation, the people button keeps its keyboard focus and responds to clicks while the participant list refreshes.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

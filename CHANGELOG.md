@@ -2,6 +2,13 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.32 — 2026-12-10
+
+Research pages keep the paragraph in place when a chart finishes loading, including when returning from search. In a shared presentation, the people button keeps its keyboard focus and responds to clicks while the participant list refreshes.
+
+- 연구 기록을 읽거나 검색에서 돌아올 때, 차트가 뒤늦게 그려져도 읽던 문단의 위치를 유지합니다.
+- 공동 발표 자료에서 참여자 목록을 확인하는 동안 버튼을 다시 누르거나 키보드로 계속 조작할 수 있습니다.
+
 ## 2.0.31 — 2026-12-10
 
 Presentation template previews follow the width of the picker. Chart labels are easier to read on light and dark backgrounds. The web app loads interactive figures when a page first needs one, and AI panels load them with their reader.
