@@ -30,7 +30,7 @@ Either way, open `/mcp` once, choose `plugin:research-loop:research` and sign in
 
 The `research-plot` and `method-figure` skills draw charts and method diagrams as image files on your computer, in Python, when a page's own table chart or diagram is not enough.
 
-Ten research skills do the judging part of research the same careful way each time. Ask in your own words and the matching skill loads; each answers with one table, reads your project's records when Research Loop is connected, and works from the files at hand when it is not.
+Eleven research skills do the judging part of research the same careful way each time. Ask in your own words and the matching skill loads; each answers with one table, reads your project's records when Research Loop is connected, and works from the files at hand when it is not.
 
 | Skill | Ask | Answers with |
 | --- | --- | --- |
@@ -44,6 +44,7 @@ Ten research skills do the judging part of research the same careful way each ti
 | `research-framing` | "how should we frame this?" | framing, thesis, reader, leading evidence, risk |
 | `research-references` | "find references for this" | paper, role, what it shows, identifier, status |
 | `research-experiment-design` | "design an experiment for this" | condition, what changes, what is fixed, metric, predicted |
+| `research-partner` | "what do you think?", "what would you do next?" | view, kind (focus, method, analysis), rests on, would change my mind, first step |
 
 No skill invents a paper, a number or a result: a reference counts as found only after a lookup returned it. A skill proposes and you decide; a design is not permission to run.
 

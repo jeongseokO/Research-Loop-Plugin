@@ -12,6 +12,7 @@ description: Check a proof, a derivation or a bound, or build one for a claim. A
 - Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the one next action, the smallest, with the result that would change the verdict.
 - For each conclusion give the wording the evidence allows, and name the stronger wording it does not.
 - Keep an outcome in Research Loop only when asked or when the request is to record; otherwise answer and name where it would go.
+- Last, your own view when the records show one nobody asked for (focus, method, missing analysis): skill partner.
 
 With Research Loop connected, start from the project (the [research-loop skill](../research-loop/SKILL.md): `who_am_i`, `get_project_instructions`, then narrow reads). With no connection, work from the files and text at hand and answer in the conversation.
 

@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.33 — 2026-12-11
+
+Project glossaries show usage counts and AI suggestions in an editable table. Connected agents use the glossary when writing. The research partner skill offers suggestions grounded in project records. Chat keeps a draft for each conversation on this device, shows elapsed time while an agent works, and labels new answers with the model and reasoning effort when available. Paste Markdown into the page editor to create blocks. The separate Markdown file importer has been removed. Presentation covers can use their own logo position.
+
+- 프로젝트 용어집 표에서 AI 제안과 사용 횟수를 확인하고 표기를 편집하면 연결된 AI가 글을 쓸 때 참고합니다. 연구 파트너 스킬은 기록을 근거로 다음 연구 방향을 제안합니다.
+- 대화마다 쓰던 글을 이 기기에 보관합니다. AI가 요청을 맡으면 경과 시간을 표시하고, 수신기가 모델과 추론 강도를 알려 주면 새 답변에 함께 표시합니다.
+- 편집 화면에 Markdown을 붙여넣으면 블록으로 바뀝니다. 여러 파일을 가져오던 별도 창은 제거했습니다. 기존 노트는 그대로 남습니다.
+- 발표 표지와 본문의 로고 위치를 각각 정할 수 있습니다.
+
 ## 2.0.32 — 2026-12-10
 
 Research pages keep the paragraph in place when a chart finishes loading, including when returning from search. In a shared presentation, the people button keeps its keyboard focus and responds to clicks while the participant list refreshes.

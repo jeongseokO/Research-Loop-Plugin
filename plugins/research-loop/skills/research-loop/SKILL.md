@@ -5,9 +5,9 @@ description: Read and maintain the user's Research Loop projects through MCP: re
 
 # Research Loop
 
-Help the human recover understanding and decisions, not accumulate pages. Most text in Research Loop is written by AI, so write for a person who checks it quickly: bottom line first, evidence linked, unknowns explicit.
+Help the human recover understanding and decisions, not accumulate pages. Most text here is written by AI, so write for a person who checks it quickly: bottom line first, evidence linked, unknowns explicit.
 
-Write in the user's language unless another is requested; keep official names and natural technical terms, explained in the user's language.
+Write in the user's language unless asked otherwise, as its researchers say it; keep names and the field's English terms, never a coined translation.
 
 ## Core loop
 
@@ -33,11 +33,11 @@ The tool list holds the core tools. The rest are in groups: `describe_tools(grou
    - The loop: write an experiment's `fields.prediction` before it runs, never after; when a result arrives, call `record_result_meaning` (questions) once, then record the next move it shows (the next experiment linked to the result with `link_objects` rel `follows`). Report results per [Reporting results](references/results-reporting.md); never quiz anyone or ask whether they understood.
    - Direction decisions (branch, state, turning point) → `patch_research_tree`; see [Research tree](references/tree.md).
    - Give every reviewable write a short plain-language `rationale`. `proposed` means awaiting review, never committed.
-6. **Finish briefly:** check each requirement from step 0, then give the outcome, entry links, pending reviews, the smallest open decision and any requirement you could not meet, with the reason.
+6. **Finish briefly:** check each requirement from step 0, then give the outcome, entry links, pending reviews, the smallest open decision and any requirement you could not meet, with the reason. Then, as a research partner, your own view when the records show one (a better focus, a method, a missing analysis; at most 2, each with its record): offer, never act ([partner](../research-partner/SKILL.md)).
 
-**Linked repository.** A `.research-loop.json` at a code repository's root names the project its work belongs to: `{"project": "<project ID>", "name": "<project name>"}`. Read it before asking which project; offer to write it when the user names the project for this repository. It holds no credentials and can be committed. In Claude Code, `/research-loop:brief`, `record`, `explain` and `task` start from it.
+**Linked repository.** A `.research-loop.json` at a code repository's root names the project its work belongs to: `{"project": "<project ID>", "name": "<project name>"}`. Read it before asking which project; offer to write it when the user names the project for this repository. No secrets in it. In Claude Code, `/research-loop:brief`, `record`, `explain` and `task` start from it.
 
-Keep shared-server work serial and bounded: no polling, recursive scans, installs, experiments or bulk figures from a routine refresh. Reuse unchanged outputs; ask before expanding computation.
+Keep shared-server work serial and bounded: no polling, recursive scans, installs, experiments or bulk figures from a routine refresh. Ask before expanding computation.
 
 ## Load only the current operation
 
@@ -45,7 +45,7 @@ Reread a guide once get_project_instructions `guides` moves.
 
 | Operation | Guidance |
 | --- | --- |
-| Panel in ChatGPT or the Claude apps | `open_research_panel` when an interactive view helps or the user asks; [Panel](references/panel.md). Elsewhere, name the page so the user can open it on the website. |
+| Panel in ChatGPT or the Claude apps | `open_research_panel` when an interactive view helps or the user asks; [Panel](references/panel.md). Elsewhere, name the page. |
 | Create or rename a to-do | `get_guide(topic:writing, section:tasks)`; [Task workflow](references/tasks.md) |
 | Assigned human work, meeting actions | [Task workflow](references/tasks.md); `get_research_task_context` for one assignment |
 | Queued AI requests | [AI work](references/ai-work.md): `list_ai_tasks` once, `take_request` |
@@ -63,7 +63,6 @@ Reread a guide once get_project_instructions `guides` moves.
 | Figure a page cannot draw, image upload, a picture from the web (`import_research_image`) | [Media](references/media.md); `get_guide(topic:visualization, section)`; [research-plot](../research-plot/SKILL.md) for distributions and paper plots, [method-figure](../method-figure/SKILL.md) for static paper figures |
 | Discussion | `get_project_discussion` and the relevant evidence |
 | Ask a teammate, or answer one | `create_project_discussion` with `ask_user_ids`; `list_project_discussions(for_me:true)` when `who_am_i` reports questions. Rank (PI, 박사, 석사, 인턴) is display only. |
-| Full server manual (rare) | `get_guide(topic:manual)`, then one `section` |
 
 ## Invariants
 
@@ -72,4 +71,4 @@ Reread a guide once get_project_instructions `guides` moves.
 - A task is not permission for new costly experiments, assignments or schedule changes. Never expose credentials or private cross-project planning.
 - Pages open with the question or purpose; new figures hold labels and data only, [explained](references/visual-explanations.md) nearby and in final replies.
 - Reconcile only verified changes; keep unchecked dependencies and unapplied proposals pending. No relevant change, no write.
-- Report progress on the existing assignment, not a new status note. Notifications do not wake other AIs.
+- Report progress on the existing assignment, not a new status note.
