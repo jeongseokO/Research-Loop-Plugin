@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.33",
+  "version": "2.0.34",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Project glossaries show usage counts and AI suggestions in an editable table. Connected agents use the glossary when writing. The research partner skill offers suggestions grounded in project records. Chat keeps a draft for each conversation on this device, shows elapsed time while an agent works, and labels new answers with the model and reasoning effort when available. Paste Markdown into the page editor to create blocks. The separate Markdown file importer has been removed. Presentation covers can use their own logo position.",
+        "release_notes": "Project owners can record progress on accepted assignments for team members. A check on work held by an AI opens the progress form and keeps the AI assigned until you save. Search the project glossary or add a term and type its definition immediately after Enter. On phones, schedule filters fold away to make room for tasks.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
