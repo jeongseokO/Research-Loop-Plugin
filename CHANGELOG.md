@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.35 — 2026-12-14
+
+Compare an AI answer with the research table it cited and carry the source into a presentation draft. Review changes to measurements before updating a slide. Search for a value across records, conversations and slides, then jump to the match. Both home views now put the prediction and result beside the question.
+
+- AI 대화에서 인용한 표와 현재 기록을 비교하고, 근거를 담아 발표 초안을 만들 수 있습니다. 수치가 바뀌면 출처를 확인한 뒤 반영합니다.
+- 연구 기록과 대화, 슬라이드에서 수치를 찾아 해당 문단이나 답변, 슬라이드로 이동합니다.
+- 홈에서는 질문과 예측, 결과를 함께 보여 줍니다. 제목의 무한대 장식은 없앴습니다.
+- 휴대전화에서도 일정이 많은 날을 펼쳐 보고 날짜를 정하지 않은 일을 찾을 수 있습니다.
+
 ## 2.0.34 — 2026-12-12
 
 Project owners can record progress on accepted assignments for team members. A check on work held by an AI opens the progress form and keeps the AI assigned until you save. Search the project glossary or add a term and type its definition immediately after Enter. On phones, schedule filters fold away to make room for tasks.

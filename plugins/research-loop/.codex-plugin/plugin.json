@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.34",
+  "version": "2.0.35",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Project owners can record progress on accepted assignments for team members. A check on work held by an AI opens the progress form and keeps the AI assigned until you save. Search the project glossary or add a term and type its definition immediately after Enter. On phones, schedule filters fold away to make room for tasks.",
+        "release_notes": "Compare an AI answer with the research table it cited and carry the source into a presentation draft. Review changes to measurements before updating a slide. Search for a value across records, conversations and slides, then jump to the match. Both home views now put the prediction and result beside the question.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
