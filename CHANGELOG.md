@@ -2,6 +2,13 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.39 — 2026-12-14
+
+Slide figures keep step numbers clear of vector brackets and arrows. When a later step focuses on part of a group, its number can now appear on those components. Side captions align with the drawing in the editor, during the talk and in exported PowerPoint slides.
+
+- 발표 도해의 단계 번호를 벡터와 연결선에서 띄우고, 뒤에서 따로 설명하는 부품에 해당 단계의 번호를 붙입니다.
+- 편집 화면과 발표 모드, PPTX에서 그림과 옆 설명의 세로 중심을 맞춥니다.
+
 ## 2.0.38 — 2026-12-14
 
 Research Loop diagrams keep vector cells together, separate converging arrows and align comparable arrays on a phone. The method figure renderer supports symbolic vectors. In the slide editor, edit table cells on the slide and open Ask AI from the lower right.
