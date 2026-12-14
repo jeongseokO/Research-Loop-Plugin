@@ -2,6 +2,13 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.37 — 2026-12-14
+
+The reasoning slider in Research Loop shows the current effort above the track. Each level has a dot, and the fill deepens from mint to green as you move up. Reset the effort to your CLI setting without changing the model.
+
+- 대화 입력창에서 모델 메뉴를 열면 슬라이더 위에 현재 추론 강도가 보입니다. 점마다 한 단계씩 움직이고 강도를 높일수록 녹색이 진해집니다.
+- 되돌리기를 누르면 모델은 그대로 두고 추론 강도만 CLI 설정을 따릅니다.
+
 ## 2.0.36 — 2026-12-14
 
 Choose a Codex model and reasoning effort in Research Loop whether you start the listener from a terminal or let the plugin start it. Changes apply to the next request, including replies in an existing chat. Your paired devices stay connected.
