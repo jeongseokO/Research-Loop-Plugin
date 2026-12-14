@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.35",
+  "version": "2.0.36",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Compare an AI answer with the research table it cited and carry the source into a presentation draft. Review changes to measurements before updating a slide. Search for a value across records, conversations and slides, then jump to the match. Both home views now put the prediction and result beside the question.",
+        "release_notes": "Choose a Codex model and reasoning effort in Research Loop whether you start the listener from a terminal or let the plugin start it. Changes apply to the next request, including replies in an existing chat. Your paired devices stay connected.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

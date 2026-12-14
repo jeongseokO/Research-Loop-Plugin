@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.36 — 2026-12-14
+
+Choose a Codex model and reasoning effort in Research Loop whether you start the listener from a terminal or let the plugin start it. Changes apply to the next request, including replies in an existing chat. Your paired devices stay connected.
+
+- 직접 실행한 Codex에서도 입력창의 모델 이름을 누르면 그 컴퓨터에서 쓸 수 있는 모델과 추론 강도가 나옵니다. 다음 요청부터 적용합니다.
+- 좁은 메뉴에서는 선택한 추론 강도와 양 끝 단계를 표시합니다. 기존 Node가 오래된 경우 `~/.research-loop/runtime/bin/node`에 설치한 호환 버전도 찾습니다.
+- 업데이트한 수신기는 기존 패스키를 그대로 사용합니다. 이미 실행 중인 구버전 수신기는 하던 답변을 마치고 새 버전으로 다시 시작하세요.
+
 ## 2.0.35 — 2026-12-14
 
 Compare an AI answer with the research table it cited and carry the source into a presentation draft. Review changes to measurements before updating a slide. Search for a value across records, conversations and slides, then jump to the match. Both home views now put the prediction and result beside the question.

@@ -35,7 +35,7 @@
 // - Its ticket lives in memory for twelve hours. Ctrl+C stops it and says so to Research Loop.
 import { spawn } from 'node:child_process';
 import { createHash, createHmac, createPublicKey, randomBytes, randomUUID, timingSafeEqual, verify } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, hostname, tmpdir } from 'node:os';
 import { basename, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -219,7 +219,7 @@ export const openPrompt = (client) => [
  * What this computer keeps of its own for Research Loop, shared by its Claude Code and Codex listeners: the passkeys
  * it paired, the pairing secrets it showed (a day each, three at most), and which project works in which folder here
  * (learned from the person's own use of the CLIs, fifty at most). One folder in the home folder, the person's alone
- * (0700, its files 0600), each file written whole and then moved into place. Nothing read back is believed without a
+ * (0700, its files 0600), each update written whole and then moved into place. Nothing read back is believed without a
  * check, and no method throws: a folder that cannot be used keeps nothing.
  */
 export class Shelf {
@@ -235,16 +235,30 @@ export class Shelf {
     }
   }
 
-  write(name, value) {
+  write(name, value, { createOnly = false } = {}) {
     try {
       mkdirSync(this.dir, { recursive: true, mode: 0o700 });
       const file = join(this.dir, name), fresh = `${file}.${randomBytes(6).toString('hex')}`;
-      writeFileSync(fresh, JSON.stringify(value), { mode: 0o600 });
-      renameSync(fresh, file);
+      writeFileSync(fresh, JSON.stringify(value), { mode: 0o600, flag: 'wx' });
+      if (createOnly) {
+        // Publish the complete file only if another listener hasn't got there first.
+        try { linkSync(fresh, file); } finally { rmSync(fresh, { force: true }); }
+      } else renameSync(fresh, file);
       return true;
     } catch {
       return false;
     }
+  }
+
+  /** Manual Codex can run without a plugin data folder. An installed plugin can seed this id on its first run. */
+  codexInstallation(prior) {
+    const name = 'codex-installation.json';
+    let id = this.read(name);
+    if (!id) {
+      this.write(name, prior ?? randomUUID(), { createOnly: true });
+      id = this.read(name);
+    }
+    return typeof id === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id) ? id : undefined;
   }
 
   /** The passkeys this computer paired: { credentialId, publicKey, alg }, each of a kind it can check. */
@@ -852,7 +866,12 @@ export class Listener {
       this.modelsRetryDelay = Math.min(this.modelsRetryDelay * 2, 3_600_000);
       return;
     }
-    const sent = await this.post('/models', { models });
+    // The catalog's recommendation can differ from the CLI profile or --model. A web override is temporary:
+    // the slider must still know which efforts will work when the person goes back to the CLI's own model.
+    const local = this.model || this.cliDefaults().model;
+    const listed = models.some(entry => entry.name === local)
+      ? models.map(entry => ({ ...entry, default: entry.name === local })) : models;
+    const sent = await this.post('/models', { models: listed });
     if (!sent && ticket === this.ticket) this.modelsRetryAt = this.now() + 60_000;
   }
 
@@ -971,10 +990,14 @@ export class Listener {
     if (this.model && !this.choice.model) return said({ model: this.model });
     if (this.modelInfo.model) return said(this.modelInfo);
     if (model) return said({ model });
+    return said(this.cliDefaults());
+  }
+
+  cliDefaults() {
     if (!this.configured || this.now() - this.configured.at > 60_000) {
       this.configured = { at: this.now(), info: configuredModel(this.client, { env: this.env, cwd: this.folder() }) };
     }
-    return said(this.configured.info);
+    return this.configured.info;
   }
 
   async poll(ticket, { busy = [], look = false, signal } = {}) {
@@ -1497,6 +1520,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
   };
   if (options.command === 'check') return await check(settings) ? 0 : 1;
 
+  if (options.client === 'codex') settings.installation = shelf.codexInstallation() ?? randomUUID();
   const listener = new Listener(settings);
   let stopping = false;
   const stop = async () => { if (stopping) return; stopping = true; await listener.stop(); log(words.stopped); process.exit(0); };

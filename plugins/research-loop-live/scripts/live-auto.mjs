@@ -167,12 +167,16 @@ export class Keep {
     this.hosts = new Map();
   }
 
-  installation() {
+  installation(codexShelf) {
     this.ensure();
-    try { writeFileSync(this.installationFile, randomUUID(), { flag: 'wx', mode: 0o600 }); }
+    // A saved ticket belongs to its original id. On a new install use the id of manual Codex, if any.
+    const first = codexShelf && !existsSync(this.installationFile) ? codexShelf.codexInstallation() : undefined;
+    try { writeFileSync(this.installationFile, first ?? randomUUID(), { flag: 'wx', mode: 0o600 }); }
     catch (error) { if (error.code !== 'EEXIST') return undefined; }
     const id = readFileSync(this.installationFile, 'utf8');
-    return /^[a-f0-9-]{36}$/.test(id) ? id : undefined;
+    if (!/^[a-f0-9-]{36}$/.test(id)) return undefined;
+    if (codexShelf && id !== first) codexShelf.codexInstallation(id);
+    return id;
   }
   background() {
     try { return readFileSync(this.backgroundFile, 'utf8') === 'on'; } catch { return false; }
@@ -479,6 +483,7 @@ export async function auto(options) {
   const env = options.env ?? process.env;
   if (env[TURN_MARK]) return 0;
   const keep = new Keep(data, client, { version: options.version });
+  const shelf = options.shelf ?? new Shelf();
   const watchMs = options.watchMs ?? 3_000;
   if (!keep.tryLock()) {
     const previous = keep.readLock();
@@ -584,7 +589,8 @@ export async function auto(options) {
       if (!kept) await pause(started + graceMs - Date.now());
       if (gone()) break;
       listener = new Listener({
-        client, env, log: say, words: { ...said, ended: words.ended }, onSession: (session) => keep.writeTicket(session), onBackground: enabled => keep.setBackground(enabled), installation: keep.installation(), shelf: options.shelf,
+        client, env, log: say, words: { ...said, ended: words.ended }, onSession: (session) => keep.writeTicket(session), onBackground: enabled => keep.setBackground(enabled),
+        installation: keep.installation(client === 'codex' ? shelf : undefined), shelf,
         ...(options.bin ? { bin: options.bin, binArgs: options.binArgs ?? [] } : {}),
         ...(options.liveUrl ? { liveUrl: options.liveUrl, allowLocal: options.allowLocal === true } : {}),
       });

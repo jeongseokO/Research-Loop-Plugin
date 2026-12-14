@@ -54,6 +54,7 @@ function compatibleNode() {
     ...installedVersions(path.join(env.VOLTA_HOME || path.join(home, '.volta'), 'tools', 'image', 'node'), bin),
   ];
   if (process.platform === 'win32' && env.NVM_HOME) candidates.push(...installedVersions(env.NVM_HOME, exe));
+  candidates.push(path.join(home, '.research-loop', 'runtime', bin));
   const seen = new Set([process.execPath]);
   const deadline = Date.now() + 2000;
   for (const candidate of candidates) {

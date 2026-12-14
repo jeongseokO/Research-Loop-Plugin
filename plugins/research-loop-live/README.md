@@ -56,7 +56,7 @@ In **AI connections**, stop listening on the computer. Disable or uninstall the 
 
 An installed Node.js 18 or later. On Windows, Claude Code needs Git for Windows.
 
-If the AI client uses an older Node, pairing and startup hooks look for a compatible installation on PATH and in nvm, fnm and Volta. This applies only to Research Loop Live. For a custom installation, set `RESEARCH_LOOP_LIVE_NODE` to the executable’s absolute path in the AI client’s environment and reopen the client. For an MCP handshake error, check the connection in the client on the same computer. For a step-by-step diagnostic, run the command below with `claude`, `codex` or `gemini`.
+If the AI client uses an older Node, pairing and startup hooks look for a compatible installation on PATH and in nvm, fnm and Volta. On a shared host, a private Node installation at `~/.research-loop/runtime/bin/node` is also recognized as a last resort. The launcher never downloads Node and skips paths writable by other accounts. This applies only to Research Loop Live. For a custom installation, set `RESEARCH_LOOP_LIVE_NODE` to the executable’s absolute path in the AI client’s environment and reopen the client. For an MCP handshake error, check the connection in the client on the same computer. For a step-by-step diagnostic, run the command below with `claude`, `codex` or `gemini`.
 
 ```sh
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check claude
