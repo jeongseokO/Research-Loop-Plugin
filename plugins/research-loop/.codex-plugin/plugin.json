@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.37",
+  "version": "2.0.38",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "The reasoning slider in Research Loop shows the current effort above the track. Each level has a dot, and the fill deepens from mint to green as you move up. Reset the effort to your CLI setting without changing the model.",
+        "release_notes": "Research Loop diagrams keep vector cells together, separate converging arrows and align comparable arrays on a phone. The method figure renderer supports symbolic vectors. In the slide editor, edit table cells on the slide and open Ask AI from the lower right.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

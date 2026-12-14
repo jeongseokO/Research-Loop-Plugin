@@ -2,7 +2,7 @@
 
 `render-method-figure.py INPUT.json --output-dir DIR [--overwrite] [--font "Installed Font"] [--profile paper|presentation] [--formats png pdf svg] [--timeout 60]`
 
-The default `paper` profile preserves existing rendering. `presentation` enlarges labels and arrows by 1.5 while retaining the source, layout, output bounds and clipping checks. It can reject labels that fit the paper profile: shorten labels or split the figure instead of reducing type. Inspect the final slide placement; a preset alone cannot guarantee readability. The manifest records the profile used.
+The default profile is `paper`. `presentation` enlarges labels and arrows by 1.5 while retaining the source, layout, output bounds and clipping checks. It can reject labels that fit the paper profile: shorten labels or split the figure instead of reducing type. Inspect the final slide placement; a preset alone cannot guarantee readability. The manifest records the profile used.
 
 The renderer requires Python 3.9+ and matplotlib. Tested with Python 3.9.13 and
 matplotlib 3.9.4. It uses no model API, network fetch, browser, raw SVG input,
@@ -21,7 +21,8 @@ Only these fields are accepted. Unknown fields are rejected.
 - `layout`: `horizontal` (default) or `vertical` controls panel arrangement.
 - Panel: `nodes`, `edges`, optional short `title`.
 - Node: `id`, `label`, `kind`, `row`, `column`, optional `accent`.
-- `kind`: `module`, `tensor`, `tokens`, `cache`, `operator`, `input`, `output`.
+- `kind`: `module`, `vector`, `tensor`, `tokens`, `cache`, `operator`, `input`, `output`.
+  Use `vector` for a bracketed name and known dimension, e.g. `h (d=512)`. The grid in `tensor` and the strip in `tokens` are schematic. Their cells carry no measurements.
 - `row` and `column`: integers 0–4. Rows increase downward; columns rightward.
 - `accent`: `blue` (default), `teal`, `purple`, `orange`, `gray`.
 - Edge: `source`, `target`, optional `label`, `dashed`, `route`, `sourcePort`,

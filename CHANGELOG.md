@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.38 — 2026-12-14
+
+Research Loop diagrams keep vector cells together, separate converging arrows and align comparable arrays on a phone. The method figure renderer supports symbolic vectors. In the slide editor, edit table cells on the slide and open Ask AI from the lower right.
+
+- 도해에서 벡터는 대괄호로 묶고, 표시할 칸을 지정한 경우에만 배열을 그립니다. 갈라지는 경로와 합쳐지는 입력을 구분하고 휴대폰에서도 같은 크기의 배열을 같은 눈금으로 보여 줍니다.
+- AI가 방법을 그릴 때 전체 경로를 먼저 보여 주도록 안내하고, 연결이 빠진 구성 요소는 저장 후 조언에 표시합니다.
+- 발표 편집 화면에서 표 안의 셀을 직접 고칠 수 있습니다. Ask AI는 다른 화면과 같은 오른쪽 아래에 있습니다.
+
 ## 2.0.37 — 2026-12-14
 
 The reasoning slider in Research Loop shows the current effort above the track. Each level has a dot, and the fill deepens from mint to green as you move up. Reset the effort to your CLI setting without changing the model.

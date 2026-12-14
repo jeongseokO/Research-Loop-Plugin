@@ -128,6 +128,26 @@ class RenderTests(unittest.TestCase):
     def run_renderer(self, source, output, *options):
         return subprocess.run([sys.executable, str(SCRIPT), str(source), "--output-dir", str(output), *options], capture_output=True, text=True)
 
+    def test_arrays_are_uniform_and_a_vector_does_not_invent_slots(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        from matplotlib import patches, pyplot as plt
+        for kind, lines in (("vector", 2), ("tokens", 5), ("tensor", 7)):
+            with self.subTest(kind=kind):
+                spec = minimal()
+                node = spec["panels"][0]["nodes"][0]
+                node.update(kind=kind, label="h (d=512)")
+                renderer.validate(spec)
+                fig, ax = plt.subplots()
+                try:
+                    ax.set(xlim=(-2, 2), ylim=(-2, 2))
+                    renderer.draw_node(ax, node, patches)
+                    self.assertEqual(len(ax.lines), lines)
+                    self.assertEqual(len(ax.patches), 0 if kind == "vector" else 2)
+                    self.assertEqual(ax.texts[0].get_text(), node["label"])
+                finally:
+                    plt.close(fig)
+
     def test_example_exports_and_overwrite(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "export"

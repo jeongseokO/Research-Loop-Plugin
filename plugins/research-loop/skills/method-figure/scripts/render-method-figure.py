@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 from render_guard import DEFAULT_TIMEOUT, RenderLimitError, file_metadata, run_python
 
 VERSION = 1
-KINDS = {"module", "tensor", "tokens", "cache", "operator", "input", "output"}
+KINDS = {"module", "vector", "tensor", "tokens", "cache", "operator", "input", "output"}
 COLORS = {"blue": "#3973B9", "teal": "#25887E", "purple": "#8062AF",
           "orange": "#C67C33", "gray": "#697888"}
 PORTS = {"north", "south", "east", "west"}
@@ -275,26 +275,32 @@ def draw_node(ax, node, patches, font_scale=1):
         artist = ax.text(x, y, node["label"], ha="center", va="center", fontsize=10 * font_scale, weight="bold", zorder=4)
         fit_node_text(ax, artist, .70, .70, lines=1)
         return
-    rounding = .25 if kind in ("input", "output") else .09
+    if kind == "vector":
+        # Keep the label symbolic. An arbitrary number of tiles would imply a dimension.
+        for side in (-1, 1):
+            edge = x + side * WIDTH / 2
+            inset = edge - side * .11
+            half = HEIGHT / 2
+            ax.plot([inset, edge, edge, inset], [y - half, y - half, y + half, y + half],
+                    color=color, lw=1.1, solid_capstyle="butt", zorder=3)
+        artist = ax.text(x, y, node["label"], ha="center", va="center", fontsize=10 * font_scale, color="#243247", zorder=4)
+        fit_node_text(ax, artist, WIDTH - .36, .95)
+        return
+    rounding = .16 if kind in ("input", "output") else .06
     ax.add_patch(patches.FancyBboxPatch((x - WIDTH / 2, y - HEIGHT / 2), WIDTH, HEIGHT,
-                 boxstyle=f"round,pad=0,rounding_size={rounding}", fc="white", ec=color, lw=1.4, zorder=3))
-    if kind == "module":
-        ax.add_patch(patches.Rectangle((x - .99, y - .36), .045, .72, fc=color, ec="none", zorder=4))
-    if kind == "output":
-        ax.add_patch(patches.FancyBboxPatch((x - .91, y - .49), 1.82, .98,
-                     boxstyle="round,pad=0,rounding_size=.21", fc="none", ec=color, lw=.65, zorder=4))
+                 boxstyle=f"round,pad=0,rounding_size={rounding}",
+                 fc=color + "12" if kind == "module" else "white", ec=color, lw=1, zorder=3))
     label_y = y
     if kind in ("tensor", "tokens", "cache"):
         label_y = y - .30
-        if kind == "tensor":
-            for row in range(3):
-                for col in range(6):
-                    ax.add_patch(patches.Rectangle((x - .66 + col * .22, y + .04 + row * .13),
-                                 .22, .13, fc=color, alpha=.10 + .055 * ((row + col) % 3), ec=color, lw=.5, zorder=4))
-        elif kind == "tokens":
-            for col in range(5):
-                ax.add_patch(patches.FancyBboxPatch((x - .66 + col * .27, y + .02), .21, .40,
-                             boxstyle="round,pad=0,rounding_size=.035", fc=color, alpha=.18 + .06 * (col % 2), ec=color, lw=.8, zorder=4))
+        if kind in ("tensor", "tokens"):
+            # One array with internal rules. Tint is constant because the input has no cell values.
+            rows = 3 if kind == "tensor" else 1
+            ax.add_patch(patches.Rectangle((x - .66, y + .04), 1.32, .39, fc=color + "24", ec=color, lw=.65, zorder=4))
+            for col in range(1, 6):
+                ax.plot([x - .66 + col * .22] * 2, [y + .04, y + .43], color=color, lw=.5, zorder=4)
+            for row in range(1, rows):
+                ax.plot([x - .66, x + .66], [y + .04 + row * .13] * 2, color=color, lw=.5, zorder=4)
         else:
             for layer in range(3):
                 ax.add_patch(patches.FancyBboxPatch((x - .59 + layer * .06, y + .01 + layer * .12), 1.06, .20,
