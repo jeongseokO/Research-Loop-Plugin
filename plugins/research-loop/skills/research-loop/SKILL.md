@@ -51,7 +51,7 @@ Reread a guide once get_project_instructions `guides` moves.
 | Queued AI requests | [AI work](references/ai-work.md): `list_ai_tasks` once, `take_request` |
 | Changed code for a to-do, AI request or page | Before finishing: `report_implementation` (projects); the [excerpt helper](../../scripts/code-excerpt.mjs) copies the lines and changed files from git. |
 | Weekly update or talk from team work | [Team updates and presentations](references/team-updates.md) |
-| Write or review a page | [Writes and approvals](references/writes.md); [Writing design](references/writing.md) |
+| Write or review a page | [Writes and approvals](references/writes.md); [Writing design](references/writing.md), [research writing](../research-writing/SKILL.md) |
 | Follow-up after committed edits | `get_research_impacts` with changed IDs; `get_research_review` per candidate |
 | Review a proposal | `list_change_requests`, then `get_change_request` for that one |
 | A record's template and properties | `get_guide(topic:record, type)`; `type:dataset` for benchmarks, columns and linked samples |

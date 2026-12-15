@@ -2,6 +2,13 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.43 — 2026-12-15
+
+Research Writing helps draft, critique and revise research prose while keeping the author’s voice, evidence and uncertainty intact. Web assistants receive the same guidance when you ask them to write or edit.
+
+- 독립 스킬 **연구 글쓰기**에서 초안 작성, 문장 검토, 퇴고를 구분합니다. 웹에서 새 글을 부탁하거나 기존 글을 다듬을 때도 같은 지침을 씁니다.
+- 기존 기록은 자동으로 수정하지 않습니다. 말투를 참고할 글과 사실을 확인할 자료를 구분합니다.
+
 ## 2.0.42 — 2026-12-15
 
 Bar charts now show values beyond the error bars. Export a plot at paper width, trace which candidates each group selected, and jump from a finding to the table or figure behind it. Research skills are grouped under planning, analysis and paper writing.

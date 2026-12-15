@@ -30,15 +30,16 @@ Either way, open `/mcp` once, choose `plugin:research-loop:research` and sign in
 
 The `research-plot` and `method-figure` skills draw charts and method diagrams as image files on your computer, in Python, when a page's own table chart or diagram is not enough.
 
-Use [Research Loop](skills/research-loop/SKILL.md) for project records, [method figures](skills/method-figure/SKILL.md) for mechanisms and [plots](skills/research-plot/SKILL.md) for measured data. Three more entries cover research decisions.
+Use [Research Loop](skills/research-loop/SKILL.md) for project records, [method figures](skills/method-figure/SKILL.md) for mechanisms and [plots](skills/research-plot/SKILL.md) for measured data. There are three menus for research decisions and one for writing.
 
 | Menu | What it helps with | Try asking |
 | --- | --- | --- |
 | [research-plan](skills/research-plan/SKILL.md) | Alternatives, assumptions, experiment design and priorities | Which test would separate these two explanations? |
 | [research-analysis](skills/research-analysis/SKILL.md) | Results, evidence, critique and proofs | Does the gain hold at the same cost? |
 | [research-paper](skills/research-paper/SKILL.md) | Related work, novelty and framing | Which prior paper is closest, and what did we add? |
+| [research-writing](skills/research-writing/SKILL.md) | Drafts, editorial feedback and revisions | Polish this paragraph in my voice. Keep the comparison conditions and citations. |
 
-The eleven former commands now live inside those menus. Ask in your own words or open the matching menu. The assistant reads the relevant project records when connected and works from the supplied files when offline. It separates evidence from interpretation and proposes the next check. Saving a record or running an experiment requires your request. Device pairing remains a separate, explicit action in Research Loop Live.
+The eleven former commands now live inside the three decision menus. Ask in your own words or open the matching menu. The assistant reads the relevant project records when connected and works from the supplied files when offline. It separates evidence from interpretation and proposes the next check. Saving a record or running an experiment requires your request. Device pairing remains a separate, explicit action in Research Loop Live.
 
 ## What it sends
 
