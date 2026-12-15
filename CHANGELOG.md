@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.41 — 2026-12-15
+
+Research Loop now fits the same architecture figure to a paper column and to a slide. Check label sizes in the deck editor, explore paths while presenting, and keep the diagram as vector artwork in PowerPoint or PDF. The writing guide helps AI assistants reuse the figure from the source page.
+
+- 논문용 그림을 단 폭에 맞추고 흑백으로 확인한 뒤 SVG로 저장하거나 인쇄할 수 있습니다.
+- 발표에 아키텍처 그림을 담으면 슬라이드에 맞게 패널을 배치합니다. 점검에서 작은 글자를 찾아 해당 그림으로 이동하고, 발표 중에는 경로를 펼쳐 볼 수 있습니다.
+- 단계형 도해는 인쇄와 내보내기에도 마지막 상태의 범례가 남습니다.
+
 ## 2.0.40 — 2026-12-15
 
 Research Loop Live can continue a chat when another Codex process still holds its previous thread. It retries the rejected connection once, then requests the same chat history and attachments on a fresh thread if necessary. Research questions show available evidence sooner, and papers can be filtered and sorted by topic, venue, year or record date.

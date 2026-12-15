@@ -1,7 +1,7 @@
 // A data-only paper figure. Source order follows the signal from input to output.
-const ink = '#25323b', line = '#4c5a63', muted = '#526571';
-const blue = '#e3eff6', green = '#dfefe7', sand = '#f7edda', neutral = '#f0f3f4';
-const font = 'IBM Plex Sans KR,Arial,Apple SD Gothic Neo,sans-serif';
+const ink = '#192833', line = '#354955', muted = '#435561';
+const blue = '#d9eaf8', green = '#c5e6d5', sand = '#f8e5c1', neutral = '#f0f2f4';
+const font = 'Arial,IBM Plex Sans KR,Apple SD Gothic Neo,sans-serif';
 const escape = (value) =>
   String(value).replace(
     /[&<>"']/g,
@@ -24,7 +24,7 @@ function list(value, min, max) {
   );
   return value;
 }
-const box = (x, y, w, h, fill = '#fff', stroke = line, r = 4, extra = '') =>
+const box = (x, y, w, h, fill = '#fff', stroke = line, r = 3, extra = '') =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.1" ${extra}/>`;
 const stroke = (d, extra = '') =>
   `<path d="${d}" fill="none" stroke="${line}" stroke-width="1.25" stroke-linejoin="round" ${extra}/>`;
@@ -35,16 +35,16 @@ const words = (x, y, value, size = 13, align = 'middle', weight = 400, fill = in
 // Allocate width for CJK and wide Latin glyphs as well as ordinary Latin labels.
 const textWidth = (value, size = 13) =>
   Math.ceil(
-    [...value].reduce((w, c) => w + (/[^\u0000-\u02ff]/u.test(c) ? 1.04 : /[MW@%]/.test(c) ? .95 : .65), 0) * size,
+    [...value].reduce((w, c) => w + (/[^\u0000-\u02ff]/u.test(c) ? 1.04 : /[MW@%]/.test(c) ? 1 : /[A-Z]/.test(c) ? .8 : /[ ilftjr.,()]/.test(c) ? .38 : .61), 0) * size,
   );
 const headUp = (x, y) => `<path d="M${x - 3.4} ${y + 6} L${x} ${y} L${x + 3.4} ${y + 6}Z" fill="${line}"/>`;
 const up = (x, bottom, top) => stroke(`M${x} ${bottom} V${top + 4}`) + headUp(x, top);
 const pill = (x, y, w, text, fill = '#fff', size = 13) =>
-  box(x - w / 2, y - 13, w, 26, fill) + words(x, y + 4.4, text, size);
-const join = (x, y, symbol) =>
+  box(x - w / 2, y - 13, w, 26, fill) + words(x, y + (size > 13 ? size / 3 : 4.4), text, size);
+const join = (x, y, symbol, size = 14) =>
   `<circle cx="${x}" cy="${y}" r="10" fill="white" stroke="${line}" stroke-width="1.25"/>` +
-  words(x, y + 4.5, symbol, 14);
-const blockWidth = (labels) => Math.max(106, ...labels.map((value) => textWidth(value) + 24));
+  words(x, y + (size === 14 ? 4.5 : 5.5), symbol, size);
+const blockWidth = (labels, size) => Math.max(92, ...labels.map((value) => textWidth(value, size) + 22));
 
 // Both views use the same drawing order and geometry. Only the screen carries hit targets.
 function component(index, name, svg, kind = '', note) {
@@ -56,7 +56,18 @@ const inset = (owner, svg) => ({ svg, attrs: `data-arch-inset="${owner}"` });
 const paper = (part) => typeof part === 'string' ? part : part.svg;
 const screen = (part) => typeof part === 'string' ? part : `<g ${part.attrs}>${part.svg}</g>`;
 
-function stack(panel) {
+function expansion(d, layers, ref, size) {
+  const at = ref(d.of), caption = label(d.title);
+  check(layers[at].kind !== 'add', 'Expand a named module.');
+  const rows = list(d.rows, 1, 6).map((row) => list(row, 1, 3).map((s) => label(s, 20)));
+  const cell = Math.max(58, ...rows.flat().map((s) => textWidth(s, size) + 16)),
+    cols = Math.max(...rows.map((r) => r.length));
+  const dw = Math.max(cols * cell + (cols - 1) * 9 + 20, textWidth(caption, size) + 28),
+    dh = 30 + rows.length * 41;
+  return { at, caption, rows, cell, dw, dh };
+}
+
+function stack(panel, maxWidth, compact) {
   const layers = list(panel.layers, 1, 12);
   const ids = layers.map((layer) => layer.id);
   check(
@@ -78,63 +89,73 @@ function stack(panel) {
     check(a < b && layers[b].kind === 'add', 'A residual joins a later add node.');
     return [a, b];
   });
-  const w = blockWidth([panel.input, panel.output, ...layers.filter((l) => l.kind !== 'add').map((l) => l.label)]);
-  const x = 38 + skips.length * 12 + w / 2, step = 60, y = (i) => 102 + (layers.length - 1 - i) * step;
-  const top = 46, bottom = y(-1), right = x + w / 2;
+  // Tall models leave room across the slide. Widen the boxes for larger
+  // type while keeping the arrows and the layer pitch independent of it.
+  const size = compact ? 18 : 13, small = compact ? 18 : 12;
+  const w = blockWidth([panel.input, panel.output, ...layers.filter((l) => l.kind !== 'add').map((l) => l.label)], size);
+  if (panel.repeat) check(Number.isSafeInteger(panel.repeat.count) && panel.repeat.count > 0 && panel.repeat.count <= 4096, 'Use the verified repeat count.');
+  const detail = panel.detail && expansion(panel.detail, layers, ref, small);
+  const gutter = 12 + (panel.repeat ? textWidth('×' + panel.repeat.count, small) + 12 : 0);
+  const body = gutter + skips.length * 12 + w;
+  // A callout alongside the model can force the words below 6 pt. Move it
+  // underneath instead and keep its dotted leader outside the token path.
+  const below = detail && body + 38 + detail.dw > maxWidth;
+  const shift = below ? Math.max(0, (detail.dw + 12 - body - 24) / 2) : 0;
+  const rail = shift + gutter;
+  const x = rail + skips.length * 12 + w / 2, step = compact ? 42 : 54;
+  const y = (i) => 2 * step + (layers.length - 1 - i) * step;
+  const top = compact ? 42 : 50, bottom = y(-1), right = x + w / 2;
   const marks = [], links = [], nodes = [];
   let width = Math.max(right + 30, textWidth(panel.title, 16) + 36);
   if (panel.repeat) {
     const r = panel.repeat, a = ref(r.from), b = ref(r.to);
     check(
-      a <= b && Number.isSafeInteger(r.count) && r.count > 0 && r.count <= 4096,
+      a <= b,
       'Use the verified repeat range and count.',
     );
-    const left = 13, rw = right + 14 - left;
-    marks.push(box(left, y(b) - 30, rw, y(a) - y(b) + 60, '#eff4f6', '#acbac2', 7));
+    const left = shift + 5, rw = right + 12 - left;
+    const pad = compact ? 19 : 25;
+    marks.push(box(left, y(b) - pad, rw, y(a) - y(b) + 2 * pad, '#f2f6f8', '#a3b4bf', 5));
     // The count sits in the left margin of the repeated block, clear of the signal.
-    marks.push(words(left + 6, y(b) - 15, '×' + r.count, 10, 'start', 600, muted));
+    marks.push(words(left + 6, y(b) + (compact ? 4 : -7), '×' + r.count, small, 'start', 600, muted));
   }
   const inputY = bottom, outputY = top;
-  nodes.push(component(0, panel.input, pill(x, inputY, w, panel.input)),
-    component(layers.length + 1, panel.output, pill(x, outputY, w, panel.output)));
+  nodes.push(component(0, panel.input, pill(x, inputY, w, panel.input, undefined, size)),
+    component(layers.length + 1, panel.output, pill(x, outputY, w, panel.output, undefined, size)));
   for (const [i, layer] of layers.entries()) {
     const cy = y(i), isAdd = layer.kind === 'add', radius = isAdd ? 10 : 13;
     links.push(edge(i, i + 1, up(x, i ? y(i - 1) - (layers[i - 1].kind === 'add' ? 10 : 13) : inputY - 13, cy + radius)));
-    const shape = isAdd ? join(x, cy, '+') : pill(x, cy, w, layer.label, layer.kind === 'norm' ? neutral : blue);
+    const shape = isAdd ? join(x, cy, '+', compact ? small : 14) : pill(x, cy, w, layer.label, layer.kind === 'norm' ? neutral : blue, size);
     nodes.push(component(i + 1, layer.label, shape, layer.kind, layer.note));
   }
   links.push(edge(layers.length, layers.length + 1, up(x, y(layers.length - 1) - (layers.at(-1).kind === 'add' ? 10 : 13), outputY + 13)));
   for (const [i, [a, b]] of skips.entries()) {
     const take = (a < 0 ? inputY : y(a)) - (a < 0 || layers[a].kind !== 'add' ? 13 : 10) - 7;
-    const lane = 26 + i * 12, to = y(b);
+    const lane = rail + i * 12, to = y(b);
     links.push(edge(a + 1, b + 1, stroke(`M${x} ${take} H${lane} V${to} H${x - 14}`) +
       `<circle cx="${x}" cy="${take}" r="2.2" fill="${line}"/><path d="M${x - 16} ${to - 3.4} L${x - 10} ${to} L${
         x - 16
       } ${to + 3.4}Z" fill="${line}"/>`));
   }
-  let height = bottom + 34;
-  if (panel.detail) {
-    const d = panel.detail, at = ref(d.of), caption = label(d.title);
-    check(layers[at].kind !== 'add', 'Expand a named module.');
-    const rows = list(d.rows, 1, 6).map((row) => list(row, 1, 3).map((s) => label(s, 20)));
-    const cell = Math.max(64, ...rows.flat().map((s) => textWidth(s, 11) + 18)),
-      cols = Math.max(...rows.map((r) => r.length));
-    const dw = Math.max(cols * cell + (cols - 1) * 9 + 20, textWidth(caption, 12) + 28),
-      dh = 30 + rows.length * 41;
-    const dx = right + 44, dy = Math.max(32, Math.min(y(at) - dh / 2, height - dh - 12));
+  let height = bottom + 21;
+  if (detail) {
+    const { at, caption, rows, cell, dw, dh } = detail;
+    const dx = below ? Math.max(6, (body + 24 - dw) / 2) : right + 32;
+    const dy = below ? height + 20 : Math.max(32, Math.min(y(at) - dh / 2, height - dh - 12));
     const rowY = (j) => dy + dh - 23 - j * 41,
       colX = (j, k) => dx + dw / 2 + (k - (rows[j].length - 1) / 2) * (cell + 9);
     marks.push(inset(at + 1, box(dx, dy, dw, dh, '#fbfcfc', '#81949d', 5, 'stroke-dasharray="3 3"') +
-      words(dx + 12, dy + 18, caption, 12, 'start', 600)));
+      words(dx + 12, dy + (compact ? 21 : 18), caption, small, 'start', 600)));
     links.push(inset(at + 1, stroke(
-      `M${right} ${y(at)} L${dx} ${Math.max(dy + 8, Math.min(y(at), dy + dh - 8))}`,
+      below ? `M${right} ${y(at)} H${right + 21} V${dy - 12} H${dx + dw / 2} V${dy}`
+        : `M${right} ${y(at)} L${dx} ${Math.max(dy + 8, Math.min(y(at), dy + dh - 8))}`,
       'stroke-dasharray="2 3"',
     )));
     const detailIndex = (row, col) => layers.length + 2 + 3 * row + col;
     rows.forEach((row, j) =>
       row.forEach((s, k) => {
         const cx = colX(j, k), cy = rowY(j);
-        nodes.push(component(detailIndex(j, k), s, pill(cx, cy, cell, s, 'white', 11)));
+        nodes.push(component(detailIndex(j, k), s, pill(cx, cy, cell, s, 'white', small)));
         if (!j) return;
         const previous = rows[j - 1];
         check(
@@ -149,13 +170,14 @@ function stack(panel) {
         });
       })
     );
-    width = Math.max(width, dx + dw + 16);
+    width = Math.max(width, dx + dw + 6);
     height = Math.max(height, dy + dh + 14);
   }
-  return { width, height, parts: [...marks, ...links, ...nodes] };
+  const smallest = panel.repeat || detail ? small : size;
+  return { width, height, smallest, parts: [...marks, ...links, ...nodes] };
 }
 
-function routing(panel) {
+function routing(panel, maxWidth) {
   const experts = list(panel.experts, 2, 8);
   for (const e of experts) {
     label(e.label, 18);
@@ -163,41 +185,137 @@ function routing(panel) {
   }
   const router = label(panel.router ?? 'Router'), active = experts.filter((e) => e.role === 'active').length;
   check(active > 0, 'Show at least one routed selection.');
-  const cell = Math.max(57, ...experts.map((e) => textWidth(e.label, 12) + 15)), gap = 12;
+  // In a narrow column give up spare box padding before reducing type.
+  const gap = 10, outer = 32;
+  const available = Math.floor((maxWidth - outer - (experts.length - 1) * gap) / experts.length);
+  const cell = Math.max(42, Math.min(51, available), ...experts.map((e) => textWidth(e.label, 12) + 15));
   const width = Math.max(
       210,
-      experts.length * (cell + gap) - gap + 38,
+      experts.length * (cell + gap) - gap + outer,
       textWidth(panel.title, 16) + 36,
       blockWidth([panel.input, panel.output, router + ' · k=' + active]) + 38,
     ),
-    height = 280;
-  const mid = width / 2, inputY = 248, routerY = 189, expertY = 125, mergeY = 73, outputY = 36;
+    height = 279;
+  const mid = width / 2, inputY = 255, routerY = 197, expertY = 141, mergeY = 91, outputY = 46;
   const ew = blockWidth([panel.input, panel.output]), rw = blockWidth([router + ' · k=' + active]);
   const sum = experts.length + 2;
   const lines = [edge(0, 1, up(mid, inputY - 13, routerY + 13)), edge(sum, sum + 1, up(mid, mergeY - 10, outputY + 13))];
   const nodes = [component(0, panel.input, pill(mid, inputY, ew, panel.input)),
     component(1, router, pill(mid, routerY, rw, router + ' · k=' + active, sand)),
     component(sum, 'Σ', join(mid, mergeY, 'Σ')), component(sum + 1, panel.output, pill(mid, outputY, ew, panel.output))];
+  // Always-on branches enter from the sides. Keep the source order of
+  // routed experts, and keep every ID stable for keyboard exploration.
+  const middle = (experts.length - 1) / 2;
+  const flank = i => experts[i].role === 'shared' ? (i <= middle ? -1 : 1) : 0;
+  const order = experts.map((_, i) => i).sort((a, b) => flank(a) - flank(b));
+  // A diagonal fan can collapse to one hairline when the two outermost
+  // neighbours run. Route wider banks on two levels with explicit junctions.
+  const wide = experts.length > 3, split = expertY + 28, collect = mergeY + 23;
+  const inputs = [mid], outputs = [mid], left = [8], right = [width - 8];
+  const printLines = [...lines], junctions = [];
   // Only token paths that run are solid; unselected experts have no token path.
   experts.forEach((e, i) => {
-    const x = mid + (i - (experts.length - 1) / 2) * (cell + gap), shared = e.role === 'shared';
-    nodes.push(component(i + 2, e.label, pill(x, expertY, cell, e.label, shared ? green : e.role === 'active' ? blue : neutral, 12), e.role, e.note));
+    const x = mid + (order.indexOf(i) - middle) * (cell + gap), shared = e.role === 'shared';
+    const shape = e.role === 'inactive'
+      ? box(x - cell / 2, expertY - 13, cell, 26, '#fff', '#77858d', 3, 'stroke-dasharray="4 3"') +
+        words(x, expertY + 4, e.label, 12, 'middle', 400, muted)
+      : pill(x, expertY, cell, e.label, shared ? green : blue, 12);
+    nodes.push(component(i + 2, e.label, shape, e.role, e.note));
     if (e.role === 'inactive') return;
     let branch;
     if (shared) {
       const lane = x <= mid ? 8 : width - 8;
+      (x <= mid ? left : right).push(x);
       branch = stroke(`M${mid} ${inputY - 22} H${lane} V${expertY + 24} H${x} V${expertY + 18}`) +
         `<circle cx="${mid}" cy="${inputY - 22}" r="2.2" fill="${line}"/>`;
+    } else if (wide) {
+      inputs.push(x);
+      branch = stroke(`M${mid} ${routerY - 13} V${split} H${x} V${expertY + 18}`);
     } else {
       branch = stroke(`M${mid} ${routerY - 13} L${x} ${expertY + 24} V${expertY + 18}`);
     }
+    if (wide) {
+      outputs.push(x);
+      printLines.push(up(x, shared ? expertY + 24 : split, expertY + 13), stroke(`M${x} ${expertY - 13} V${collect}`));
+    }
+    const route = wide ? `V${collect} H${mid}` : `L${mid} ${mergeY + 18}`;
     lines.push(edge(shared ? 0 : 1, i + 2, branch + headUp(x, expertY + 13)),
-      edge(i + 2, sum, stroke(`M${x} ${expertY - 13} L${mid} ${mergeY + 18} V${mergeY + 14}`) + headUp(mid, mergeY + 10)));
+      edge(i + 2, sum, stroke(`M${x} ${expertY - 13} ${route} V${mergeY + 14}`) + headUp(mid, mergeY + 10)));
   });
-  return { width, height, parts: [...lines, ...nodes] };
+  if (!wide) return { width, height, smallest: 12, parts: [...lines, ...nodes] };
+  // The reader needs complete paths for highlighting. Print each common
+  // segment and arrowhead once, even when eight routes share it.
+  function rail(points, y) {
+    points.sort((a, b) => a - b);
+    if (points[0] !== points.at(-1)) printLines.push(stroke(`M${points[0]} ${y} H${points.at(-1)}`));
+    for (const x of new Set(points.slice(1, -1))) {
+      junctions.push(`<circle cx="${x}" cy="${y}" r="2.1" fill="${line}"/>`);
+    }
+  }
+  printLines.push(stroke(`M${mid} ${routerY - 13} V${split}`), up(mid, collect, mergeY + 10));
+  rail(inputs, split);
+  rail(outputs, collect);
+  for (const side of [left, right]) {
+    if (side.length < 2) continue;
+    printLines.push(stroke(`M${mid} ${inputY - 22} H${side[0]} V${expertY + 24}`));
+    rail(side, expertY + 24);
+  }
+  if (left.length + right.length > 2) printLines.push(`<circle cx="${mid}" cy="${inputY - 22}" r="2.2" fill="${line}"/>`);
+  return { width, height, smallest: 12, parts: [...lines, ...junctions, ...nodes], printed: [...printLines, ...junctions, ...nodes] };
 }
 
-export function architectureFigure(source, forScreen = false) {
+// At most six panels: try each possible break between neighbours. A shared scale
+// keeps the same symbol and line weight in every panel, including the last row.
+function compose(panels, mm, smallest, frame) {
+  const gap = 16, points = mm * 72 / 25.4;
+  let best;
+  for (let cut = 0; cut < 1 << (panels.length - 1); cut++) {
+    const rows = [];
+    for (const [i, panel] of panels.entries()) {
+      if (!i || (cut & (1 << (i - 1)))) rows.push({ panels: [], w: 0, h: 0 });
+      const row = rows.at(-1);
+      row.w += panel.width + (row.w ? gap : 0);
+      row.h = Math.max(row.h, panel.height);
+      row.panels.push(panel);
+    }
+    const w = Math.max(...rows.map(r => r.w));
+    const h = rows.reduce((total, row) => total + row.h + gap, -gap);
+    // A projector has a fixed height too. Maximise the smallest type in the
+    // actual slide slot, without distorting a single panel or changing order.
+    if (frame) {
+      const scale = Math.min(frame.w / w, frame.h / h);
+      if (!best || scale > best.scale) best = { rows, w, h, scale, small: smallest * scale * .75 };
+      continue;
+    }
+    // Aim for 7 pt body type. Keep comparisons side by side when 6 pt is attainable.
+    const small = smallest * points / w;
+    const penalty = Math.max(0, 6 - small) * 100 + Math.max(0, mm * h / w - 235) / 8
+      + Math.abs(7 - 13 * points / w) + rows.length / 2;
+    if (!best || penalty < best.penalty) best = { rows, w, h, penalty, small };
+  }
+  const { w, h, rows } = best;
+  let y = 0, art = '';
+  for (const row of rows) {
+    let x = (w - row.w) / 2;
+    for (const panel of row.panels) {
+      art += `<g transform="translate(${x},${y})">${panel.art}</g>`;
+      x += panel.width + gap;
+    }
+    y += row.h + gap;
+  }
+  return { w, h, art, minFontPt: best.small };
+}
+
+function svg(w, h, art, alt, attrs = '', mm) {
+  const width = mm ? mm + 'mm' : w, height = mm ? Number((mm * h / w).toFixed(3)) + 'mm' : h;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${w} ${h}"${attrs} role="img" aria-label="${
+    escape(alt)
+  }" font-family="${font}"><title>${
+    escape(alt)
+  }</title><rect width="100%" height="100%" fill="white"/>${art}</svg>`;
+}
+
+function prepare(source, forScreen, limit, compact = false) {
   check(typeof source === 'string' && source.length <= 24000, 'Figure source exceeds 24,000 characters.');
   const spec = JSON.parse(source);
   check(spec && spec.version === 1, 'Expected architecture version 1.');
@@ -208,21 +326,15 @@ export function architectureFigure(source, forScreen = false) {
       label(panel.input);
       label(panel.output);
       check(panel.kind === 'stack' || panel.kind === 'routing', 'Unknown panel kind.');
-      const part = panel.kind === 'stack' ? stack(panel) : routing(panel);
+      const part = panel.kind === 'stack' ? stack(panel, limit, compact) : routing(panel, limit);
       const heading = String.fromCharCode(97 + i);
-      const headingArt = words(12, 16, '(' + heading + ')', 13, 'start', 600, muted) +
-        words(39, 16, panel.title, 15, 'start', 600);
-      const art = headingArt + part.parts.map(paper).join('');
-      return { width: Math.max(part.width, textWidth(panel.title, 15) + 56), height: part.height, art,
+      const large = compact && panel.kind === 'stack', size = large ? 19 : 14, baseline = large ? 20 : 16;
+      const headingArt = (spec.panels.length > 1 ? words(6, baseline, heading, size + 1, 'start', 700) : '') +
+        words(spec.panels.length > 1 ? 26 : 6, baseline, panel.title, size, 'start', 600);
+      const art = headingArt + (part.printed ?? part.parts).map(paper).join('');
+      return { width: Math.max(part.width, textWidth(panel.title, size + 1) + 56), height: part.height, smallest: part.smallest, art,
         screenArt: interactive ? headingArt + part.parts.map(screen).join('') : art, title: panel.title };
     });
-  function svg(w, h, art, alt, attrs = '') {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"${attrs} role="img" aria-label="${
-      escape(alt)
-    }" font-family="${font}"><title>${
-      escape(alt)
-    }</title><rect width="100%" height="100%" fill="white"/>${art}</svg>`;
-  }
   const descriptions = spec.panels.map((p) =>
     p.kind === 'stack'
       ? [
@@ -237,15 +349,31 @@ export function architectureFigure(source, forScreen = false) {
         ' · ',
       )
   );
-  let x = 0;
-  const art = panels.map((p) => {
-    const g = `<g transform="translate(${x},0)">${p.art}</g>`;
-    x += p.width + 16;
-    return g;
-  }).join('');
+  const smallest = Math.min(...panels.map(p => p.smallest));
+  return { title, panels, interactive, descriptions, smallest };
+}
+
+/** An independent vector image for a presentation. No notes, actions or screen hit targets. */
+export function architectureSlide(source, w, h) {
+  check(Number.isFinite(w) && w > 0 && Number.isFinite(h) && h > 0, 'Expected a slide box.');
+  const { title, panels, descriptions, smallest } = prepare(source, false, Infinity, true);
+  const layout = compose(panels, 0, smallest, { w, h });
+  const outline = panels.map((p, i) => p.title + ' — ' + descriptions[i]).join('\n');
   return {
-    title, interactive,
-    svg: svg(x - 16, Math.max(...panels.map((p) => p.height)), art, title + '. ' + descriptions.join('; ')),
+    title, outline, width: layout.w, height: layout.h, minFontPt: layout.minFontPt,
+    svg: svg(layout.w, layout.h, layout.art, title + '. ' + descriptions.join('; ')),
+  };
+}
+
+export function architectureFigure(source, forScreen = false, widthMm) {
+  const limit = (widthMm ?? 178) * 72 / 25.4 * 12 / 6;
+  const { title, panels, interactive, descriptions, smallest } = prepare(source, forScreen, limit);
+  const mm = widthMm ?? (panels.length === 1 && panels[0].width <= 480 ? 85 : 178);
+  check(Number.isFinite(mm) && mm >= 60 && mm <= 210, 'Use a paper width of 60 to 210 mm.');
+  const { w, h, art, minFontPt } = compose(panels, mm, smallest);
+  return {
+    title, interactive, widthMm: mm, heightMm: mm * h / w, minFontPt,
+    svg: svg(w, h, art, title + '. ' + descriptions.join('; '), '', mm),
     panels: panels.map((p, i) => svg(p.width, p.height, p.screenArt, p.title + '. ' + descriptions[i],
       interactive ? ` data-arch-panel="${escape(p.title)}"` : '')),
   };

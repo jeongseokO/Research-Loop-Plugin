@@ -71,18 +71,33 @@ must have explicit meanings; check branch/merge junctions in the rendered image.
 These glyphs are symbolic: tile counts do not encode actual token counts or
 tensor dimensions. Add concise quantities such as N or k when relevant.
 
-Default direct edges use facing ports. A direct path that crosses another node
-automatically tries an outer route above the panel. Specify an explicit outer
-route for residuals or to resolve a blocked automatic route. Above/below routes
-use north/south ports on both ends; left/right routes use west/east ports.
+Automatic edges prefer facing ports and right angles. If another node blocks
+the path, the renderer tries a lane above the panel or to its right for a
+vertical skip. Explicit `direct` routes must be clear. Give residuals their own
+outer routes. Above and below use north and south ports respectively on both
+ends. Left and right use west and east ports.
 Explicit incompatible ports, routes through other nodes, or routes that retrace
 themselves are rejected. Reposition the nodes or choose another route when this
 occurs. General edge crossings are not prohibited; use sparse layouts and
 inspect the figure when several flows meet.
 
-The renderer checks label bounds before publishing. It does not infer scientific
+The renderer measures label bounds in the selected font. It tries both
+sides of each segment to keep edge labels off the wires, nodes and other
+labels. Shorten the label or increase the grid spacing if neither side fits. It does not infer scientific
 meaning or correct an incorrect mechanism. Review node types, arrows, retained
 versus discarded data, and residual direction against the source method.
+
+## Paper size
+
+Set `--width-mm` to the actual column width (60–210 mm). For example, run
+`python3 scripts/render-method-figure.py examples/token-selection.json --output-dir proof --width-mm 85 --formats png svg pdf`.
+Without a width, paper output stays at its natural size up to 178 mm. To
+preserve at least 6 pt text, the renderer can stack panels in source order
+and transpose a wide grid. Ports and outer routes turn with the grid. Inspect
+the branch points again. Split a figure if it would exceed 235 mm in height
+or require smaller labels. These are internal layout limits. Check the
+venue's actual specification and verify the PDF at its final placed size.
+Omit `--width-mm` for `--profile presentation`.
 
 ## Files and manifest
 
@@ -91,8 +106,8 @@ For research figures, pass `--formats png pdf svg` to retain editable SVG/vector
 alongside PNG and source as the standard deliverable. Formats are rendered
 sequentially. The source JSON is preserved
 byte-for-byte. SVG keeps selectable text (`svg.fonttype=none`); PDF embeds
-TrueType fonts (`pdf.fonttype=42`); PNG uses 200 dpi, twice the 100 dpi design
-canvas. The vector outputs retain shapes and text for editing. SVG portability
+TrueType fonts (`pdf.fonttype=42`). PNG uses 300 dpi for paper and 200 dpi
+for presentations. The vector outputs retain shapes and text for editing. SVG portability
 still depends on a viewer having the selected font installed.
 
 Successful stdout is a single JSON object with `schemaVersion`, `font`, and

@@ -1,15 +1,15 @@
 ---
 name: method-figure
-description: Create or revise a static methodology figure (architecture or algorithm diagram) as an image with editable source, for a paper, slides or an explicit image request. Use native paper-style architecture figures in Research Loop chat or pages; not for statistical plots or page editing.
+description: Create or revise a static methodology figure (architecture or algorithm diagram) as an image with editable source, for a paper, slides or an explicit image request. Use native paper-style architecture figures in Research Loop chat, pages or slides; not for statistical plots or page editing.
 ---
 
 # Method figure
 
-In chat or pages, put [architecture JSON](references/architecture.md) in a `research-loop-architecture` code block for a paper SVG with optional path exploration. Add grounded notes to layers or experts; use an explainer for a scripted sequence. For other static figures, **default to code-authored vectors** using the renderer below. [Explain](../research-loop/references/visual-explanations.md) the figure in its caption. Rendering grants no write access.
+In chat, pages or presentation diagram slots, put [architecture JSON](references/architecture.md) in a `research-loop-architecture` code block for a paper SVG with optional path exploration. Add grounded notes to layers or experts; use an explainer for a scripted sequence. For other static figures, **default to code-authored vectors** using the renderer below. [Explain](../research-loop/references/visual-explanations.md) the figure in its caption. Rendering grants no write access.
 
 ## Choose the content
 
-For new/revised visuals, follow [visual quality](../research-loop/references/visual-quality.md). For slides use `--profile presentation`; inspect final-size labels and split crowded figures.
+For new/revised visuals, follow [visual quality](../research-loop/references/visual-quality.md). For static slide images use `--profile presentation`; inspect final-size labels and split crowded figures.
 
 - Read the actual method/code and the requested destination. Identify inputs, transformations, state, branches and outputs; do not invent missing mechanisms. Separate training/inference or overall/detail panels only when useful.
 - For Research Loop, use the [Research Loop skill](../research-loop/SKILL.md) for identity and narrow source reads, then `get_guide(topic:visualization, section:method-overview)`. Reuse guides already read. Do not fetch unrelated project histories or rewrite the method merely to illustrate it.
@@ -22,7 +22,7 @@ For new/revised visuals, follow [visual quality](../research-loop/references/vis
 ## Render and inspect
 
 1. Read [the input contract](references/input.md) and adapt the [synthetic example](examples/token-selection.json) only if needed. Preserve the method specification as JSON in the user's working directory, outside the installed plugin. Do not publish the example as real research.
-2. Run [the renderer](scripts/render-method-figure.py): `python3 <skill-directory>/scripts/render-method-figure.py INPUT.json --output-dir OUTPUT --formats png svg pdf`. Resolve the actual skill directory. Use an existing Python environment with Matplotlib; if missing, follow [local setup](references/setup.md). Do not install globally or send private research to external services as a fallback.
+2. Run [the renderer](scripts/render-method-figure.py): `python3 <skill-directory>/scripts/render-method-figure.py INPUT.json --output-dir OUTPUT --formats png svg pdf`. For papers, set `--width-mm` to the column width. Inspect at print size. Use Python with Matplotlib. If missing, follow [local setup](references/setup.md). Do not install globally or send private research to external services as a fallback.
 3. Keep PNG, editable SVG/vector PDF and regenerable source together; request the vector formats explicitly (the bare CLI defaults to PNG/source JSON). Check exported text/formulas remain editable where required; this renderer's labels are literal, so use a suitable vector tool for actual typeset formulas. It runs one guarded worker with a 60-second wall timeout and single-thread settings. These are not OS CPU/memory quotas. Reuse source for revisions; do not load code or image base64 into context when a file path suffices.
 4. Open the actual PNG with the client's image-viewing tool. Check the mechanism, arrows, missing paths, overlap and page-width readability. Every text item must identify a component, operation, quantity or panel—not explain a finding. Move commentary to the external caption, including text disguised as a short title/label. Fix and inspect again, at most two additional renders. On size/time limits, simplify or report the limit; do not bypass it, launch parallel alternatives, or repeatedly raise the timeout. Successful rendering is not verification; report if image inspection is unavailable.
 

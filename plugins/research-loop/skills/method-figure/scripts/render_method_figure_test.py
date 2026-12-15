@@ -78,6 +78,30 @@ class ValidationTests(unittest.TestCase):
         spec["panels"][0]["edges"][0]["route"] = "auto"
         self.assertEqual(len(renderer.plan(spec)[0][0][0][0][1]), 4)
 
+    def test_vertical_skip_uses_perpendicular_channel(self):
+        panel = minimal()["panels"][0]
+        panel["nodes"][1].update(column=0, row=2)
+        panel["nodes"].append({"id": "middle", "row": 1, "column": 0, "kind": "module", "label": "Layer"})
+        points = renderer.panel_geometry(panel)[0][0][1]
+        self.assertEqual(len(points), 4)
+        self.assertEqual(points[1][0], points[2][0])
+        self.assertFalse(any(renderer.intersects(a, b, panel["nodes"][2]) for a, b in zip(points, points[1:])))
+
+    def test_auto_branch_is_orthogonal_without_cutting_a_node(self):
+        spec, _ = renderer.load_spec(EXAMPLE)
+        for panel in spec["panels"]:
+            for _, points in renderer.panel_geometry(panel)[0]:
+                for start, end in zip(points, points[1:]):
+                    self.assertTrue(start[0] == end[0] or start[1] == end[1])
+                    self.assertFalse(any(renderer.intersects(start, end, node, 0) for node in panel["nodes"]))
+
+    def test_transposed_gate_is_separate_from_the_dashed_residual(self):
+        spec, _ = renderer.load_spec(EXAMPLE)
+        paths, _ = renderer.panel_geometry(renderer.transpose(spec["panels"][1]))
+        by_target = {e["target"]: points for e, points in paths if e["source"] == "features"}
+        self.assertNotEqual(by_target["gate"][0], by_target["sum"][0])
+        self.assertTrue(renderer.is_branch(*by_target["gate"][:2], paths))
+
     def test_invalid_input_never_creates_output(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
@@ -188,6 +212,45 @@ class RenderTests(unittest.TestCase):
             self.assertIn("--overwrite", repeat.stderr)
             self.assertEqual(snapshot, {p.name: p.read_bytes() for p in output.iterdir()})
             self.assertEqual(self.run_renderer(EXAMPLE, output, "--overwrite").returncode, 0)
+
+    def test_paper_reflows_without_rewriting_data_or_miniaturizing_type(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            for name, mm in (("default", 178), ("narrow", 85)):
+                output = Path(temporary) / name
+                width = ["--width-mm", str(mm)] if name == "narrow" else []
+                result = self.run_renderer(EXAMPLE, output, *width, "--formats", "png", "pdf", "svg")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                svg = ET.parse(output / "method-overview.svg").getroot()
+                self.assertAlmostEqual(float(svg.attrib["width"][:-2]) * 25.4 / 72, mm, places=2)
+                self.assertLess(float(svg.attrib["height"][:-2]) * 25.4 / 72, 235)
+                labels = list(svg.findall(".//{http://www.w3.org/2000/svg}text"))
+                self.assertIn("gate weights", ["".join(t.itertext()) for t in labels])
+                for label in labels:
+                    size = next(word for word in label.attrib["style"].split() if word.endswith("px"))
+                    self.assertGreaterEqual(float(size[:-2]), 6)
+                self.assertEqual((output / "method-source.json").read_bytes(), EXAMPLE.read_bytes())
+                self.assertIn(b"/FontFile2", (output / "method-overview.pdf").read_bytes())
+
+    def test_invalid_or_overfull_width_is_rejected_before_publication(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "refused"
+            for args in (["--width-mm", "nan"], ["--width-mm", "600"], ["--width-mm", "60"],
+                         ["--width-mm", "85", "--profile", "presentation"]):
+                result = self.run_renderer(EXAMPLE, output, *args)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertFalse(output.exists())
+
+    def test_overfull_edge_cannot_hide_a_node_or_line(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            spec = minimal()
+            spec["panels"][0]["edges"][0]["label"] = "W" * 18
+            source = Path(temporary) / "label.json"
+            source.write_text(json.dumps(spec))
+            output = Path(temporary) / "refused"
+            result = self.run_renderer(source, output)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("clear of nodes", result.stderr)
+            self.assertFalse(output.exists())
 
     def test_literal_text_and_svg_safety(self):
         with tempfile.TemporaryDirectory() as temporary:
