@@ -196,7 +196,7 @@ export function claudeTalk(listener, turn, prompt) {
  * request; it answers each approval with what the person answered on the website and refuses what nobody here can
  * answer; it keeps the Agent's last words and how the turn ended, and ends the server's input once it has.
  */
-export function codexTalk(listener, turn, prompt, { cwd, model, line, resume }) {
+export function codexTalk(listener, turn, promptFor, { cwd, model, line, resume }) {
   let write = () => undefined, end = () => undefined, next = 0, threadId = '';
   const calls = new Map(), files = new Map(), waiting = new Map();
   const send = (message) => write(`${JSON.stringify(message)}\n`);
@@ -210,13 +210,24 @@ export function codexTalk(listener, turn, prompt, { cwd, model, line, resume }) 
       if (ready.error) return talk.fail(ready.error);
       send({ method: 'initialized' });
       const options = { cwd, developerInstructions: line, ...(model ? { model } : {}) };
-      let thread = resume ? await call('thread/resume', { ...options, threadId: resume }) : null;
-      if (thread?.error && !missingNativeSession(thread.error)) return talk.fail(thread.error);
+      const stopped = () => turn.takenBack || turn.paused || listener.stopped;
+      const reopen = () => call('thread/resume', { ...options, threadId: resume });
+      const locked = error => resume && error?.message === `thread ${resume} already has an active writer`;
+      let thread = resume ? await reopen() : null;
+      // A departing writer may still hold this thread. Only retry a rejected resume, never a turn.
+      if (locked(thread?.error)) {
+        await new Promise(resolve => setTimeout(resolve, 350));
+        if (stopped()) return end();
+        thread = await reopen();
+      }
+      if (thread?.error && !locked(thread.error) && !missingNativeSession(thread.error)) return talk.fail(thread.error);
+      if (stopped()) return end();
       if (!thread || thread.error) thread = await call('thread/start', { ...options, ephemeral: !turn.conversation });
       listener.noteModel(thread.result?.model, thread.result?.reasoningEffort);
       threadId = thread.result?.thread?.id;
       if (thread.error || typeof threadId !== 'string') return talk.fail(thread.error);
-      turn.sessionId = threadId;
+      if (stopped()) return end();
+      const prompt = promptFor(threadId === resume);
       const started = await call('turn/start', { threadId, input: [{ type: 'text', text: prompt, text_elements: [] }] });
       if (started.error) return talk.fail(started.error);
       const expectedTurnId = started.result?.turn?.id;
@@ -266,7 +277,10 @@ export function codexTalk(listener, turn, prompt, { cwd, model, line, resume }) 
         if (reminder) {
           const next = await call('turn/start', { threadId, input: [{ type: 'text', text: reminder, text_elements: [] }] });
           if (next.error) talk.fail(next.error);
-        } else end();
+        } else {
+          if (status === 'completed' && !/^\W*skipped\W*$/i.test(talk.reply)) turn.sessionId = threadId;
+          end();
+        }
       }
     },
   };

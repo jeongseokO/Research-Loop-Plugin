@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.40 — 2026-12-15
+
+Research Loop Live can continue a chat when another Codex process still holds its previous thread. It retries the rejected connection once, then requests the same chat history and attachments on a fresh thread if necessary. Research questions show available evidence sooner, and papers can be filtered and sorted by topic, venue, year or record date.
+
+- Codex가 이전 대화를 열지 못했을 때 이미 시작한 답변을 중복 실행하지 않고 복구합니다. 새 요청을 맡았는지 더 빨리 확인합니다.
+- 프로젝트 첫 화면에서 현재 연구 단계와 오늘 일정으로 이동합니다. 문헌에 주제와 서지 정보를 적고, 기간을 골라 목록을 좁힙니다.
+- 긴 프로젝트 이름이 설정 메뉴를 밀어내지 않도록 하고, 입력칸의 높이와 제목의 초점 표시를 정리했습니다.
+
 ## 2.0.39 — 2026-12-14
 
 Slide figures keep step numbers clear of vector brackets and arrows. When a later step focuses on part of a group, its number can now appear on those components. Side captions align with the drawing in the editor, during the talk and in exported PowerPoint slides.

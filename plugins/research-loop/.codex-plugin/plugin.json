@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.39",
+  "version": "2.0.40",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Slide figures keep step numbers clear of vector brackets and arrows. When a later step focuses on part of a group, its number can now appear on those components. Side captions align with the drawing in the editor, during the talk and in exported PowerPoint slides.",
+        "release_notes": "Research Loop Live can continue a chat when another Codex process still holds its previous thread. It retries the rejected connection once, then requests the same chat history and attachments on a fresh thread if necessary. Research questions show available evidence sooner, and papers can be filtered and sorted by topic, venue, year or record date.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

@@ -1174,12 +1174,12 @@ export class Listener {
     let resume = turn.conversation ? this.shelf.session(turn.conversation, cwd) : null;
     let talk, ended;
     for (;;) {
-      const prompt = requestPrompt(request.projectId, request.id, false, Boolean(request.sessionKey) && !resume);
+      const promptFor = resumed => requestPrompt(request.projectId, request.id, false, Boolean(request.sessionKey) && !resumed);
       talk = this.client === 'claude'
-        ? claudeTalk(this, turn, prompt)
+        ? claudeTalk(this, turn, promptFor(resume))
         : this.client === 'gemini'
-          ? geminiTalk(this, turn, prompt, { cwd, line, serverName: this.plan?.name, resume })
-          : codexTalk(this, turn, prompt, { cwd, model: this.turnModel().model, line, resume });
+          ? geminiTalk(this, turn, promptFor(resume), { cwd, line, serverName: this.plan?.name, resume })
+          : codexTalk(this, turn, promptFor, { cwd, model: this.turnModel().model, line, resume });
       ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), mode: this.permissionMode(), line, ...(turn.conversation ? { session: { resume } } : {}) }), null, this.turnTimeoutMs, {
         cwd, talk,
         onStart: (interrupt) => { turn.interrupt = () => { talk.cancel?.(); interrupt(); }; },
@@ -1202,7 +1202,9 @@ export class Listener {
       turn.sessionId = undefined;
     }
     turn.steer = null;
-    if (turn.conversation && turn.sessionId && ended.code === 0 && !talk.failed) this.shelf.keepSession(turn.conversation, turn.sessionId, cwd, this.now());
+    if (turn.conversation && turn.sessionId && ended.code === 0 && !ended.timedOut && !talk.failed && !turn.takenBack && !turn.paused && !this.stopped) {
+      this.shelf.keepSession(turn.conversation, turn.sessionId, cwd, this.now());
+    }
     for (const waiting of [...this.questions.values()]) if (waiting.turn === turn) waiting.done({ decision: 'decline', why: 'ended' });
     // A follow-up the agent never claimed remains queued. A claimed one left without an answer gets a receipt.
     for (const child of turn.steered.values()) await this.post('/report', { project_id: child.projectId, task_id: child.id, reason: 'stopped' });
