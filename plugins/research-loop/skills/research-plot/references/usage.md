@@ -42,6 +42,20 @@ stopped custom script may leave its own files: write exports into a dedicated
 working directory and inspect failed output before reusing it. Do not wrap the
 method-figure command in this guard; that command already starts a guarded worker.
 
+For ordinary and grouped bars, label the measured centre at each bar end. Choose the displayed precision from the data. Use `None` for `decimals` to keep the numeric representation when no common precision applies. The helper skips missing (NaN) values and leaves explicit limits alone. At export it checks the labels together, rotates crowded vertical labels and asks for more room if they still do not fit. For stacks label the segments separately. Check the exported vector at its intended column width.
+
+```python
+# Synthetic illustration at 85 mm. Place inside the style context above.
+from research_plot import label_bars, style_axes
+fig, ax = plt.subplots(figsize=(85/25.4, 2.45), layout="constrained")
+style_axes(ax)
+bars = ax.bar(["A", "B", "C"], [6.4, 7.2, 8.1], width=.56, yerr=[.3, .2, .5],
+              color=["#96a8b6", "#96a8b6", "#00685e"], capsize=2)
+label_bars(ax, bars, decimals=1)
+ax.set(ylabel="Throughput (examples/s)")
+save_figure(fig, "throughput", formats=("png", "pdf", "svg"))
+```
+
 The style applies to ordinary Matplotlib plots too: call `style_axes(ax, grid="y")` for curves or distributions, `grid="x"` for horizontal comparisons, or `grid=None` for a heatmap. The asset [research-loop.mplstyle](../assets/research-loop.mplstyle) is reusable without the helper, but font discovery, export handling and annotations then remain the caller's responsibility.
 
 ## A figure for a Research Loop slide

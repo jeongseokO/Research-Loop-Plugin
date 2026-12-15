@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.41",
+  "version": "2.0.42",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Research Loop now fits the same architecture figure to a paper column and to a slide. Check label sizes in the deck editor, explore paths while presenting, and keep the diagram as vector artwork in PowerPoint or PDF. The writing guide helps AI assistants reuse the figure from the source page.",
+        "release_notes": "Bar charts now show values beyond the error bars. Export a plot at paper width, trace which candidates each group selected, and jump from a finding to the table or figure behind it. Research skills are grouped under planning, analysis and paper writing.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

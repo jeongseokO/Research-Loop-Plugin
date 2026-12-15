@@ -1,6 +1,6 @@
 ---
 name: pair
-description: Pairs a passkey of the person's with this computer, so what the Research Loop Agent asks here can be allowed from the Research Loop website. Only when the person asks to pair a device for Research Loop Live.
+description: Pair this computer with Research Loop Live only when asked. 요청한 기기에서 이 컴퓨터의 AI를 사용할 수 있게 연결합니다.
 ---
 
 # Pair a device with this computer

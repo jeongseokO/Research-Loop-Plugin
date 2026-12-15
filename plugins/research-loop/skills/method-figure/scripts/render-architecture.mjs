@@ -7,6 +7,7 @@ try {
     throw new Error('Usage: node render-architecture.mjs SOURCE.json OUTPUT.svg [--width-mm 85]');
   }
   const figure = architectureFigure(await readFile(input, 'utf8'), false, width === undefined ? undefined : Number(width));
+  if (figure.authorIssue) console.warn(figure.authorIssue);
   await writeFile(output, figure.svg, { flag: 'wx' });
   if (figure.minFontPt < 6) console.warn(`Smallest label is ${figure.minFontPt.toFixed(2)} pt at ${figure.widthMm} mm. Widen or split the figure.`);
   if (figure.heightMm > 235) console.warn(`Figure height is ${figure.heightMm.toFixed(1)} mm. Split the figure before placing it.`);

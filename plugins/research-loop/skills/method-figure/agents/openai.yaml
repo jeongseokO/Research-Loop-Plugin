@@ -1,0 +1,3 @@
+interface:
+  display_name: "연구 도해"
+  short_description: "모델의 구조와 데이터가 오가는 경로를 논문이나 발표용 도해로 그립니다."

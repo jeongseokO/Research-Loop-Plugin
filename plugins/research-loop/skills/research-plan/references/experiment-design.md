@@ -1,20 +1,8 @@
----
-name: research-experiment-design
-description: Plan an experiment, or check a plan before compute is spent. Asked as "design an experiment for this", "what should we run", "실험 설계해줘", "이 계획 점검해줘". Not for reading results that are already in (analyze-results, evaluate) or recording a finished run (the experiment record's own template).
----
-
 # Design an experiment
 
-- A skill is a way to judge, not a form: skip a step that does not apply and say which.
-- Work from the records and files you read, and name them; keep observed, inferred and suggested apart.
-- Never invent a paper, number or result. A reference counts as found only after a lookup returned it.
-- A skill proposes; the person decides. It never authorizes running experiments, spending compute or changing direction.
-- Answer in this order: the verdict in one sentence, the table, what the skill lists after it, and last the one next action, the smallest, with the result that would change the verdict.
-- For each conclusion give the wording the evidence allows, and name the stronger wording it does not.
-- Keep an outcome in Research Loop only when asked or when the request is to record; otherwise answer and name where it would go.
-- Last, your own view when the records show one nobody asked for (focus, method, missing analysis): skill partner.
+Plan an experiment, or check a plan before compute is spent. Asked as "design an experiment for this", "what should we run", "실험 설계해줘", "이 계획 점검해줘".
 
-With Research Loop connected, start from the project (the [research-loop skill](../research-loop/SKILL.md): `who_am_i`, `get_project_instructions`, then narrow reads). With no connection, work from the files and text at hand and answer in the conversation.
+Not for reading results that are already in (analyze-results, evaluate) or recording a finished run (the experiment record's own template).
 
 ## Read first
 

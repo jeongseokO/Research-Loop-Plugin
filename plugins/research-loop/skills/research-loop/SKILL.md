@@ -1,6 +1,6 @@
 ---
 name: research-loop
-description: Read and maintain the user's Research Loop projects through MCP: research pages, papers and their readings, experiments and results, to-dos and schedules, assigned AI work. Use for work the user wants to inspect, record or coordinate in Research Loop, not generic research advice or development of the app itself.
+description: Find or update papers and their readings, experiments and results, slides, to-dos and schedules in Research Loop. 논문, 연구 기록, 발표와 일정을 찾고 수정합니다.
 ---
 
 # Research Loop
@@ -33,7 +33,7 @@ The tool list holds the core tools. The rest are in groups: `describe_tools(grou
    - The loop: write an experiment's `fields.prediction` before it runs, never after; when a result arrives, call `record_result_meaning` (questions) once, then record the next move it shows (the next experiment linked to the result with `link_objects` rel `follows`). Report results per [Reporting results](references/results-reporting.md); never quiz anyone or ask whether they understood.
    - Direction decisions (branch, state, turning point) → `patch_research_tree`; see [Research tree](references/tree.md).
    - Give every reviewable write a short plain-language `rationale`. `proposed` means awaiting review, never committed.
-6. **Finish briefly:** check each requirement from step 0, then give the outcome, entry links, pending reviews, the smallest open decision and any requirement you could not meet, with the reason. Then, as a research partner, your own view when the records show one (a better focus, a method, a missing analysis; at most 2, each with its record): offer, never act ([partner](../research-partner/SKILL.md)).
+6. **Finish briefly:** check each requirement from step 0, then give the outcome, entry links, pending reviews, the smallest open decision and any requirement you could not meet, with the reason. Then, as a research partner, your own view when the records show one (a better focus, a method, a missing analysis; at most 2, each with its record): offer, never act ([partner](../research-plan/references/partner.md)).
 
 **Linked repository.** A `.research-loop.json` at a code repository's root names the project its work belongs to: `{"project": "<project ID>", "name": "<project name>"}`. Read it before asking which project; offer to write it when the user names the project for this repository. No secrets in it. In Claude Code, `/research-loop:brief`, `record`, `explain` and `task` start from it.
 

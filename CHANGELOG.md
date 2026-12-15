@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.42 — 2026-12-15
+
+Bar charts now show values beyond the error bars. Export a plot at paper width, trace which candidates each group selected, and jump from a finding to the table or figure behind it. Research skills are grouped under planning, analysis and paper writing.
+
+- 표에서 그린 다섯 종류의 그림을 한 단과 두 단에 맞춰 컬러 또는 흑백으로 저장합니다. Matplotlib에서도 일반 막대에 수치를 붙일 수 있습니다.
+- 경로 탐색에서 점수와 선택 결과를 함께 봅니다. 단계만 나열한 도해는 AI가 고쳐 쓰도록 안내합니다.
+- 일정은 남은 일의 수에 따라 색이 달라집니다. 연구 기록에서는 요점을 읽고 표와 그림을 바로 펼칠 수 있습니다.
+- 연구 판단 도구 11개를 `research-plan`, `research-analysis`, `research-paper`로 모았습니다. 예전 개별 명령의 세부 절차는 각 메뉴 안에 있습니다.
+
 ## 2.0.41 — 2026-12-15
 
 Research Loop now fits the same architecture figure to a paper column and to a slide. Check label sizes in the deck editor, explore paths while presenting, and keep the diagram as vector artwork in PowerPoint or PDF. The writing guide helps AI assistants reuse the figure from the source page.

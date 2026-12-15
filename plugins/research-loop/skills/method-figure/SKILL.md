@@ -1,11 +1,11 @@
 ---
 name: method-figure
-description: Create or revise a static methodology figure (architecture or algorithm diagram) as an image with editable source, for a paper, slides or an explicit image request. Use native paper-style architecture figures in Research Loop chat, pages or slides; not for statistical plots or page editing.
+description: Draw or revise a model architecture or method diagram for a paper, slide or chat. 구조와 작동 원리를 그림으로 설명합니다.
 ---
 
 # Method figure
 
-In chat, pages or presentation diagram slots, put [architecture JSON](references/architecture.md) in a `research-loop-architecture` code block for a paper SVG with optional path exploration. Add grounded notes to layers or experts; use an explainer for a scripted sequence. For other static figures, **default to code-authored vectors** using the renderer below. [Explain](../research-loop/references/visual-explanations.md) the figure in its caption. Rendering grants no write access.
+In chat, pages or presentation diagram slots, put [architecture JSON](references/architecture.md) in a `research-loop-architecture` code block for a paper SVG with optional path exploration. Decide what a click reveals. Trace a real split, merge, repeated block or scored selection. For dependent stages use one explainer and label the handoff. Keep lists in prose. Never invent links or scores. For other static figures, **default to code-authored vectors** using the renderer below. [Explain](../research-loop/references/visual-explanations.md) the figure in its caption. Rendering grants no write access.
 
 ## Choose the content
 

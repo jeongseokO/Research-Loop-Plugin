@@ -35,6 +35,42 @@ class PlotTests(unittest.TestCase):
             self.assertGreaterEqual(bounds.y0, ax.bbox.y0 - 0.5, text.get_text())
             self.assertLessEqual(bounds.y1, ax.bbox.y1 + 0.5, text.get_text())
 
+    def test_bar_centres_survive_error_caps_missing_and_negative_values(self):
+        fig, ax = plt.subplots(figsize=(5, 3), layout="constrained")
+        bars = ax.bar(["A","B","C","D"], [8.2, -4.7, 0, float("nan")], yerr=[2, 1, 0, 0])
+        texts = plot.label_bars(ax, bars, decimals=2)
+        self.assertEqual([t.get_text() for t in texts if t.get_text()], ["8.20", "−4.70", "0.00"])
+        self.assertAlmostEqual(texts[0].xy[1], 10.2)
+        self.assertAlmostEqual(texts[1].xy[1], -5.7)
+        self.assert_labels_inside(ax)
+
+    def test_grouped_bar_labels_fit_at_print_size_and_fail_when_impossible(self):
+        fig, ax = plt.subplots(figsize=(3.35, 2.6), layout="constrained")
+        for dx in [-.2, .2]:
+            bars = ax.bar([i+dx for i in range(4)], [91.21+dx]*4, width=.38)
+            plot.label_bars(ax, bars, decimals=2)
+        with tempfile.TemporaryDirectory() as folder:
+            stem = Path(folder) / "column"
+            plot.save_figure(fig, stem, formats=("png","pdf","svg"), close=False)
+            self.assert_labels_inside(ax)
+            self.assertFalse(any(a.get_window_extent().overlaps(b.get_window_extent())
+                                 for i, a in enumerate(ax.texts) for b in ax.texts[i+1:]))
+            fig.set_size_inches(1.2, 2.6)
+            with self.assertRaisesRegex(ValueError, "bar labels"):
+                plot.save_figure(fig, Path(folder) / "crowded")
+            self.assertFalse((Path(folder) / "crowded.png").exists())
+
+    def test_value_labels_leave_manual_ranges_and_stacks_under_the_authors_control(self):
+        fig, ax = plt.subplots()
+        ax.set_ylim(0, 100)
+        bars = ax.bar([0, 1], [20, 30])
+        plot.label_bars(ax, bars)
+        self.assertEqual(ax.get_ylim(), (0, 100))
+        with self.assertRaisesRegex(ValueError, "stacked"):
+            plot.label_bars(ax, ax.bar([0, 1], [2, 1], bottom=[20, 30]))
+        with self.assertRaises(ValueError):
+            plot.label_bars(ax, bars, decimals=-1)
+
     def test_series_style_gives_each_series_a_colour_marker_and_line(self):
         styles = [plot.series_style(index) for index in range(8)]
         self.assertEqual([style["color"] for style in styles], list(plot.SERIES))

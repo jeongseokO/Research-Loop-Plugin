@@ -400,6 +400,81 @@ def _validate_limits(limits, numbers):
     return lower, upper
 
 
+def label_bars(ax, bars, *, decimals=None):
+    """Label unstacked bars with their centres, outside the error caps. Call once per series."""
+    if decimals is not None and (type(decimals) is not int or not 0 <= decimals <= 12):
+        raise ValueError("decimals must be an integer from 0 to 12")
+    vertical = bars.orientation == "vertical"
+    patches = _bounded_list(bars.patches, MAX_DELTA_ROWS, "bars")
+    if any(p.axes is not ax or (p.get_y() if vertical else p.get_x()) != 0 for p in patches):
+        raise ValueError("use the original axes and unstacked bars starting at zero")
+    labels = []
+    for bar in patches:
+        value = float(bar.get_height() if vertical else bar.get_width())
+        if math.isnan(value):
+            labels.append("")
+            continue
+        if not math.isfinite(value):
+            raise ValueError("bar values must be finite")
+        number = str(value).removesuffix(".0") if decimals is None else f"{value:.{decimals}f}"
+        labels.append(number.replace("-", "−"))
+    if vertical and ax.get_autoscaley_on():
+        ax.margins(y=max(.12, ax.margins()[1]))
+    elif not vertical and ax.get_autoscalex_on():
+        ax.margins(x=max(.12, ax.margins()[0]))
+    texts = ax.bar_label(bars, labels=labels, padding=3, fontsize=mpl.rcParams["xtick.labelsize"],
+                         color=mpl.rcParams["text.color"], annotation_clip=False)
+    for text in texts:
+        if not text.get_text():
+            text.remove()
+        else:
+            text._rl_bar_axis = "y" if vertical else "x"
+    return [text for text in texts if text.get_text()]
+
+
+def _fit_bar_labels(fig):
+    """Check the actual output size. Try upright numbers first, then rotate crowded groups together."""
+    groups = [[t for t in ax.texts if hasattr(t, "_rl_bar_axis")] for ax in fig.axes]
+    if not any(groups):
+        return
+
+    def crowded(group):
+        boxes = [t.get_window_extent().padded(1) for t in group]
+        return any(a.overlaps(b) for i, a in enumerate(boxes) for b in boxes[i+1:])
+
+    fig.draw_without_rendering()
+    rotated = False
+    for group in groups:
+        if crowded(group):
+            for text in group:
+                if text._rl_bar_axis == "y":
+                    text.set_rotation(90)
+                    rotated = True
+    if rotated:
+        fig.draw_without_rendering()
+    # Measure in display units after rotation. Reserve room on both ends for signed data.
+    adjusted = False
+    for ax, group in zip(fig.axes, groups):
+        for axis, extent, autoscale in (("y", ax.bbox.height, ax.get_autoscaley_on()),
+                                        ("x", ax.bbox.width, ax.get_autoscalex_on())):
+            texts = [t for t in group if t._rl_bar_axis == axis]
+            if not texts or not autoscale:
+                continue
+            reach = max(getattr(t.get_window_extent(), "height" if axis == "y" else "width")
+                        for t in texts) + 6 * fig.dpi / 72
+            low, high = ax.dataLim.intervaly if axis == "y" else ax.dataLim.intervalx
+            space = extent - reach * (2 if low < 0 < high else 1)
+            if space > 0 and reach / space > ax.margins()[int(axis == "y")]:
+                ax.margins(**{axis: reach / space})
+                adjusted = True
+    if adjusted:
+        fig.draw_without_rendering()
+    for group in groups:
+        if crowded(group) or any(not t.axes.bbox.padded(.5).contains(*corner)
+                                 for t in group for corner in t.get_window_extent().get_points()):
+            raise ValueError("bar labels do not fit at export size; allow headroom, widen or split the plot")
+
+
 class _DeltaLabel(Annotation):
     """Fit end labels to the current axes size on every render, including export."""
 
@@ -557,6 +632,7 @@ def _save_figure(fig, output_stem, *, dpi, portable, overwrite, formats, backgro
             or len(set(formats)) != len(formats) or "png" not in formats):
         raise ValueError("formats must be unique png/pdf/svg values and include png")
     _validate_figure(fig, dpi)
+    _fit_bar_labels(fig)
     stem = Path(output_stem).expanduser()
     outputs = {extension: Path(f"{stem}.{extension}") for extension in formats}
     manifest_path = Path(f"{stem}.manifest.json")

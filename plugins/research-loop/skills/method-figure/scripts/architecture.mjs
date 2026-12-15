@@ -54,7 +54,7 @@ function component(index, name, svg, kind = '', note) {
 const edge = (from, to, svg) => ({ svg, attrs: `data-arch-from="${from}" data-arch-to="${to}"` });
 const inset = (owner, svg) => ({ svg, attrs: `data-arch-inset="${owner}"` });
 const paper = (part) => typeof part === 'string' ? part : part.svg;
-const screen = (part) => typeof part === 'string' ? part : `<g ${part.attrs}>${part.svg}</g>`;
+const screen = (part) => typeof part === 'string' ? part : `<g ${part.attrs}>${part.screen ?? part.svg}</g>`;
 
 function expansion(d, layers, ref, size) {
   const at = ref(d.of), caption = label(d.title);
@@ -264,6 +264,63 @@ function routing(panel, maxWidth) {
   return { width, height, smallest: 12, parts: [...lines, ...junctions, ...nodes], printed: [...printLines, ...junctions, ...nodes] };
 }
 
+// One explicit mask per query. Equal scores, exclusions and varying group
+// sizes stay exactly as recorded. Screen edges ARE the outlined cells.
+function selection(panel) {
+  const columns = list(panel.columns, 2, 8).map(c => label(c, 4));
+  const unique = values => new Set(values).size === values.length;
+  check(unique(columns), 'Use distinct candidate labels.');
+  const rows = list(panel.rows, 1, 8).map(row => {
+    const name = label(row.label, 4);
+    const scores = list(row.scores, columns.length, columns.length);
+    check(scores.every(v => v === null || (Number.isFinite(v) && String(v).length <= 6 && !String(v).includes('e'))),
+      'Supply short numeric scores. Use null only for excluded entries.');
+    const chosen = list(row.selected, 1, columns.length).map(c => label(c, 4));
+    check(unique(chosen) && chosen.every(c => columns.includes(c) && scores[columns.indexOf(c)] !== null),
+      'Only distinct candidates with a score can be selected.');
+    const values = scores.map(v => v === null ? '–' : String(v));
+    const members = chosen.join(', ');
+    const pairs = chosen.map(c => c + ' = ' + values[columns.indexOf(c)]).join(', ');
+    const note = row.note == null ? '' : ' · ' + label(row.note, 100);
+    return { name, values, chosen, members, description: pairs + note };
+  });
+  check(unique(rows.map(r => r.name)), 'Use distinct query labels.');
+  const n = columns.length, rule = label(panel.rule);
+  const maxText = texts => Math.max(...texts.map(t => textWidth(t)));
+  const left = 22 + maxText(rows.map(r => r.name));
+  const cell = Math.max(39, 12 + maxText([...columns, ...rows.flatMap(r => r.values)]), Math.ceil((textWidth(panel.input) + 16) / n));
+  const end = left + n * cell, width = Math.max(80, 22 + maxText([panel.output, rule, ...rows.map(r => r.members)]));
+  const right = end + 35, center = right + width / 2;
+  const parts = [words(left + n * cell / 2, 42, panel.input, 13, 'middle', 600), words(center, 42, panel.output, 13, 'middle', 600),
+    words(center, 65, rule, 12, 'middle', 400, muted)];
+  columns.forEach((c, j) => {
+    const x = left + j * cell;
+    const matches = rows.filter(row => row.chosen.includes(c))
+      .map(row => row.name + ' = ' + row.values[j]).join(', ');
+    parts.push(component(j, panel.input + ' ' + c,
+      box(x + 1, 49, cell - 3, 23, '#fff', '#fff') + words(x + cell / 2, 65, c, 13, 'middle', 600), 'candidate', matches || undefined));
+  });
+  rows.forEach((row, i) => {
+    const y = 89 + i * 30, index = n + i;
+    const route = stroke(`M${end + 4} ${y} H${right - 10}`) +
+      `<path d="M${right - 12} ${y - 3} l6 3 -6 3Z" fill="${line}"/>`;
+    const name = box(3, y - 12, left - 6, 24, '#fff', '#fff') + words(left / 2, y + 4.4, row.name, 13, 'middle', 600);
+    const group = box(right, y - 12, width, 24, green) + words(center, y + 4.4, row.members, 13, 'middle', 600);
+    const cells = row.values.map((v, j) => {
+      const x = left + j * cell, active = row.chosen.includes(columns[j]);
+      const art = box(x + 1, y - 12, cell - 3, 24, active ? blue : neutral, active ? line : neutral, 2) +
+        words(x + cell / 2, y + 4.4, v, 13, 'middle', active ? 600 : 400, active ? ink : muted);
+      return active ? edge(j, index, art) : art;
+    });
+    // A score belongs to the row's hit target, including a highlighted edge.
+    const art = draw => name + '<g>' + cells.map(draw).join('') + '</g>' + route + group;
+    parts.push({ ...component(index, panel.output + ' ' + row.name, art(paper), 'selection', row.description), screen: art(screen) });
+  });
+  const description = rows.map(r => r.name + ': ' + r.values.join(', ') + ' → ' + r.members).join(' · ');
+  return { width: right + width + 5, height: 78 + rows.length * 30, smallest: 12, parts,
+    description: [panel.input, columns.join(', '), rule, panel.output, description].join(' · ') };
+}
+
 // At most six panels: try each possible break between neighbours. A shared scale
 // keeps the same symbol and line weight in every panel, including the last row.
 function compose(panels, mm, smallest, frame) {
@@ -315,28 +372,46 @@ function svg(w, h, art, alt, attrs = '', mm) {
   }</title><rect width="100%" height="100%" fill="white"/>${art}</svg>`;
 }
 
+// A row of names has no choice to trace. Judge only validated source, never
+// infer an edge from similar words, and keep old vectors and reader notes.
+function isSequence(p) {
+  return p.kind === 'stack' && !p.skips?.length && !(p.repeat?.count > 1) &&
+    !p.detail?.rows?.some(row => row.length > 1);
+}
+function alternative(p, q) {
+  return p !== q && q.kind === 'stack' && p.input === q.input && p.output === q.output &&
+    p.layers.length === q.layers.length &&
+    p.layers.filter((l, i) => l.label !== q.layers[i].label).length === 1;
+}
+function sequenceIssue(panels) {
+  const i = panels.findIndex(p => isSequence(p) && (p.layers.length >= 3 || panels.length > 1) &&
+    !panels.some(q => alternative(p, q)));
+  if (i >= 0) return `Panel ${i + 1} is a list of steps. Use prose or a table for a sequence. To show a mechanism, draw the verified split, merge, repetition or selection. For dependent stages use one explainer with a named handoff. Never invent links or counts.`;
+}
+
 function prepare(source, forScreen, limit, compact = false) {
   check(typeof source === 'string' && source.length <= 24000, 'Figure source exceeds 24,000 characters.');
   const spec = JSON.parse(source);
   check(spec && spec.version === 1, 'Expected architecture version 1.');
-  const interactive = forScreen && spec.interactive !== false;
+  const explore = forScreen && spec.interactive !== false;
   const title = label(spec.title, 64),
     panels = list(spec.panels, 1, 6).map((panel, i) => {
       label(panel.title, 40);
       label(panel.input);
       label(panel.output);
-      check(panel.kind === 'stack' || panel.kind === 'routing', 'Unknown panel kind.');
-      const part = panel.kind === 'stack' ? stack(panel, limit, compact) : routing(panel, limit);
+      check(panel.kind === 'stack' || panel.kind === 'routing' || panel.kind === 'selection', 'Unknown panel kind.');
+      const part = panel.kind === 'stack' ? stack(panel, limit, compact)
+        : panel.kind === 'selection' ? selection(panel) : routing(panel, limit);
       const heading = String.fromCharCode(97 + i);
       const large = compact && panel.kind === 'stack', size = large ? 19 : 14, baseline = large ? 20 : 16;
       const headingArt = (spec.panels.length > 1 ? words(6, baseline, heading, size + 1, 'start', 700) : '') +
         words(spec.panels.length > 1 ? 26 : 6, baseline, panel.title, size, 'start', 600);
       const art = headingArt + (part.printed ?? part.parts).map(paper).join('');
       return { width: Math.max(part.width, textWidth(panel.title, size + 1) + 56), height: part.height, smallest: part.smallest, art,
-        screenArt: interactive ? headingArt + part.parts.map(screen).join('') : art, title: panel.title };
+        description: part.description, screenArt: explore ? headingArt + part.parts.map(screen).join('') : art, title: panel.title };
     });
-  const descriptions = spec.panels.map((p) =>
-    p.kind === 'stack'
+  const descriptions = spec.panels.map((p, i) =>
+    p.kind === 'selection' ? panels[i].description : p.kind === 'stack'
       ? [
         p.input,
         ...p.layers.map((l) => l.label),
@@ -350,7 +425,10 @@ function prepare(source, forScreen, limit, compact = false) {
       )
   );
   const smallest = Math.min(...panels.map(p => p.smallest));
-  return { title, panels, interactive, descriptions, smallest };
+  const authorIssue = sequenceIssue(spec.panels);
+  const interactive = explore && spec.panels.some(p =>
+    !isSequence(p) || p.layers.some(l => l.note) || p.detail || spec.panels.some(q => alternative(p, q)));
+  return { title, panels, interactive, descriptions, smallest, authorIssue };
 }
 
 /** An independent vector image for a presentation. No notes, actions or screen hit targets. */
@@ -367,14 +445,14 @@ export function architectureSlide(source, w, h) {
 
 export function architectureFigure(source, forScreen = false, widthMm) {
   const limit = (widthMm ?? 178) * 72 / 25.4 * 12 / 6;
-  const { title, panels, interactive, descriptions, smallest } = prepare(source, forScreen, limit);
+  const { title, panels, interactive, descriptions, smallest, authorIssue } = prepare(source, forScreen, limit);
   const mm = widthMm ?? (panels.length === 1 && panels[0].width <= 480 ? 85 : 178);
   check(Number.isFinite(mm) && mm >= 60 && mm <= 210, 'Use a paper width of 60 to 210 mm.');
   const { w, h, art, minFontPt } = compose(panels, mm, smallest);
   return {
-    title, interactive, widthMm: mm, heightMm: mm * h / w, minFontPt,
+    title, interactive, authorIssue, widthMm: mm, heightMm: mm * h / w, minFontPt,
     svg: svg(w, h, art, title + '. ' + descriptions.join('; '), '', mm),
-    panels: panels.map((p, i) => svg(p.width, p.height, p.screenArt, p.title + '. ' + descriptions[i],
+    panels: panels.map((p, i) => svg(p.width, p.height, interactive ? p.screenArt : p.art, p.title + '. ' + descriptions[i],
       interactive ? ` data-arch-panel="${escape(p.title)}"` : '')),
   };
 }

@@ -30,23 +30,15 @@ Either way, open `/mcp` once, choose `plugin:research-loop:research` and sign in
 
 The `research-plot` and `method-figure` skills draw charts and method diagrams as image files on your computer, in Python, when a page's own table chart or diagram is not enough.
 
-Eleven research skills do the judging part of research the same careful way each time. Ask in your own words and the matching skill loads; each answers with one table, reads your project's records when Research Loop is connected, and works from the files at hand when it is not.
+Use [Research Loop](skills/research-loop/SKILL.md) for project records, [method figures](skills/method-figure/SKILL.md) for mechanisms and [plots](skills/research-plot/SKILL.md) for measured data. Three more entries cover research decisions.
 
-| Skill | Ask | Answers with |
+| Menu | What it helps with | Try asking |
 | --- | --- | --- |
-| `research-critique` | "find the weaknesses in this claim" | claim, evidence shown, weakest step, rival explanation, check that settles it |
-| `research-evaluate` | "is this result real?" | claim, measurement, size against spread, threat, verdict |
-| `research-analyze-results` | "analyse these results" | condition, value and spread, change, cost, note |
-| `research-theory` | "check this proof", "derive this" | step, rests on, status, issue or witness |
-| `research-rethink-method` | "should we change the approach?" | assumption, status, evidence, consequence if false |
-| `research-ideate` | "other ways to attack this" | idea, move, why it could work, cheapest test, what kills it |
-| `research-contribution` | "what is our contribution, is it novel?" | contribution, kind, nearest prior work, difference, evidence |
-| `research-framing` | "how should we frame this?" | framing, thesis, reader, leading evidence, risk |
-| `research-references` | "find references for this" | paper, role, what it shows, identifier, status |
-| `research-experiment-design` | "design an experiment for this" | condition, what changes, what is fixed, metric, predicted |
-| `research-partner` | "what do you think?", "what would you do next?" | view, kind (focus, method, analysis), rests on, would change my mind, first step |
+| [research-plan](skills/research-plan/SKILL.md) | Alternatives, assumptions, experiment design and priorities | Which test would separate these two explanations? |
+| [research-analysis](skills/research-analysis/SKILL.md) | Results, evidence, critique and proofs | Does the gain hold at the same cost? |
+| [research-paper](skills/research-paper/SKILL.md) | Related work, novelty and framing | Which prior paper is closest, and what did we add? |
 
-No skill invents a paper, a number or a result: a reference counts as found only after a lookup returned it. A skill proposes and you decide; a design is not permission to run.
+The eleven former commands now live inside those menus. Ask in your own words or open the matching menu. The assistant reads the relevant project records when connected and works from the supplied files when offline. It separates evidence from interpretation and proposes the next check. Saving a record or running an experiment requires your request. Device pairing remains a separate, explicit action in Research Loop Live.
 
 ## What it sends
 
