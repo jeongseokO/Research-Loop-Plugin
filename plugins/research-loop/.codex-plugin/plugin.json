@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.44",
+  "version": "2.0.45",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Choose a notebook font, drag a point on a plot to explore an equation, and follow a highlighted passage to its margin note. You can update progress directly in the schedule and edit text in place on slides. The writing guide now shows how to pair an equation with a plot that readers can explore.",
+        "release_notes": "Use a simple table for figures that belong in one note, or link one editable database across notes in the same project. Your AI can read selected rows and columns, update individual cells and propose changes for review. A single clip on the right adjusts the reading width in notes and papers.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

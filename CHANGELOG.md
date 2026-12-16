@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.45 — 2026-12-16
+
+Use a simple table for figures that belong in one note, or link one editable database across notes in the same project. Your AI can read selected rows and columns, update individual cells and propose changes for review. A single clip on the right adjusts the reading width in notes and papers.
+
+- `/표`로 만든 간단한 표는 노트 안에 저장합니다. AI도 열 이름을 한 번만 보내고 각 행에 값만 적습니다.
+- `/데이터베이스`에서 표를 새로 만들거나 같은 프로젝트의 표를 연결합니다. 셀을 고치면 함께 쓰는 표에 자동으로 저장됩니다. 노트에서 연결을 지워도 원본은 남습니다.
+- `/연구 기록 보기`에서 프로젝트에 이미 있는 기록을 유형별로 살펴볼 수 있습니다.
+- 논문과 노트에서 오른쪽 클립을 끌어 본문 폭을 맞춥니다. 블록 손잡이를 가운데로 옮기고 AI 대화 제목 위로 메뉴가 비치던 문제를 고쳤습니다.
+
 ## 2.0.44 — 2026-12-16
 
 Choose a notebook font, drag a point on a plot to explore an equation, and follow a highlighted passage to its margin note. You can update progress directly in the schedule and edit text in place on slides. The writing guide now shows how to pair an equation with a plot that readers can explore.
