@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.43",
+  "version": "2.0.44",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Research Writing helps draft, critique and revise research prose while keeping the author’s voice, evidence and uncertainty intact. Web assistants receive the same guidance when you ask them to write or edit.",
+        "release_notes": "Choose a notebook font, drag a point on a plot to explore an equation, and follow a highlighted passage to its margin note. You can update progress directly in the schedule and edit text in place on slides. The writing guide now shows how to pair an equation with a plot that readers can explore.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

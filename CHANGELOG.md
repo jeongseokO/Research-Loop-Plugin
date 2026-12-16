@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.44 — 2026-12-16
+
+Choose a notebook font, drag a point on a plot to explore an equation, and follow a highlighted passage to its margin note. You can update progress directly in the schedule and edit text in place on slides. The writing guide now shows how to pair an equation with a plot that readers can explore.
+
+- 설정에서 단정체, 손글씨, 고딕을 고를 수 있습니다. 일정의 요일과 개수는 고딕으로 두고 직접 쓴 내용에는 선택한 글꼴을 씁니다.
+- 논문 원문의 글꼴과 크기, 본문 폭을 따로 조절할 수 있습니다. 강조한 구절과 여백의 설명을 함께 표시합니다.
+- 일정 표에서 진행 상태와 기록을 고치고, 노트 목록에서 바로 정리할 수 있습니다. 관계도에서 진행 중인 카드만 볼 수 있습니다.
+- 슬라이드에서 글을 쓸 때 줄바꿈을 바로 확인할 수 있습니다. 예전에 만든 발표를 고칠 때는 원래 색을 유지합니다.
+
 ## 2.0.43 — 2026-12-15
 
 Research Writing helps draft, critique and revise research prose while keeping the author’s voice, evidence and uncertainty intact. Web assistants receive the same guidance when you ask them to write or edit.

@@ -59,7 +59,7 @@ Reread a guide once get_project_instructions `guides` moves.
 | A paper to read in the original (arXiv or a PDF), with meanings; memo questions (pages, papers) | `get_guide(topic:reading)`; `list_reading_questions` |
 | A result came in | `record_result_meaning` (questions); the brief lists results waiting |
 | Schedule or distribute work | [Scheduling](references/scheduling.md); `get_team_planning_context` |
-| Tables, mechanisms, equations | Core's composition rule: `table.chart`, an explainer or an equation block; the app draws them. |
+| Tables, mechanisms, equations | `table.chart`, explainer, equation block. For 공부 노트 adapt `studyNote` in `get_guide(topic:writing, section:equation)` with a checked plot. |
 | Figure a page cannot draw, image upload, a picture from the web (`import_research_image`) | [Media](references/media.md); `get_guide(topic:visualization, section)`; [research-plot](../research-plot/SKILL.md) for distributions and paper plots, [method-figure](../method-figure/SKILL.md) for static paper figures |
 | Discussion | `get_project_discussion` and the relevant evidence |
 | Ask a teammate, or answer one | `create_project_discussion` with `ask_user_ids`; `list_project_discussions(for_me:true)` when `who_am_i` reports questions. Rank (PI, 박사, 석사, 인턴) is display only. |

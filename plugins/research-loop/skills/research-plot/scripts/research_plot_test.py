@@ -370,7 +370,7 @@ class SlideTests(unittest.TestCase):
             self.assertEqual(len(set(cycle)), len(cycle))
             self.assertNotIn(style.ramp[1], cycle)
             self.assertEqual(style.ramp, tuple(f"#{color}" for color in self.looks["looks"]["stage"]["ramp"]))
-            self.assertEqual(style.categories, ("#5CC8FF", "#FFB547", "#7EE0A8", "#FF8A7A"))
+            self.assertEqual(style.categories, ("#5CC8FF", "#FFB547", "#D1B4FF", "#FF8A7A"))
             self.assertEqual(to_rgba(matplotlib.rcParams["axes.edgecolor"]), to_rgba("#2A3A56"))
             self.assertEqual(to_rgba(matplotlib.rcParams["axes.labelcolor"]), to_rgba(style.body))
             self.assertEqual(to_rgba(matplotlib.rcParams["xtick.labelcolor"]), to_rgba(style.muted))
@@ -406,11 +406,11 @@ class SlideTests(unittest.TestCase):
             self.assertEqual((style.label_size, style.tick_size), (12, 12))
 
     def test_the_notebook_look_draws_on_the_apps_paper(self):
-        # 0.111.0: the app's own look. Its ground is the app's paper, its first accent the brand green, its words the sans.
+        # 0.111.0: the app's own look. Its ground is the app's paper, its first accent the notebook blue, its words the sans.
         with plot.slide_context("notebook", slot="claim-figure", purpose="progress") as style:
-            self.assertEqual((style.look, style.background, style.focus), ("notebook", "#F8F7F3", "#1D6F5B"))
-            self.assertEqual((style.strong, style.body, style.muted, style.rule), ("#1F2A25", "#2B3631", "#5C6760", "#CFD2CA"))
-            self.assertEqual(style.categories, ("#1D6F5B", "#3F6C9E", "#A84B4B", "#6B5DA3"))
+            self.assertEqual((style.look, style.background, style.focus), ("notebook", "#F8F7F3", "#34577D"))
+            self.assertEqual((style.strong, style.body, style.muted, style.rule), ("#182B43", "#273547", "#596475", "#CBCFD5"))
+            self.assertEqual(style.categories, ("#34577D", "#94601F", "#A84B4B", "#6B5DA3"))
             self.assertEqual(style.family, "Research Loop Sans")
             self.assertEqual(to_rgba(matplotlib.rcParams["figure.facecolor"]), to_rgba("#F8F7F3"))
         with plot.slide_context("notebook", accent="A84B4B") as style:

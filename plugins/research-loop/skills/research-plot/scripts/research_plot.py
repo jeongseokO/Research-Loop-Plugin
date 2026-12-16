@@ -38,7 +38,7 @@ GRAY = "#B5BFCB"
 PURPLE = "#7652AF"
 # Several series, each a hue of its own, in this order (the app's series colours, spec §AR): none
 # reads as grey, neighbours stay apart under colour-blind simulation, each is 3:1 on white.
-SERIES = ("#0961BB", "#D8670E", "#018E7D", "#B88A01", "#B53C7F", "#227008", "#653EAE", "#C13C3B")
+SERIES = ("#0961BB", "#D8670E", "#3096B8", "#B18401", "#B53C7F", "#804510", "#653EAE", "#C13C3B")
 MARKERS = ("o", "s", "^", "D", "v", "P", "X", "*")
 LINESTYLES = ("-", "--", "-.", ":")
 INK = "#223047"

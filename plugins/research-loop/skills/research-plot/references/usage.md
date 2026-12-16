@@ -50,7 +50,7 @@ from research_plot import label_bars, style_axes
 fig, ax = plt.subplots(figsize=(85/25.4, 2.45), layout="constrained")
 style_axes(ax)
 bars = ax.bar(["A", "B", "C"], [6.4, 7.2, 8.1], width=.56, yerr=[.3, .2, .5],
-              color=["#96a8b6", "#96a8b6", "#00685e"], capsize=2)
+              color=["#96a8b6", "#96a8b6", "#26456a"], capsize=2)
 label_bars(ax, bars, decimals=1)
 ax.set(ylabel="Throughput (examples/s)")
 save_figure(fig, "throughput", formats=("png", "pdf", "svg"))
@@ -63,7 +63,7 @@ The style applies to ordinary Matplotlib plots too: call `style_axes(ax, grid="y
 Draw a deck's figure inside `slide_context` with the deck's look, the layout slot it goes in, the deck's purpose and accent (the request names all four). The canvas is that slot's picture box at 96 px an inch, so the type in the figure is the type on the slide; do not change the figure size. Plot the series the slide's claim is about first: it takes `style.focus` (the accent), and each other series a hue of its own from `style.series`, none close to the accent. Never draw several series in shades of grey or of one colour: a legend and a print cannot tell them apart. Then record how it was made.
 
 ```python
-with slide_context("vivid", slot="claim-figure", purpose="talk", accent="1D7568") as style:
+with slide_context("vivid", slot="claim-figure", purpose="talk", accent="A25319") as style:
     fig, ax = plt.subplots(layout="constrained")
     ax.plot(layers, per_layer, label="Per-layer budget")    # the claim's series: style.focus
     ax.plot(layers, uniform, label="Uniform budget")        # the next hue of style.series, not grey
@@ -104,7 +104,7 @@ array and expect export validation to protect that earlier operation.
 
 ## Adapt deliberately
 
-Several series take `SERIES`, the default cycle: eight distinct hues in a fixed order (blue, orange, teal, gold, magenta, green, violet, red), none grey, each 3:1 on white and apart for colour-blind readers. For a paper figure give each line `**series_style(i)`, its colour, marker and line style, so it also reads in greyscale print; past eight series fold the rest into "Other" or use panels. Never draw compared series in greys or in shades of one hue; grey is only a single reference (a baseline) beside a stressed series. Keep each entity's colour the same across comparable figures. `BLUE` and `ORANGE` remain the signs of a delta panel; `PURPLE` can mark a declared criterion but is not an automatic best-model rule.
+Several series take `SERIES`, the default cycle: eight distinct hues in a fixed order (blue, orange, sky blue, gold, magenta, umber, violet, red), none grey, each 3:1 on white and apart for colour-blind readers. For a paper figure give each line `**series_style(i)`, its colour, marker and line style, so it also reads in greyscale print; past eight series fold the rest into "Other" or use panels. Never draw compared series in greys or in shades of one hue; grey is only a single reference (a baseline) beside a stressed series. Keep each entity's colour the same across comparable figures. `BLUE` and `ORANGE` remain the signs of a delta panel; `PURPLE` can mark a declared criterion but is not an automatic best-model rule.
 
 Choose ranges from all relevant observations and available intervals. Absolute bars/areas start at zero; deltas include zero. To show small differences among high scores, use dots, a meaningful line plot or a separate delta panel instead of cropped bars. A tighter point/line range must be plainly labeled, include intervals and padding, and be disclosed in the external caption; retain absolute values and never imply significance from zoom. Comparable panels share scales. Heatmaps use a continuous sequential or zero-centered diverging map. Keep missing observations missing.
 
