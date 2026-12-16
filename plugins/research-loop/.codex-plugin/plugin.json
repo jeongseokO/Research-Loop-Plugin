@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.45",
+  "version": "2.0.46",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Use a simple table for figures that belong in one note, or link one editable database across notes in the same project. Your AI can read selected rows and columns, update individual cells and propose changes for review. A single clip on the right adjusts the reading width in notes and papers.",
+        "release_notes": "Task notifications now say whose AI finished the work or asked for help. The names you give your connections stay private. Shared records show the person and, where useful, the AI product. This also applies to earlier notifications.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

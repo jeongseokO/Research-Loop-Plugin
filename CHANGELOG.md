@@ -2,6 +2,13 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.46 — 2026-12-16
+
+Task notifications now say whose AI finished the work or asked for help. The names you give your connections stay private. Shared records show the person and, where useful, the AI product. This also applies to earlier notifications.
+
+- 일정과 알림에서 “이서연님의 AI가 끝냈습니다”처럼 누구의 AI가 일했는지 알려 줍니다. 예전 알림도 같은 방식으로 표시합니다.
+- AI 연결에 붙인 이름은 본인만 봅니다. 팀의 진행 기록과 공유 페이지에는 담당자 이름과 AI 종류가 표시됩니다.
+
 ## 2.0.45 — 2026-12-16
 
 Use a simple table for figures that belong in one note, or link one editable database across notes in the same project. Your AI can read selected rows and columns, update individual cells and propose changes for review. A single clip on the right adjusts the reading width in notes and papers.
