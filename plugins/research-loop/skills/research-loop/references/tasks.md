@@ -10,6 +10,8 @@ Before creating or renaming a to-do, read the canonical `get_guide(topic:writing
 
 Use one canonical plan per action: title, observable completion criterion, source meeting and relevant research page. For an explicit registration request, find/reuse the existing action first, or `create_plan(todo:true,source_meeting_id:...)`. Unknown date and estimate stay empty/0; undated, unestimated capture needs no schedule query. Adding a schedule still requires `get_my_planning_context` and its token/rationale.
 
+For instructions to a teammate, use [Task brief](../../task-brief/SKILL.md) or `get_guide(topic:writing, section:assignment)`. The instructions belong in the plan’s body and success_criteria. An assignment request carries only the plan and member IDs with its project and request key. Verify the actual saved plan before inviting anyone. A draft, a meeting action or an unapplied proposal does not authorize an invitation.
+
 For authorized assignments, `get_my_research_tasks(project_id,include_members:true)` provides verified member IDs. Before choosing assignees, read [team scheduling](scheduling.md) and `get_team_planning_context` for the relevant period: compare responsibilities, declared capacity/workload, existing assignments and consented busy time. Unknown availability is not free time. Explain the fit and ask about unresolved capacity; do not substitute access roles for expertise. Use `assign_research_task` with one stable UUID `request_key`. This sends pending requests, not acceptance. If the task saved but assignment failed, retry assignment on that task; do not recreate it. Link the canonical task in the minutes instead of maintaining another status table.
 
 ## Track and hand back work

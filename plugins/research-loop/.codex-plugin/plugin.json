@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.46",
+  "version": "2.0.47",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Task notifications now say whose AI finished the work or asked for help. The names you give your connections stay private. Shared records show the person and, where useful, the AI product. This also applies to earlier notifications.",
+        "release_notes": "Quote selected text in chat and see one progress indicator for immediate follow-ups. The browser remembers which conversations you read. Leave memos on figures and tables, trace a branch in an architecture diagram, and preview it while editing. Chat and notes now separate topics more clearly. AI guidance favors a sentence for simple outcomes. The new task-brief skill helps teammates agree on sources, deliverables and a way to check completion.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

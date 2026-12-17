@@ -47,7 +47,7 @@ Reread a guide once get_project_instructions `guides` moves.
 | --- | --- |
 | Panel in ChatGPT or the Claude apps | `open_research_panel` when an interactive view helps or the user asks; [Panel](references/panel.md). Elsewhere, name the page. |
 | Create or rename a to-do | `get_guide(topic:writing, section:tasks)`; [Task workflow](references/tasks.md) |
-| Assigned human work, meeting actions | [Task workflow](references/tasks.md); `get_research_task_context` for one assignment |
+| Team assignments, meeting actions | [Brief](../task-brief/SKILL.md), [workflow](references/tasks.md), `get_research_task_context` |
 | Queued AI requests | [AI work](references/ai-work.md): `list_ai_tasks` once, `take_request` |
 | Changed code for a to-do, AI request or page | Before finishing: `report_implementation` (projects); the [excerpt helper](../../scripts/code-excerpt.mjs) copies the lines and changed files from git. |
 | Weekly update or talk from team work | [Team updates and presentations](references/team-updates.md) |
@@ -59,8 +59,8 @@ Reread a guide once get_project_instructions `guides` moves.
 | A paper to read in the original (arXiv or a PDF), with meanings; memo questions (pages, papers) | `get_guide(topic:reading)`; `list_reading_questions` |
 | A result came in | `record_result_meaning` (questions); the brief lists results waiting |
 | Schedule or distribute work | [Scheduling](references/scheduling.md); `get_team_planning_context` |
-| Tables, math | Use `table`, `database` only across notes. `table.chart`, explainer, equation. 공부 노트 uses `studyNote` in `get_guide(topic:writing, section:equation)` with a checked plot. |
-| Figure a page cannot draw, image upload, a picture from the web (`import_research_image`) | [Media](references/media.md); `get_guide(topic:visualization, section)`; [research-plot](../research-plot/SKILL.md) for distributions and paper plots, [method-figure](../method-figure/SKILL.md) for static paper figures |
+| Tables, math | `table` for values, `table.chart` for trends, `database` across notes. 공부 노트 uses `studyNote` and a checked plot in `get_guide(topic:writing, section:equation)`. |
+| Upload or import (`import_research_image`) | [Media](references/media.md), `get_guide(topic:visualization, section)`, [plots](../research-plot/SKILL.md), [method figures](../method-figure/SKILL.md) |
 | Discussion | `get_project_discussion` and the relevant evidence |
 | Ask a teammate, or answer one | `create_project_discussion` with `ask_user_ids`; `list_project_discussions(for_me:true)` when `who_am_i` reports questions. Rank (PI, 박사, 석사, 인턴) is display only. |
 
@@ -69,6 +69,6 @@ Reread a guide once get_project_instructions `guides` moves.
 - Preserve unrelated content; never replace a page from a partial read. Project, page and assignment revisions differ.
 - Applied and approval-pending differ; approval is never bypassed. Only the human accepts or declines assignments; Main completion stays with the human unless they explicitly instruct it for that Main.
 - A task is not permission for new costly experiments, assignments or schedule changes. Never expose credentials or private cross-project planning.
-- Pages open with the question or purpose; new figures hold labels and data only, [explained](references/visual-explanations.md) nearby and in final replies.
+- Lead with the question or purpose. State simple findings in words. Use explainer for paths or states. Keep labels and data in figures, [explanations](references/visual-explanations.md) nearby and in final replies.
 - Reconcile only verified changes; keep unchecked dependencies and unapplied proposals pending. No relevant change, no write.
 - Report progress on the existing assignment, not a new status note.

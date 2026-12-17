@@ -37,6 +37,7 @@ Use [Research Loop](skills/research-loop/SKILL.md) for project records, [method 
 | [research-plan](skills/research-plan/SKILL.md) | Alternatives, assumptions, experiment design and priorities | Which test would separate these two explanations? |
 | [research-analysis](skills/research-analysis/SKILL.md) | Results, evidence, critique and proofs | Does the gain hold at the same cost? |
 | [research-paper](skills/research-paper/SKILL.md) | Related work, novelty and framing | Which prior paper is closest, and what did we add? |
+| [task-brief](skills/task-brief/SKILL.md) | Instructions for a teammate | Draft the handoff from these meeting notes. Flag decisions we still need to make. |
 | [research-writing](skills/research-writing/SKILL.md) | Drafts, editorial feedback and revisions | Polish this paragraph in my voice. Keep the comparison conditions and citations. |
 
 The eleven former commands now live inside the three decision menus. Ask in your own words or open the matching menu. The assistant reads the relevant project records when connected and works from the supplied files when offline. It separates evidence from interpretation and proposes the next check. Saving a record or running an experiment requires your request. Device pairing remains a separate, explicit action in Research Loop Live.

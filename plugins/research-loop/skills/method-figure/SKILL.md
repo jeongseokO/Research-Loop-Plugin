@@ -5,7 +5,7 @@ description: Draw or revise a model architecture or method diagram for a paper, 
 
 # Method figure
 
-In chat, pages or presentation diagram slots, put [architecture JSON](references/architecture.md) in a `research-loop-architecture` code block for a paper SVG with optional path exploration. Decide what a click reveals. Trace a real split, merge, repeated block or scored selection. For dependent stages use one explainer and label the handoff. Keep lists in prose. Never invent links or scores. For other static figures, **default to code-authored vectors** using the renderer below. [Explain](../research-loop/references/visual-explanations.md) the figure in its caption. Rendering grants no write access.
+Use prose for simple verdicts and lists. Skip before/after boxes. In chat, pages or slides, use [architecture JSON](references/architecture.md) in a `research-loop-architecture` code block to trace real splits, merges, repeats or selections. Never invent links or scores. For changing states use one line-style explainer. Label each handoff. Preserve quoted paper figures. For other stills **default to code-authored vectors** below. [Explain](../research-loop/references/visual-explanations.md) in the caption. Rendering grants no write access.
 
 ## Choose the content
 

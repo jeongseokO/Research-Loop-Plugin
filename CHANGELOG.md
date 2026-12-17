@@ -2,6 +2,17 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.47 — 2026-12-17
+
+Quote selected text in chat and see one progress indicator for immediate follow-ups. The browser remembers which conversations you read. Leave memos on figures and tables, trace a branch in an architecture diagram, and preview it while editing. Chat and notes now separate topics more clearly. AI guidance favors a sentence for simple outcomes. The new task-brief skill helps teammates agree on sources, deliverables and a way to check completion.
+
+- 대화에서 문장을 선택하고 ‘질문하기’를 누르면 쓰던 질문에 인용문이 붙습니다. 보내기 전에 인용만 뺄 수 있습니다.
+- 답변 도중 ‘바로 보내기’로 덧붙인 질문은 처음 질문 아래에 놓입니다. 진행 표시와 경과 시간은 하나로 유지됩니다.
+- ‘팀원 업무 지침’ 스킬로 회의에서 정한 일을 담당자별로 정리할 수 있습니다. 참고 자료, 넘겨줄 결과물과 완료 기준을 적고, 합의가 필요한 내용은 따로 묻습니다.
+- 같은 브라우저에서 다시 로그인해도 읽은 대화에 새 표시가 붙지 않습니다.
+- 대화와 연구 페이지에서 제목과 본문 사이의 간격을 다듬었습니다. 그림과 표에 바로 메모를 달 수 있습니다.
+- 구조도는 편집 중에도 그림으로 보입니다. 경로 탐색에서 앞뒤 연산을 눌러 이동할 수 있습니다. AI가 간단한 결과는 한 문장으로 설명하도록 지침도 바꿨습니다.
+
 ## 2.0.46 — 2026-12-16
 
 Task notifications now say whose AI finished the work or asked for help. The names you give your connections stay private. Shared records show the person and, where useful, the AI product. This also applies to earlier notifications.
