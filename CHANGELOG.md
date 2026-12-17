@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.50 — 2026-12-18
+
+Chat stays at the bottom as an answer or the input box grows, while you can still scroll up to read. Presentation drafts can use the timeline, images and tables from your research. The writing guide gives AI assistants the report format and field limits before they save.
+
+- 대화를 맨 아래에 두면 뒤늦게 그림이 뜨거나 입력란이 커져도 마지막 줄이 보입니다.
+- 휴대폰에서 메모와 편집 공간을 넓혔습니다. 발표 초안에는 연구 흐름과 기록에 있는 그림이나 표를 활용합니다.
+- 노트에 수치 표가 여러 개 있거나 화살표로 경로를 적으면 AI가 저장 후 어떤 부분을 그림으로 바꿀지 안내받습니다.
+- AI에게 보고 형식과 입력 길이를 미리 알려 줍니다. 브라우저에서 패스키를 추가하거나 Google 계정을 연결할 때 세션을 다시 확인합니다.
+
 ## 2.0.49 — 2026-12-17
 
 When your AI finishes related work in a project, it checks whether a task you accepted is still open. It can mark your part complete after verifying every criterion against saved results. If evidence is missing, it tells you what needs checking and leaves progress unchanged. The shared task and your teammates’ progress stay as they are.

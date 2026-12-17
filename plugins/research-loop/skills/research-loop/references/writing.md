@@ -4,6 +4,8 @@ The server's writing guide, `get_guide(topic:writing)`, owns writing design. Do 
 
 The guide's English is instruction language only. Follow core's output-language rule and annotations' naming/localization rules; reports, captions and clickable explanations follow the user's language unless explicitly requested otherwise.
 
+On notes too, replace repeated prose with table.chart for measured comparisons, research-loop-architecture for real branches or explainer for changing states. Keep one short interpretation and the limits visible. Fold supporting detail under ## 부록. Resolve advice.visual within scope before finishing, then reread.
+
 | When | Read |
 | --- | --- |
 | Before substantive authoring | `get_guide(topic:writing)`: core, the shared rules and module index |
