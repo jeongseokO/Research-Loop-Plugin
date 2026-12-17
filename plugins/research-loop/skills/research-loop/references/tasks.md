@@ -14,6 +14,14 @@ For instructions to a teammate, use [Task brief](../../task-brief/SKILL.md) or `
 
 For authorized assignments, `get_my_research_tasks(project_id,include_members:true)` provides verified member IDs. Before choosing assignees, read [team scheduling](scheduling.md) and `get_team_planning_context` for the relevant period: compare responsibilities, declared capacity/workload, existing assignments and consented busy time. Unknown availability is not free time. Explain the fit and ask about unresolved capacity; do not substitute access roles for expertise. Use `assign_research_task` with one stable UUID `request_key`. This sends pending requests, not acceptance. If the task saved but assignment failed, retry assignment on that task; do not recreate it. Link the canonical task in the minutes instead of maintaining another status table.
 
+## Missed completion
+
+When finishing work for the owner in one project, check once before replying. Use `get_research_impacts` after the last committed change. Its `assignmentCheck` lists linked owner assignments. If the work is known to be related but the link is missing or coverage is partial, look up `get_my_research_tasks(project_id, state:"accepted")` in that project. Skip routine reads, chat starts, proposals and unrelated tasks.
+
+For an already finished deliverable, use `get_research_task_context(project_id, assignment_id, finish_check:true, result_ids:[…])` with its committed evidence. This preserves earlier result links. Skip closed and pending assignments. Leave a hold unchanged. For `verify`, read the full criteria and actual results. Check every requirement against a specific saved fact, the owner’s share and any open review. A similar title, a link, a successful run or a version alone cannot settle that question.
+
+When every criterion is met, use steps 5–7 below with `finishCheck.results` and cite the evidence in the checkpoint’s review note. Confirm the saved assignment, then mention the outcome and link in the reply. No retroactive claim or intermediate progress note. Keep the shared plan and every other person’s status unchanged. If uncertain, leave the state alone and tell the owner the specific gap privately. Do not ask teammates, start new work, create evidence, or mark a review as passed to clear a checkbox.
+
 ## Track and hand back work
 
 1. Use `who_am_i.ownerTasks` to orient; `get_my_research_tasks` only to find relevant assignments. Then `get_research_task_context(project_id,assignment_id)`, not a full-project brief. Read `get_project_instructions` explicitly and reuse within the task. A pending assignment is not acceptance.

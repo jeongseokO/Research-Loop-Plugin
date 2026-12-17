@@ -71,4 +71,4 @@ Reread a guide once get_project_instructions `guides` moves.
 - A task is not permission for new costly experiments, assignments or schedule changes. Never expose credentials or private cross-project planning.
 - Lead with the question or purpose. State simple findings in words. Use explainer for paths or states. Keep labels and data in figures, [explanations](references/visual-explanations.md) nearby and in final replies.
 - Reconcile only verified changes; keep unchecked dependencies and unapplied proposals pending. No relevant change, no write.
-- Report progress on the existing assignment, not a new status note.
+- After related work, check [missed completion](references/tasks.md#missed-completion) on the owner’s assignment.

@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.49 — 2026-12-17
+
+When your AI finishes related work in a project, it checks whether a task you accepted is still open. It can mark your part complete after verifying every criterion against saved results. If evidence is missing, it tells you what needs checking and leaves progress unchanged. The shared task and your teammates’ progress stay as they are.
+
+- AI가 작업을 마치면 같은 프로젝트에서 내가 수락한 할 일 중 완료 표시를 놓친 것이 있는지 확인합니다.
+- 저장한 결과로 완료 기준을 모두 확인하면 내 몫만 완료로 바꾸고 근거를 알려 줍니다. 확인이 더 필요하면 상태를 그대로 둡니다.
+- 팀 전체 할 일과 다른 사람의 진행 상태는 바꾸지 않습니다.
+
 ## 2.0.48 — 2026-12-17
 
 New Research Loop chats in Codex and supported versions of Claude Code use the first line of your question as the title. Chats without a linked project folder now use dated working folders instead of long identifiers. Follow-ups keep the same title and workspace. Existing conversations and files stay where they are.
