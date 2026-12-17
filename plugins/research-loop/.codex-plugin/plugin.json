@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.47",
+  "version": "2.0.48",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Quote selected text in chat and see one progress indicator for immediate follow-ups. The browser remembers which conversations you read. Leave memos on figures and tables, trace a branch in an architecture diagram, and preview it while editing. Chat and notes now separate topics more clearly. AI guidance favors a sentence for simple outcomes. The new task-brief skill helps teammates agree on sources, deliverables and a way to check completion.",
+        "release_notes": "New Research Loop chats in Codex and supported versions of Claude Code use the first line of your question as the title. Chats without a linked project folder now use dated working folders instead of long identifiers. Follow-ups keep the same title and workspace. Existing conversations and files stay where they are.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

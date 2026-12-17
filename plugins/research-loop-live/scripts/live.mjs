@@ -35,9 +35,9 @@
 // - Its ticket lives in memory for twelve hours. Ctrl+C stops it and says so to Research Loop.
 import { spawn } from 'node:child_process';
 import { createHash, createHmac, createPublicKey, randomBytes, randomUUID, timingSafeEqual, verify } from 'node:crypto';
-import { linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, hostname, tmpdir } from 'node:os';
-import { basename, isAbsolute, join } from 'node:path';
+import { basename, dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EFFORT, MODEL_NAME, codexModels, codexNeedsFreshLogin, readCodexModels, readCodexPlugins } from './live-models.mjs';
 export { codexModels };
@@ -223,8 +223,9 @@ export const openPrompt = (client) => [
  * check, and no method throws: a folder that cannot be used keeps nothing.
  */
 export class Shelf {
-  constructor(dir = join(homedir(), '.research-loop', 'live')) {
-    this.dir = dir;
+  constructor(dir, codexChats = dir ? null : join(homedir(), 'Documents', 'Codex')) {
+    this.dir = dir ?? join(homedir(), '.research-loop', 'live');
+    this.codexChats = codexChats;
   }
 
   read(name, fallback) {
@@ -327,14 +328,16 @@ export class Shelf {
       && now - entry[3] < SESSION_KEPT_MS).slice(-200);
   }
 
+  boundSession(conversation) {
+    if (!BOUND_CHAT.test(conversation)) return null;
+    const saved = this.read(`sessions/${conversation.replace('/', '-')}.json`, null);
+    return Array.isArray(saved) && saved.length === 4 && sessionHolds(saved) && saved[0] === conversation
+      && saved[3] > Date.now() - SESSION_KEPT_MS ? saved : null;
+  }
+
   /** The session a conversation goes on in, when its last turn ran in this folder; else null. */
   session(conversation, folder) {
-    if (BOUND_CHAT.test(conversation)) {
-      const saved = this.read(`sessions/${conversation.replace('/', '-')}.json`, null);
-      return Array.isArray(saved) && sessionHolds(saved) && saved[0] === conversation && saved[2] === folder
-        && saved[3] > Date.now() - SESSION_KEPT_MS ? saved[1] : null;
-    }
-    const found = this.sessions().find(([name]) => name === conversation);
+    const found = BOUND_CHAT.test(conversation) ? this.boundSession(conversation) : this.sessions().find(([name]) => name === conversation);
     return found && found[2] === folder ? found[1] : null;
   }
 
@@ -360,13 +363,53 @@ export class Shelf {
     return this.write('sessions.json', this.sessions().filter(([name]) => name !== conversation));
   }
 
-  workingFolder(conversation, fallback) {
+  // Some clients group unassigned chats by directory. Keep the opaque key in the binding.
+  workingFolder(conversation, fallback, now = Date.now()) {
     if (!BOUND_CHAT.test(conversation)) return fallback;
-    try {
-      const directory = join(this.dir, 'workspaces', conversation);
-      mkdirSync(directory, { recursive: true, mode: 0o700 });
-      return realpathSync(directory);
-    } catch { return fallback; }
+    const [client] = conversation.split('/');
+    if (client === 'gemini') {
+      try {
+        const directory = join(this.dir, 'workspaces', conversation);
+        mkdirSync(directory, { recursive: true, mode: 0o700 });
+        return realpathSync(directory);
+      } catch { return fallback; }
+    }
+    const saved = this.boundSession(conversation)?.[2];
+    const privateRoot = join(this.dir, 'workspaces', client);
+    const roots = client === 'codex' && this.codexChats ? [this.codexChats, privateRoot] : [privateRoot];
+    // Keep an existing workspace even when Codex Desktop was installed later.
+    if (saved) {
+      for (const root of roots) {
+        try {
+          if (!lstatSync(root).isDirectory()) continue;
+          const parent = realpathSync(root);
+          const old = root === privateRoot && saved === join(parent, basename(conversation));
+          const named = dirname(dirname(saved)) === parent && /^\d{4}-\d\d-\d\d$/.test(basename(dirname(saved)))
+            && /^research-loop-\d\d-\d\d-\d\d(?:-\d+)?$/.test(basename(saved));
+          if ((old || named) && realpathSync(saved) === saved && statSync(saved).isDirectory()) return saved;
+        } catch { /* That workspace no longer exists. */ }
+      }
+    }
+    const time = new Date(now);
+    const local = new Date(now - time.getTimezoneOffset() * 60_000).toISOString();
+    for (const root of roots) {
+      try {
+        // Only use Codex's desktop root if it already exists. Servers and other clients stay private.
+        if (root === privateRoot) mkdirSync(root, { recursive: true, mode: 0o700 });
+        if (!lstatSync(root).isDirectory()) continue;
+        const parent = realpathSync(root);
+        const day = join(parent, local.slice(0, 10));
+        mkdirSync(day, { recursive: true, mode: 0o700 });
+        if (realpathSync(day) !== day) continue;
+        const prefix = join(day, 'research-loop-' + local.slice(11, 19).replaceAll(':', '-'));
+        for (let n = 1; n <= 100; n++) {
+          const path = n === 1 ? prefix : prefix + '-' + n;
+          try { mkdirSync(path, { mode: 0o700 }); return path; }
+          catch (error) { if (error.code !== 'EEXIST') throw error; }
+        }
+      } catch { /* A desktop root may be unavailable to a background process. */ }
+    }
+    return fallback;
   }
 }
 
@@ -392,7 +435,7 @@ const placeHolds = (projectId, path) => typeof projectId === 'string' && ID.test
 export function requestPrompt(projectId, taskId, followUp = false, freshChat = false) {
   if (typeof projectId !== 'string' || typeof taskId !== 'string' || !ID.test(projectId) || !ID.test(taskId)) throw new Error('A request is named by its ids.');
   return [
-    followUp ? 'The person sent a follow-up in your current conversation. Incorporate it into the ongoing work.' : 'A request waits for you in Research Loop. Nobody is here to answer questions, so do not ask any.',
+    followUp ? 'The person sent a follow-up in your current conversation. Incorporate it into the ongoing work.' : 'Research Loop\n\nNobody is here to answer questions, so do not ask any.',
     `1. Call the Research Loop tool call_tool_write with {"name":"take_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}"}}.`,
     followUp ? '2. If the result says taken:false, continue your original request.' : '2. If the result says taken:false, reply "skipped" and stop.',
     '3. Only start work after taken:true. On a database error retry that exact take once. If it still fails, stop and report the error. Do not reconstruct the conversation from other project tasks.',
@@ -1170,13 +1213,13 @@ export class Listener {
     let cwd = this.folderFor(request.projectId);
     const unmapped = cwd === this.folder();
     const line = unmapped ? TURN_LINE + EMPTY_FOLDER_LINE : TURN_LINE;
-    if (unmapped && turn.conversation) cwd = this.shelf.workingFolder(turn.conversation, cwd);
+    if (unmapped && turn.conversation) cwd = this.shelf.workingFolder(turn.conversation, cwd, started);
     let resume = turn.conversation ? this.shelf.session(turn.conversation, cwd) : null;
     let talk, ended;
     for (;;) {
       const promptFor = resumed => requestPrompt(request.projectId, request.id, false, Boolean(request.sessionKey) && !resumed);
       talk = this.client === 'claude'
-        ? claudeTalk(this, turn, promptFor(resume))
+        ? claudeTalk(this, turn, promptFor(resume), resume)
         : this.client === 'gemini'
           ? geminiTalk(this, turn, promptFor(resume), { cwd, line, serverName: this.plan?.name, resume })
           : codexTalk(this, turn, promptFor, { cwd, model: this.turnModel().model, line, resume });

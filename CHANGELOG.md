@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.0.48 — 2026-12-17
+
+New Research Loop chats in Codex and supported versions of Claude Code use the first line of your question as the title. Chats without a linked project folder now use dated working folders instead of long identifiers. Follow-ups keep the same title and workspace. Existing conversations and files stay where they are.
+
+- Codex와 지원되는 Claude Code에서 새 대화의 제목에 첫 질문이 표시됩니다. 인용한 문장은 건너뜁니다.
+- 연결한 작업 폴더가 없으면 날짜와 시간으로 폴더를 구분합니다. 기존 대화의 제목과 작업 폴더는 그대로 유지합니다.
+- 제목 변경을 지원하지 않는 버전에서도 이어서 질문할 수 있습니다.
+
 ## 2.0.47 — 2026-12-17
 
 Quote selected text in chat and see one progress indicator for immediate follow-ups. The browser remembers which conversations you read. Leave memos on figures and tables, trace a branch in an architecture diagram, and preview it while editing. Chat and notes now separate topics more clearly. AI guidance favors a sentence for simple outcomes. The new task-brief skill helps teammates agree on sources, deliverables and a way to check completion.

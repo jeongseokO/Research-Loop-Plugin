@@ -123,23 +123,50 @@ function remarkParts(text) {
   return parts;
 }
 
-/** A tool starting is activity. Only its matching server receipt confirms delivery. */
+// Like the site's conversation picker, take only the first line. Never name a session
+// from a poll, a tool argument, a quotation, an attachment or another chat's history.
+function nativeChatName(data, request) {
+  if (data?.taken !== true || data.projectId !== request.projectId || data.taskId !== request.id) return '';
+  const words = data.request?.words;
+  if (typeof words !== 'string') return '';
+  // The site prefixes each LF-delimited quoted line. Skip it whole, even if it contains a Unicode line break.
+  const first = words.split('\n').find(line => line.trim() && !line.trimStart().startsWith('>'))?.trim();
+  if (!first) return '';
+  const clean = first.slice(0, 512).split(/[\r\u2028\u2029]/, 1)[0].replace(/[\p{C}\p{Z}]+/gu, ' ').replace(/^[\s#>*~-]+/, '').trim();
+  if (/(?:https?:\/\/|@|\b(?:rll_|rlk_|sk-|bearer\s)|password|passphrase|secret|api[ _-]?key|access[ _-]?token|비밀번호|인증번호|[a-z0-9_-]{32})/i.test(clean)) return '';
+  if (!/[\p{L}\p{N}]/u.test(clean)) return '';
+  const chars = [...clean];
+  return chars.length > 80 ? chars.slice(0, 79).join('').trimEnd() + '…' : clean;
+}
+
+/** A tool starting is activity. Only its matching server receipt confirms delivery or supplies a new chat's title. */
 export function answerDelivery(turn) {
-  const pending = new Set();
+  const pending = new Map();
   return {
     start(id, input) {
       const args = input?.arguments;
-      if (id && input?.name === 'answer_request' && args?.project_id === turn.request.projectId && args?.task_id === turn.request.id) {
-        pending.add(id);
+      if (!id || args?.project_id !== turn.request.projectId || args?.task_id !== turn.request.id) return;
+      if (input.name === 'answer_request') {
+        pending.set(id, input.name);
         turn.answerAttempted = true;
-      }
+      } else if (input.name === 'take_request' && turn.nameChat) pending.set(id, input.name);
     },
     finish(id, output, failed) {
+      const tool = pending.get(id);
       if (!pending.delete(id) || failed || output?.isError) return;
       const content = output?.content ?? output;
       const text = Array.isArray(content) ? content.map(part => part?.content ?? part).find(part => part?.type === 'text')?.text : content;
       const receipt = output?.structuredContent ?? (typeof text === 'string' ? activityJson(text) : output);
-      if (receipt?.data?.answered === true) turn.answered = true;
+      if (tool === 'answer_request') {
+        if (receipt?.data?.answered === true) turn.answered = true;
+      } else if (turn.nameChat && !turn.takenBack && !turn.paused && !turn.answered) {
+        const name = nativeChatName(receipt?.data, turn.request);
+        if (name) {
+          turn.nameChat(name);
+          turn.nameChat = null;
+        }
+      }
+      return receipt;
     },
   };
 }
@@ -177,14 +204,15 @@ export function codexProgress(turn, serverName, call) {
     if (item?.type === 'mcpToolCall' && item.server === serverName && item.tool === 'call_tool_write') {
       delivery.start(item.id, item.arguments);
       if (method !== 'item/completed') return;
-      delivery.finish(item.id, item.result, item.status !== 'completed' || item.error);
+      const delivered = delivery.finish(item.id, item.result, item.status !== 'completed' || item.error);
       const args = item.arguments?.arguments, result = item.result;
       if (args?.project_id !== turn.request.projectId || args?.task_id !== turn.request.id) return;
-      const name = item.arguments.name;
       if (item.status !== 'completed' || item.error || result?.isError) return;
-      const receipt = result?.structuredContent ?? activityJson(result?.content?.find(part => part.type === 'text')?.text);
-      if (name === 'take_request' && receipt?.data?.taken === true)
-        connection = { threadId, server: item.server, ...(item.environmentId ? { environmentId: item.environmentId } : {}) };
+      if (item.arguments.name === 'take_request') {
+        const receipt = delivered ?? result?.structuredContent ?? activityJson(result?.content?.find(part => part.type === 'text')?.text);
+        if (receipt?.data?.taken === true)
+          connection = { threadId, server: item.server, ...(item.environmentId ? { environmentId: item.environmentId } : {}) };
+      }
     } else if (method === 'item/completed' && connection && !unsupported && item?.type === 'agentMessage' && item.phase === 'commentary' && typeof item.id === 'string' && !seen.has(item.id)
         && typeof item.text === 'string' && item.text.trim()) {
       seen.add(item.id);

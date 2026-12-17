@@ -130,7 +130,7 @@ function deliveryReminder(turn, reply) {
  * and sends the request, answers each can_use_tool with what the person answered on the website, refuses what nobody
  * here can answer, and ends the CLI's input once the turn's result is printed.
  */
-export function claudeTalk(listener, turn, prompt) {
+export function claudeTalk(listener, turn, prompt, resume) {
   const delivery = answerDelivery(turn);
   const writeTool = listener.plan?.rule?.replace(/\*$/, 'call_tool_write');
   let write = () => undefined, end = () => undefined;
@@ -145,6 +145,10 @@ export function claudeTalk(listener, turn, prompt) {
     reply: '', trouble: '',
     start(io) {
       ({ write, end } = io);
+      // Older clients may decline this control. It is never a user message or a turn to wait for.
+      if (turn.conversation && !resume) {
+        turn.nameChat = title => send({ type: 'control_request', request_id: 'research-loop-title', request: { subtype: 'rename_session', title } });
+      }
       send({ type: 'control_request', request_id: 'research-loop-initialize', request: { subtype: 'initialize' } });
       user(prompt);
     },
@@ -227,6 +231,10 @@ export function codexTalk(listener, turn, promptFor, { cwd, model, line, resume 
       threadId = thread.result?.thread?.id;
       if (thread.error || typeof threadId !== 'string') return talk.fail(thread.error);
       if (stopped()) return end();
+      // Only a fresh, durable thread. Naming is advisory and must never hold up a turn on older hosts.
+      if (turn.conversation && threadId !== resume && !thread.result.thread.name) {
+        turn.nameChat = name => send({ id: ++next, method: 'thread/name/set', params: { threadId, name } });
+      }
       const prompt = promptFor(threadId === resume);
       const started = await call('turn/start', { threadId, input: [{ type: 'text', text: prompt, text_elements: [] }] });
       if (started.error) return talk.fail(started.error);
