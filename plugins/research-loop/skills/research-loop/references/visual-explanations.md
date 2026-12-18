@@ -1,6 +1,6 @@
 # Visual explanations: help the reader connect the picture to the research
 
-Pair each visual with prose that answers the same research question, in chat, on a page or in a figure file.
+Replace measurement lists with rows and a chart of one matched metric. Keep failures, denominators and uncertainty. Explain the finding once.
 
 - State the question, how to read axes, colours, arrows or controls, what changed, what it means for the method or decision, and what is unverified. Fit the prose to the question; avoid retelling each label.
 - Put that reading beside the visual, in page text or the external caption, and give it again briefly in the final chat reply: a file, widget, link, tooltip or alt text alone is not the explanation. Image files carry labels and data, not explanatory paragraphs.

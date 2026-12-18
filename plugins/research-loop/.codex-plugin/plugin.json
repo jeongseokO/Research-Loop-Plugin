@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.0.50",
+  "version": "2.1.1",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Chat stays at the bottom as an answer or the input box grows, while you can still scroll up to read. Presentation drafts can use the timeline, images and tables from your research. The writing guide gives AI assistants the report format and field limits before they save.",
+        "release_notes": "Compare results against a baseline in notes and chat. Turn research records into a talk that shows how the method works, where the measurements came from and what remains uncertain. The writing guide asks assistants to connect claims to evidence and edit only the affected blocks. If a Live connection drops, open setup from the conversation.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

@@ -2,6 +2,23 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.1.1 — 2026-12-18
+
+Compare results against a baseline in notes and chat. Turn research records into a talk that shows how the method works, where the measurements came from and what remains uncertain. The writing guide asks assistants to connect claims to evidence and edit only the affected blocks. If a Live connection drops, open setup from the conversation.
+
+- 발표 초안은 연구 질문을 먼저 보여 주고, 같은 예산을 쓴 두 방법을 나란히 검토할 수 있게 합니다.
+- 노트와 대화에서 비교 기준을 바꾸고 근거가 달라진 슬라이드를 확인할 수 있습니다.
+- 대화 중 연결이 끊기면 해당 AI의 연결 안내를 열 수 있습니다.
+
+## 2.1.0 — 2026-12-18
+
+Compare a metric against any row in a note or chat table. Presentation drafts keep a measured claim with its own evidence and flag changed records. Live shows recent activity in the current tab. Automatic chat titles and Codex updates skip recognizable credentials.
+
+- 표의 값을 고치지 않고 지표와 기준 행을 바꿔 비교할 수 있습니다.
+- 연구 발표 초안에 측정 조건과 출처를 함께 넣고, 근거가 바뀐 주장은 표시합니다.
+- AI가 노트에 수치를 나열하면 비교할 단락을 짚어 줍니다.
+- 진행 중인 대화에서 연결이 알려 준 활동을 펼쳐 볼 수 있습니다. 접힌 공부 노트의 수식 코드는 읽을 때 받습니다.
+
 ## 2.0.50 — 2026-12-18
 
 Chat stays at the bottom as an answer or the input box grows, while you can still scroll up to read. Presentation drafts can use the timeline, images and tables from your research. The writing guide gives AI assistants the report format and field limits before they save.

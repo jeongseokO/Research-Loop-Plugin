@@ -105,6 +105,14 @@ export function usageOf(client, line) {
   return Object.keys(usage).length ? usage : null;
 }
 
+// An automatic progress copy and a native thread name have a different audience
+// from the CLI. Drop the complete text before splitting it if it contains a
+// recognizable credential, authentication header, private key or signed URL.
+function sensitiveActivity(text) {
+  const clean = text.normalize('NFKC').replace(/\p{Cf}/gu, '');
+  return /(?:\b(?:rll_|rlk_|sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA[A-Z0-9]{16}|eyJ[\w-]{8,}\.[\w-]{8,}\.)|-----BEGIN [\w ]*PRIVATE KEY-----|\b(?:bearer|basic)\s+[a-z0-9._~+/=-]{8,}|(?:authorization|cookie|api[_ -]?key|(?:access|refresh|id)[_ -]?token|password|passphrase|client[_ -]?secret|비밀번호|인증번호)["']?\s*[:=]|[?&](?:x-amz-signature|signature|sig|key|code|token)=|https?:\/\/[^\s/]+:[^\s/]+@)/iu.test(clean);
+}
+
 /** The progress tool takes 5,000 UTF-16 units per report. Prefer a paragraph or word boundary. */
 function remarkParts(text) {
   const parts = [];
@@ -131,7 +139,7 @@ function nativeChatName(data, request) {
   if (typeof words !== 'string') return '';
   // The site prefixes each LF-delimited quoted line. Skip it whole, even if it contains a Unicode line break.
   const first = words.split('\n').find(line => line.trim() && !line.trimStart().startsWith('>'))?.trim();
-  if (!first) return '';
+  if (!first || sensitiveActivity(first)) return '';
   const clean = first.slice(0, 512).split(/[\r\u2028\u2029]/, 1)[0].replace(/[\p{C}\p{Z}]+/gu, ' ').replace(/^[\s#>*~-]+/, '').trim();
   if (/(?:https?:\/\/|@|\b(?:rll_|rlk_|sk-|bearer\s)|password|passphrase|secret|api[ _-]?key|access[ _-]?token|비밀번호|인증번호|[a-z0-9_-]{32})/i.test(clean)) return '';
   if (!/[\p{L}\p{N}]/u.test(clean)) return '';
@@ -210,13 +218,15 @@ export function codexProgress(turn, serverName, call) {
       if (item.status !== 'completed' || item.error || result?.isError) return;
       if (item.arguments.name === 'take_request') {
         const receipt = delivered ?? result?.structuredContent ?? activityJson(result?.content?.find(part => part.type === 'text')?.text);
-        if (receipt?.data?.taken === true)
+        if (receipt?.data?.taken === true
+            && (receipt.data.taskId === undefined || receipt.data.taskId === turn.request.id)
+            && (receipt.data.projectId === undefined || receipt.data.projectId === turn.request.projectId))
           connection = { threadId, server: item.server, ...(item.environmentId ? { environmentId: item.environmentId } : {}) };
       }
     } else if (method === 'item/completed' && connection && !unsupported && item?.type === 'agentMessage' && item.phase === 'commentary' && typeof item.id === 'string' && !seen.has(item.id)
         && typeof item.text === 'string' && item.text.trim()) {
       seen.add(item.id);
-      pending.push(...remarkParts(item.text));
+      if (!sensitiveActivity(item.text)) pending.push(...remarkParts(item.text));
     }
     return drain();
   };

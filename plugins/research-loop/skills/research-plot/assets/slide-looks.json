@@ -61,9 +61,9 @@
     "lab": {
       "family": "sans",
       "background": "FFFFFF",
-      "strong": "111418",
-      "body": "2A2E33",
-      "muted": "6E747B",
+      "strong": "132339",
+      "body": "263343",
+      "muted": "576579",
       "axis": "8A9096",
       "rule": "DADDE1",
       "bar": "CBD8E6",
@@ -402,7 +402,7 @@
       },
       "big-number": {
         "w": 556,
-        "h": 339
+        "h": 411
       }
     },
     "progress": {
@@ -424,7 +424,7 @@
       },
       "big-number": {
         "w": 556,
-        "h": 343
+        "h": 415
       }
     },
     "memo": {
