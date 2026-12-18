@@ -1,0 +1,113 @@
+{
+  "id": "share",
+  "type": "explainer",
+  "caption": "설명용 가정. 같은 크기의 세 층에서 민감도 비를 2∶5∶2로 두었다. 칸은 용량이며 토큰 위치나 실측값을 뜻하지 않는다.",
+  "spec": {
+    "title": "전체 36칸 중 9칸을 남기는 두 가지 방법",
+    "lanes": [
+      "앞층  s₁ = 2",
+      "중간층  s₂ = 5",
+      "뒤층  s₃ = 2"
+    ],
+    "legend": {
+      "k": "남김",
+      "d": "줄임"
+    },
+    "parts": [
+      {
+        "id": "full1",
+        "kind": "vector",
+        "label": "원본 12칸",
+        "col": 1,
+        "row": 1,
+        "cells": "kkkkkkkkkkkk"
+      },
+      {
+        "id": "uniform1",
+        "kind": "vector",
+        "label": "균일 3칸",
+        "col": 2,
+        "row": 1,
+        "cells": "kkkddddddddd"
+      },
+      {
+        "id": "weighted1",
+        "kind": "vector",
+        "label": "비례 2칸",
+        "col": 3,
+        "row": 1,
+        "cells": "kkdddddddddd",
+        "tone": 2
+      },
+      {
+        "id": "full2",
+        "kind": "vector",
+        "label": "원본 12칸",
+        "col": 1,
+        "row": 2,
+        "cells": "kkkkkkkkkkkk"
+      },
+      {
+        "id": "uniform2",
+        "kind": "vector",
+        "label": "균일 3칸",
+        "col": 2,
+        "row": 2,
+        "cells": "kkkddddddddd"
+      },
+      {
+        "id": "weighted2",
+        "kind": "vector",
+        "label": "비례 5칸",
+        "col": 3,
+        "row": 2,
+        "cells": "kkkkkddddddd",
+        "tone": 2
+      },
+      {
+        "id": "full3",
+        "kind": "vector",
+        "label": "원본 12칸",
+        "col": 1,
+        "row": 3,
+        "cells": "kkkkkkkkkkkk"
+      },
+      {
+        "id": "uniform3",
+        "kind": "vector",
+        "label": "균일 3칸",
+        "col": 2,
+        "row": 3,
+        "cells": "kkkddddddddd"
+      },
+      {
+        "id": "weighted3",
+        "kind": "vector",
+        "label": "비례 2칸",
+        "col": 3,
+        "row": 3,
+        "cells": "kkdddddddddd",
+        "tone": 2
+      }
+    ],
+    "links": [],
+    "steps": [
+      {
+        "title": "예산 고정",
+        "text": "두 배분 모두 9칸을 쓸 수 있다. 원래 캐시의 25%다."
+      },
+      {
+        "title": "배분 차이",
+        "text": "중간층의 몫은 9 × 5/(2+5+2) = 5칸이다. 앞뒤 층에서 한 칸씩 옮긴 셈이다.",
+        "focus": [
+          "uniform1",
+          "weighted1",
+          "uniform2",
+          "weighted2",
+          "uniform3",
+          "weighted3"
+        ]
+      }
+    ]
+  }
+}

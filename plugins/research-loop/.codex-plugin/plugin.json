@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Compare results against a baseline in notes and chat. Turn research records into a talk that shows how the method works, where the measurements came from and what remains uncertain. The writing guide asks assistants to connect claims to evidence and edit only the affected blocks. If a Live connection drops, open setup from the conversation.",
+        "release_notes": "Start a conversation at the top of Home and keep separate drafts for each project. Compare layers and token positions in interactive figures, preview a style before editing, and export slides with editable tables and chart error bars. New public links ask for confirmation and expire after seven days by default.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

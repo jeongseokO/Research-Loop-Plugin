@@ -1,0 +1,100 @@
+{
+  "id": "weighted-shares",
+  "type": "explainer",
+  "spec": {
+    "title": "KV 캐시의 25%를 층별로 나누는 법",
+    "lanes": [
+      "보정",
+      "추론"
+    ],
+    "legend": {
+      "k": "유지",
+      "d": "제거"
+    },
+    "parts": [
+      {
+        "id": "cal",
+        "kind": "data",
+        "label": "보정 문장",
+        "sub": "128개",
+        "col": 1,
+        "row": 1
+      },
+      {
+        "id": "score",
+        "kind": "vector",
+        "label": "층별 민감도 sᵢ",
+        "sub": "측정식 미기재",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "split",
+        "kind": "op",
+        "label": "층별 한도 bᵢ",
+        "sub": "bᵢ = B sᵢ / ∑s",
+        "math": "b_i = B\\frac{s_i}{\\sum_j s_j}",
+        "col": 3,
+        "row": 1,
+        "tone": 2
+      },
+      {
+        "id": "before",
+        "kind": "store",
+        "label": "원래 KV 캐시",
+        "sub": "전체 용량 C",
+        "cells": "kkkkkkkk",
+        "col": 1,
+        "row": 2
+      },
+      {
+        "id": "after",
+        "kind": "store",
+        "label": "남은 KV 캐시",
+        "sub": "B = 25% × C",
+        "cells": "kkdddddd",
+        "col": 3,
+        "row": 2,
+        "tone": 2
+      },
+      {
+        "id": "answer",
+        "kind": "model",
+        "label": "답 생성",
+        "col": 4,
+        "row": 2
+      }
+    ],
+    "links": [
+      {
+        "from": "cal",
+        "to": "score"
+      },
+      {
+        "from": "score",
+        "to": "split"
+      },
+      {
+        "from": "split",
+        "to": "after",
+        "style": "control",
+        "label": "bᵢ"
+      },
+      {
+        "from": "before",
+        "to": "after",
+        "label": "층별 축소"
+      },
+      {
+        "from": "after",
+        "to": "answer"
+      }
+    ],
+    "steps": [
+      {
+        "title": "KV 캐시의 25%를 층별로 나누는 법"
+      }
+    ]
+  },
+  "caption": "칸은 용량을 나타낸다. 민감도가 모두 0 이상이고 합이 양수라면 전체 보유량 B를 민감도에 비례해 나눌 수 있다. 층별 실측값, 반올림과 토큰 선택 기준은 기록에 없다."
+}

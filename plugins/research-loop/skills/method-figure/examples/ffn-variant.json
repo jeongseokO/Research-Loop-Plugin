@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "title": "FFN만 바꾼 두 블록의 비교 예시",
+  "panels": [
+    {
+      "kind": "stack",
+      "title": "기본 블록",
+      "input": "x",
+      "output": "y",
+      "layers": [
+        {
+          "id": "norm",
+          "label": "LayerNorm",
+          "kind": "norm"
+        },
+        {
+          "id": "attn",
+          "label": "Attention"
+        },
+        {
+          "id": "add",
+          "label": "잔차 합",
+          "kind": "add"
+        },
+        {
+          "id": "prenorm",
+          "label": "LayerNorm",
+          "kind": "norm"
+        },
+        {
+          "id": "ffn",
+          "label": "FFN"
+        },
+        {
+          "id": "out",
+          "label": "잔차 합",
+          "kind": "add"
+        }
+      ],
+      "skips": [
+        {
+          "from": "input",
+          "to": "add"
+        },
+        {
+          "from": "add",
+          "to": "out"
+        }
+      ]
+    },
+    {
+      "kind": "stack",
+      "title": "게이트 적용",
+      "input": "x",
+      "output": "y",
+      "layers": [
+        {
+          "id": "norm",
+          "label": "LayerNorm",
+          "kind": "norm"
+        },
+        {
+          "id": "attn",
+          "label": "Attention"
+        },
+        {
+          "id": "add",
+          "label": "잔차 합",
+          "kind": "add"
+        },
+        {
+          "id": "prenorm",
+          "label": "LayerNorm",
+          "kind": "norm"
+        },
+        {
+          "id": "ffn",
+          "label": "Gated FFN"
+        },
+        {
+          "id": "out",
+          "label": "잔차 합",
+          "kind": "add"
+        }
+      ],
+      "skips": [
+        {
+          "from": "input",
+          "to": "add"
+        },
+        {
+          "from": "add",
+          "to": "out"
+        }
+      ],
+      "detail": {
+        "of": "ffn",
+        "title": "Gated FFN",
+        "rows": [
+          [
+            "h"
+          ],
+          [
+            "Wᵥ h",
+            "SiLU(Wɡ h)"
+          ],
+          [
+            "원소별 곱"
+          ],
+          [
+            "출력 투영"
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "id": "shared-h",
+  "type": "explainer",
+  "caption": "예시 구조. 문서당 한 번 만든 H는 검증기까지 쓰인다. Router 학습법과 채점식은 미상이다.",
+  "spec": {
+    "title": "문서 표현 H는 어디까지 쓰일까?",
+    "layout": "grid",
+    "parts": [
+      {
+        "id": "doc",
+        "label": "문서 x",
+        "kind": "data",
+        "col": 1,
+        "row": 1
+      },
+      {
+        "id": "encoder",
+        "label": "인코딩",
+        "sub": "문서당 1회",
+        "kind": "op",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "h",
+        "label": "문서 표현 H",
+        "sub": "공유",
+        "kind": "store",
+        "tone": 1,
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "q",
+        "label": "질의 q",
+        "kind": "data",
+        "col": 3,
+        "row": 5,
+        "tone": 2
+      },
+      {
+        "id": "router",
+        "label": "Router",
+        "sub": "택일",
+        "kind": "decision",
+        "col": 3,
+        "row": 3
+      },
+      {
+        "id": "a",
+        "label": "모델 A",
+        "kind": "model",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "b",
+        "label": "모델 B",
+        "kind": "model",
+        "col": 4,
+        "row": 4
+      },
+      {
+        "id": "verify",
+        "label": "검증기",
+        "sub": "H와 답",
+        "kind": "op",
+        "col": 5,
+        "row": 3
+      },
+      {
+        "id": "score",
+        "label": "점수",
+        "kind": "data",
+        "col": 6,
+        "row": 3
+      }
+    ],
+    "links": [
+      {
+        "from": "doc",
+        "to": "encoder"
+      },
+      {
+        "from": "encoder",
+        "to": "h"
+      },
+      {
+        "from": "h",
+        "to": "router",
+        "label": "H"
+      },
+      {
+        "from": "q",
+        "to": "router",
+        "label": "q"
+      },
+      {
+        "from": "router",
+        "to": "a",
+        "style": "control"
+      },
+      {
+        "from": "router",
+        "to": "b",
+        "style": "control"
+      },
+      {
+        "from": "h",
+        "to": "a"
+      },
+      {
+        "from": "h",
+        "to": "b"
+      },
+      {
+        "from": "q",
+        "to": "a"
+      },
+      {
+        "from": "q",
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "verify",
+        "label": "답"
+      },
+      {
+        "from": "b",
+        "to": "verify",
+        "label": "답"
+      },
+      {
+        "from": "h",
+        "to": "verify",
+        "label": "H"
+      },
+      {
+        "from": "verify",
+        "to": "score"
+      }
+    ],
+    "steps": [
+      {
+        "title": "전체 경로",
+        "text": "실선은 H와 q의 전달, 점선은 모델 선택을 나타낸다.",
+        "show": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "title": "A를 선택한 경우",
+        "focus": [
+          "h",
+          "q",
+          "router",
+          "a",
+          "verify",
+          "score"
+        ],
+        "hide": [
+          "b"
+        ]
+      },
+      {
+        "title": "B를 선택한 경우",
+        "focus": [
+          "h",
+          "q",
+          "router",
+          "b",
+          "verify",
+          "score"
+        ],
+        "hide": [
+          "a"
+        ],
+        "show": [
+          "b"
+        ]
+      }
+    ]
+  }
+}

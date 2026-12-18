@@ -2,6 +2,16 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.1.2 — 2026-12-18
+
+Start a conversation at the top of Home and keep separate drafts for each project. Compare layers and token positions in interactive figures, preview a style before editing, and export slides with editable tables and chart error bars. New public links ask for confirmation and expire after seven days by default.
+
+- 전체 홈과 프로젝트 홈에서 바로 대화를 시작할 수 있습니다. 연구 질문과 오늘 할 일은 필요한 만큼 펼쳐 봅니다.
+- 도해에서 같은 위치를 짚어 두 방법을 비교하고, 스타일을 미리 본 뒤 편집에 반영할 수 있습니다.
+- 발표에 비교 기준과 차이, 측정 오차를 함께 담고 PPTX에서 표와 차트를 편집할 수 있습니다.
+- AI가 모델의 바뀐 부분과 정보의 흐름을 그리고, 배분 비율의 기준이 빠진 설명을 찾아 고치도록 지침을 정리했습니다.
+- 링크를 공개할 때 한 번 더 확인합니다. 새 공개 링크는 기본 7일 동안 열립니다.
+
 ## 2.1.1 — 2026-12-18
 
 Compare results against a baseline in notes and chat. Turn research records into a talk that shows how the method works, where the measurements came from and what remains uncertain. The writing guide asks assistants to connect claims to evidence and edit only the affected blocks. If a Live connection drops, open setup from the conversation.

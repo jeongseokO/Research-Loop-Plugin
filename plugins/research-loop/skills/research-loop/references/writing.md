@@ -1,6 +1,6 @@
 # Writing design — one canonical guide
 
-The server's writing guide, `get_guide(topic:writing)`, owns writing design. Do not copy its full policy into skills or load every guide at startup. A technical report normally needs core, plain, shape, report, voice, lists, annotations and evidence, followed by review. Reuse modules at the same revision within the task.
+Start with `get_guide(topic:writing)`. Reuse sections at the same revision. For a report, read core, plain, shape, report and only the extra sections the evidence needs. After core, request up to three together, e.g. `get_guide({"topic":"writing","section":"plain-ko,shape,report"})`. Read review before saving.
 
 The guide's English is instruction language only. Follow core's output-language rule and annotations' naming/localization rules; reports, captions and clickable explanations follow the user's language unless explicitly requested otherwise.
 

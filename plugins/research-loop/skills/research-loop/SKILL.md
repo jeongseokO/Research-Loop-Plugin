@@ -69,6 +69,6 @@ Reread a guide once get_project_instructions `guides` moves.
 - Preserve unrelated content; never replace a page from a partial read. Project, page and assignment revisions differ.
 - Applied and approval-pending differ; approval is never bypassed. Only the human accepts or declines assignments; Main completion stays with the human unless they explicitly instruct it for that Main.
 - A task is not permission for new costly experiments, assignments or schedule changes. Never expose credentials or private cross-project planning.
-- Lead with the question or purpose. State simple findings in words. Use explainer for paths or states. Keep labels and data in figures, [explanations](references/visual-explanations.md) nearby and in final replies.
+- Keep sequences in prose. Show changed operators, paths and states in [method figures](../method-figure/SKILL.md). Keep [explanations](references/visual-explanations.md) nearby.
 - Reconcile only verified changes; keep unchecked dependencies and unapplied proposals pending. No relevant change, no write.
 - After related work, check [missed completion](references/tasks.md#missed-completion) on the owner’s assignment.
