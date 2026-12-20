@@ -2,6 +2,13 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.2.1 — 2026-12-21
+
+Open a link to the AI agent examples on the Research Loop homepage and keep your place while the interactive diagram loads. The mobile menu fits the narrowest supported screens. Your existing AI connections and project permissions stay the same.
+
+- AI 에이전트 소개로 바로 들어갈 때 도해가 완성돼도 읽던 위치가 바뀌지 않게 했습니다.
+- 폭이 320px인 화면에서도 상단 메뉴를 화면 안에 맞췄습니다.
+
 ## 2.2.0 — 2026-12-21
 
 Keep a paper open beside your notes, calendar or conversation in the new project workspace. Ask your connected assistant to explain a method with a diagram or schedule a review within the permissions you grant. Connect notes to evidence on a shared board, reply to a specific memo and turn a presentation page into an editable slide deck. You can switch back to Legacy in Settings.

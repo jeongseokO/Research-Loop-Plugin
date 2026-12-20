@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Keep a paper open beside your notes, calendar or conversation in the new project workspace. Ask your connected assistant to explain a method with a diagram or schedule a review within the permissions you grant. Connect notes to evidence on a shared board, reply to a specific memo and turn a presentation page into an editable slide deck. You can switch back to Legacy in Settings.",
+        "release_notes": "Open a link to the AI agent examples on the Research Loop homepage and keep your place while the interactive diagram loads. The mobile menu fits the narrowest supported screens. Your existing AI connections and project permissions stay the same.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
