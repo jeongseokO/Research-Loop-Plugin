@@ -1,0 +1,4 @@
+interface:
+  display_name: "프로젝트 라이브러리"
+  short_description: "원본을 한곳에 두고 폴더, 표의 행, 팀 작업대에서 다시 찾을 수 있게 정리합니다."
+  default_prompt: "Use $project-library to organize the requested materials in Research Loop and verify their paths."

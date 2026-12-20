@@ -1,6 +1,6 @@
 # Research tree
 
-Use the tree to recover research direction and decisions, not duplicate every page.
+For a history question, start with the decision trail. Verify changes of direction with `get_research_page` and link the evidence. For changes since a known revision of the same project use `sync_project(after_revision)`. Check the returned revision and any gaps before treating the interval as complete. Identify missing dates, reasons and sources. A history question alone requires no write.
 
 1. Read project instructions and `get_guide(topic:tree)` once for this task. The tree tools are in the tree group, outside the tool list: `call_tool_read` and `call_tool_write` call them, and `describe_tools(group:"tree")` gives their arguments. Start with the small `get_research_tree` summary.
 2. Read only the affected branch or record with `view:nodes` and `branch_id` or `object_id`. Use `view:unplaced` for placement and `view:story` for turning points. Collections are partial: continue with `nextOffset` and `projectRevision` only when needed.

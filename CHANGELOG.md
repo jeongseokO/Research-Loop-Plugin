@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.2.0 — 2026-12-21
+
+Keep a paper open beside your notes, calendar or conversation in the new project workspace. Ask your connected assistant to explain a method with a diagram or schedule a review within the permissions you grant. Connect notes to evidence on a shared board, reply to a specific memo and turn a presentation page into an editable slide deck. You can switch back to Legacy in Settings.
+
+- 프로젝트 안에서 탭을 나눠 원본을 보면서 노트를 쓰거나 AI와 대화할 수 있습니다.
+- 스페이스에 자료와 메모를 연결하고 팀원과 AI의 답글을 작성자별로 확인할 수 있습니다.
+- 페이지에서 여러 블록을 함께 옮기거나 되돌리고, 발표 페이지에서는 템플릿을 골라 슬라이드를 직접 편집할 수 있습니다.
+- 새 화면에서 페이지별 공유, AI 연결과 기기 권한을 관리합니다. 이전 화면은 설정의 테마에서 선택할 수 있습니다.
+
 ## 2.1.2 — 2026-12-18
 
 Start a conversation at the top of Home and keep separate drafts for each project. Compare layers and token positions in interactive figures, preview a style before editing, and export slides with editable tables and chart error bars. New public links ask for confirmation and expire after seven days by default.

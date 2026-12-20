@@ -1,10 +1,13 @@
 ## Writes and review
 
-Tools named here that are not in your tool list (batch edits, links, impacts, reviews, proposals) are in the records, databases and reviews groups: `call_tool_read` and `call_tool_write` call them, and `describe_tools` gives their arguments.
+A repository's `.research-loop.json` may contain `{"project": "<project ID>", "name": "<project name>"}` and no secrets. Verify this hint against the selected account. Offer to save it when a person links a project. Claude Code commands `/research-loop:brief`, `record`, `explain` and `task` can use it.
+
+Tools named here that are not in your tool list (batch edits, links, impacts, reviews, proposals) are in the records, library, databases and reviews groups: `call_tool_read` and `call_tool_write` call them, and `describe_tools` gives their arguments.
 
 - For substantive writing, including analyses and patches, follow [Writing design](writing.md): read the canonical core and applicable modules once per revision. Type templates supplement them. Tiny spelling edits need no broader rewrite.
 
 - Choose the record that owns the knowledge: question, literature, method, dataset, experiment, result/claim, paper or rebuttal. Reuse a verified existing target before creating another; notes remain scratch work, meetings and reading routes, not a duplicate result store. Do not automatically move old notes or bypass a protected type by writing into a note. Link canonical pages from concise synthesis. The server's writing/type guides hold the formats; load only those needed.
+- Before filing a saved record, read the destination with `get_project_library` (library). For a file, link its verified attachment block. Use [Project library](../../project-library/SKILL.md) for scope, identity, permissions and recovery.
 - A simple table goes directly in the page, e.g. `{"id":"t","type":"table","columns":["Run","Score"],"rows":[["A",3]]}`. No database calls. For a table shared by notes, use `describe_tools(group:"databases")`. Reuse `databaseId` from the page or search titles before creating. Insert the returned block with the page revision. Read selected rows and columns with `get_note_database`, then `patch_note_database` by row id at the table revision. A proposed edit awaits review in the table.
 - Keep curated benchmark examples once on the dataset page using `get_guide(topic:record, type:dataset)`. Choose meaningful columns for that dataset and preserve stable sample IDs/provenance; do not force every dataset into input/output. Analysis links to the relevant example and explains its relevance instead of copying the specimen. Keep full data in its source artifact, not an unbounded examples table.
 - Read `get_project_instructions` before work on each task/project. If the server reports `instructions_required`, read the current instructions, recheck the intended work, then retry. Page/brief reads do not confirm instructions; no MCP operation may edit them.

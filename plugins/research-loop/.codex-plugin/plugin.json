@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Start a conversation at the top of Home and keep separate drafts for each project. Compare layers and token positions in interactive figures, preview a style before editing, and export slides with editable tables and chart error bars. New public links ask for confirmation and expire after seven days by default.",
+        "release_notes": "Keep a paper open beside your notes, calendar or conversation in the new project workspace. Ask your connected assistant to explain a method with a diagram or schedule a review within the permissions you grant. Connect notes to evidence on a shared board, reply to a specific memo and turn a presentation page into an editable slide deck. You can switch back to Legacy in Settings.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

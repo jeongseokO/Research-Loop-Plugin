@@ -18,6 +18,10 @@ Name the question the reader should answer by looking. If the answer is only a s
 
 In Research Loop use the line style by default and print for grayscale. Read `get_guide(topic:writing, section:explainer)` for editable states or `get_guide(topic:visualization, section:method-overview)` for architecture. For other stills **default to code-authored vectors**. Use [visual quality](../research-loop/references/visual-quality.md) at final size. Preserve symbols, alignment and scale across panels. Check that an arrow carries the named object and every count balances. Keep prose in the [caption](../research-loop/references/visual-explanations.md).
 
+## Design for the reading pane
+
+Use gray for shared parts and black or white ink for the change. Label straight links and distinguish exceptional paths with a dash. Check both themes at 340 px. See [reading pane and export](references/input.md#design-for-the-reading-pane).
+
 ## Render and inspect
 
 For equal-sized rows use [position selection](examples/positions-input.json) with the current writing guide. Give confirmed scores and a top count only if larger scores win. For known positions use masks. For quantities alone give counts. The app checks totals and returns editable parts on readback.

@@ -323,7 +323,7 @@ function selection(panel) {
 
 // At most six panels: try each possible break between neighbours. A shared scale
 // keeps the same symbol and line weight in every panel, including the last row.
-function compose(panels, mm, smallest, frame) {
+function compose(panels, mm, smallest, frame, targetPt = 6) {
   const gap = 16, points = mm * 72 / 25.4;
   let best;
   for (let cut = 0; cut < 1 << (panels.length - 1); cut++) {
@@ -344,10 +344,10 @@ function compose(panels, mm, smallest, frame) {
       if (!best || scale > best.scale) best = { rows, w, h, scale, small: smallest * scale * .75 };
       continue;
     }
-    // Aim for 7 pt body type. Keep comparisons side by side when 6 pt is attainable.
+    // Prefer readable labels at the selected final size, keeping panels in source order.
     const small = smallest * points / w;
-    const penalty = Math.max(0, 6 - small) * 100 + Math.max(0, mm * h / w - 235) / 8
-      + Math.abs(7 - 13 * points / w) + rows.length / 2;
+    const penalty = Math.max(0, targetPt - small) * 100 + Math.max(0, mm * h / w - 235) / 8
+      + Math.abs(targetPt + 1 - 13 * points / w) + rows.length / 2;
     if (!best || penalty < best.penalty) best = { rows, w, h, penalty, small };
   }
   const { w, h, rows } = best;
@@ -443,12 +443,13 @@ export function architectureSlide(source, w, h) {
   };
 }
 
-export function architectureFigure(source, forScreen = false, widthMm) {
-  const limit = (widthMm ?? 178) * 72 / 25.4 * 12 / 6;
+export function architectureFigure(source, forScreen = false, widthMm, targetPt = 6) {
+  check(Number.isFinite(targetPt) && targetPt >= 5 && targetPt <= 12, 'Use a figure type target of 5 to 12 pt.');
+  const limit = (widthMm ?? 178) * 72 / 25.4 * 12 / targetPt;
   const { title, panels, interactive, descriptions, smallest, authorIssue } = prepare(source, forScreen, limit);
   const mm = widthMm ?? (panels.length === 1 && panels[0].width <= 480 ? 85 : 178);
   check(Number.isFinite(mm) && mm >= 60 && mm <= 210, 'Use a paper width of 60 to 210 mm.');
-  const { w, h, art, minFontPt } = compose(panels, mm, smallest);
+  const { w, h, art, minFontPt } = compose(panels, mm, smallest, undefined, targetPt);
   return {
     title, interactive, authorIssue, widthMm: mm, heightMm: mm * h / w, minFontPt,
     svg: svg(w, h, art, title + '. ' + descriptions.join('; '), '', mm),

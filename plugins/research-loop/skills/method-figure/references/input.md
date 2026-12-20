@@ -24,7 +24,7 @@ Only these fields are accepted. Unknown fields are rejected.
 - `kind`: `module`, `vector`, `tensor`, `tokens`, `cache`, `operator`, `input`, `output`.
   Use `vector` for a bracketed name and known dimension, e.g. `h (d=512)`. The grid in `tensor` and the strip in `tokens` are schematic. Their cells carry no measurements.
 - `row` and `column`: integers 0–4. Rows increase downward; columns rightward.
-- `accent`: `blue` (default), `teal`, `purple`, `orange`, `gray`.
+- `accent` defaults to `ink` for the focal operation. Use `gray` for reference. Use `teal`, `blue`, `orange` or `purple` when an existing legend or the reader specifies it.
 - Edge: `source`, `target`, optional `label`, `dashed`, `route`, `sourcePort`,
   `targetPort`.
 - `route`: `auto` (default), `direct`, `above`, `below`, `left`, `right`.
@@ -137,3 +137,9 @@ output refusal and explicit overwrite, preserved source bytes, PNG dimensions,
 manifest hashes, selectable SVG text, XML safety, literal dollar signs, vertical
 panels, absent fonts, unsupported CJK glyphs, and clipping failures. Render tests
 are explicitly skipped if matplotlib is unavailable; validation tests still run.
+
+## Design for the reading pane
+
+Use an editable explainer in chats and pages when the reader could inspect a step. Leave the host canvas visible. Use black ink in light mode and white ink in dark mode. Export on white paper. Draw shared parts in `gray` and emphasize the changed operation in `ink`. Name the change, and use a labeled dashed line for an exceptional path. Preserve existing legends. For natural-language labels prefer the reader’s sans face when installed and glyph-complete.
+
+Keep related inputs and outputs on one axis. Connect visible endpoints with short straight strokes. Route a real bypass outside a lane. Leave a clear gap at every label. Avoid a second frame inside a page, shadows, gradients or ornamental icons. On a 340 px split pane a reader must still follow one complete path. When necessary, split the drawing into an overview and a keyed detail with the same names and alignment. Inspect both on light and dark grounds and check the static export separately.

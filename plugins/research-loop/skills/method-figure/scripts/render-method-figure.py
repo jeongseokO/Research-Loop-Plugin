@@ -17,8 +17,8 @@ from render_guard import DEFAULT_TIMEOUT, RenderLimitError, file_metadata, run_p
 
 VERSION = 1
 KINDS = {"module", "vector", "tensor", "tokens", "cache", "operator", "input", "output"}
-COLORS = {"blue": "#3973B9", "teal": "#25887E", "purple": "#8062AF",
-          "orange": "#C67C33", "gray": "#697888"}
+COLORS = {"ink": "#111111", "blue": "#536E91", "teal": "#08695F", "purple": "#8062AF",
+          "orange": "#AC5D19", "gray": "#666666"}
 PORTS = {"north", "south", "east", "west"}
 DX, DY, WIDTH, HEIGHT = 3.5, 2.22, 2.24, 1.16
 OUTPUT_NAMES = {"sourceJson": "method-source.json", "svg": "method-overview.svg",
@@ -104,7 +104,7 @@ def validate(spec):
             ids.add(node["id"])
             require(type(node["kind"]) is str and node["kind"] in KINDS, f"{loc}.kind: expected {sorted(KINDS)}")
             short_text(node["label"], 8 if node["kind"] == "operator" else 28, f"{loc}.label")
-            require(type(node.get("accent", "blue")) is str and node.get("accent", "blue") in COLORS,
+            require(type(node.get("accent", "ink")) is str and node.get("accent", "ink") in COLORS,
                     f"{loc}.accent: expected one of {sorted(COLORS)}")
             for coordinate in ("row", "column"):
                 require(type(node[coordinate]) is int and 0 <= node[coordinate] <= 4,
@@ -278,7 +278,7 @@ def select_font(spec, requested, font_manager, ft2font):
         labels += [panel.get("title", "")] + [n["label"] for n in panel["nodes"]]
         labels += [e.get("label", "") for e in panel["edges"]]
     needed = {ord(c) for c in "".join(labels) if not c.isspace()}
-    candidates = [requested] if requested else ["DejaVu Sans", "Noto Sans CJK KR", "Noto Sans CJK SC",
+    candidates = [requested] if requested else ["KoddiUD OnGothic", "Pretendard", "Atkinson Hyperlegible Next", "DejaVu Sans", "Noto Sans CJK KR", "Noto Sans CJK SC",
                   "Noto Sans CJK JP", "Apple SD Gothic Neo", "PingFang SC", "Malgun Gothic", "Arial Unicode MS"]
     for name in candidates:
         try:
@@ -322,11 +322,11 @@ def fit_node_text(ax, artist, width, height, lines=2):
 
 def draw_node(ax, node, patches, font_scale=1):
     x, y = position(node)
-    color = COLORS[node.get("accent", "blue")]
+    color = COLORS[node.get("accent", "ink")]
     kind = node["kind"]
     if kind == "operator":
         ax.add_patch(patches.Circle((x, y), .46, fc="white", ec=color, lw=1.15, zorder=3))
-        artist = ax.text(x, y, node["label"], ha="center", va="center", fontsize=10 * font_scale, weight="bold", color="#243247", zorder=4)
+        artist = ax.text(x, y, node["label"], ha="center", va="center", fontsize=10 * font_scale, weight="bold", color="#222222", zorder=4)
         fit_node_text(ax, artist, .70, .70, lines=1)
         return
     if kind == "vector":
@@ -337,7 +337,7 @@ def draw_node(ax, node, patches, font_scale=1):
             half = HEIGHT / 2
             ax.plot([inset, edge, edge, inset], [y - half, y - half, y + half, y + half],
                     color=color, lw=1.1, solid_capstyle="butt", zorder=3)
-        artist = ax.text(x, y, node["label"], ha="center", va="center", fontsize=10 * font_scale, color="#243247", zorder=4)
+        artist = ax.text(x, y, node["label"], ha="center", va="center", fontsize=10 * font_scale, color="#222222", zorder=4)
         fit_node_text(ax, artist, WIDTH - .36, .95)
         return
     rounding = .16 if kind in ("input", "output") else .06
@@ -359,7 +359,7 @@ def draw_node(ax, node, patches, font_scale=1):
             for layer in range(3):
                 ax.add_patch(patches.FancyBboxPatch((x - .59 + layer * .06, y + .01 + layer * .12), 1.06, .20,
                              boxstyle="round,pad=0,rounding_size=.045", fc="white", ec=color, lw=.9, zorder=4 + layer))
-    artist = ax.text(x, label_y, node["label"], ha="center", va="center", fontsize=9 * font_scale, color="#243247", linespacing=1.08, zorder=8)
+    artist = ax.text(x, label_y, node["label"], ha="center", va="center", fontsize=9 * font_scale, color="#222222", linespacing=1.08, zorder=8)
     fit_node_text(ax, artist, WIDTH - .18, .50 if kind in ("tensor", "tokens", "cache") else .95)
 
 
@@ -377,7 +377,7 @@ def edge_label(ax, edge, points, panel, paths, font_scale):
     """Try both sides of each segment against the actual printed bounds."""
     from matplotlib.transforms import Bbox
     text = edge["label"]
-    artist = ax.text(0, 0, text, fontsize=7.5 * font_scale, color="#35495B",
+    artist = ax.text(0, 0, text, fontsize=7.5 * font_scale, color="#444444",
                      ha="center", va="center", linespacing=1.08, zorder=9)
     segments = [(a, b) for _, run in paths for a, b in zip(run, run[1:])]
     def length(pair):
@@ -432,7 +432,7 @@ def render(spec, geometry, font, staging, formats=("png",), profile="paper"):
         fig = plt.figure(figsize=inches, facecolor="white")
         try:
             if spec.get("title"):
-                fig.text(.025, 1 - .20 / height, spec["title"], va="top", fontsize=12 * font_scale, weight="bold", color="#243247")
+                fig.text(.025, 1 - .20 / height, spec["title"], va="top", fontsize=12 * font_scale, weight="bold", color="#222222")
             xoffset, yoffset = 0., height - (.8 if spec.get("title") else 0)
             for panel, (paths, bounds), (pw, ph) in zip(arranged, panels, sizes):
                 if not horizontal:
@@ -445,19 +445,19 @@ def render(spec, geometry, font, staging, formats=("png",), profile="paper"):
                 ax.axis("off")
                 if panel.get("title"):
                     if horizontal:
-                        ax.text(bounds[0] + .4, bounds[3] - .20, panel["title"], va="top", fontsize=10 * font_scale, weight="bold", color="#243247")
+                        ax.text(bounds[0] + .4, bounds[3] - .20, panel["title"], va="top", fontsize=10 * font_scale, weight="bold", color="#222222")
                     else:
                         fig.text(.4 / width, (yoffset + ph - .20) / height, panel["title"], va="top",
-                                 fontsize=10 * font_scale, weight="bold", color="#243247")
+                                 fontsize=10 * font_scale, weight="bold", color="#222222")
                 for edge, points in paths:
                     path = MplPath(points, [MplPath.MOVETO] + [MplPath.LINETO] * (len(points) - 1))
                     ax.add_patch(patches.FancyArrowPatch(path=path, arrowstyle="-|>", mutation_scale=11 * font_scale,
-                                 lw=1.1 * font_scale, linestyle="--" if edge.get("dashed") else "-", color="#627187", zorder=2))
+                                 lw=1.1 * font_scale, linestyle="--" if edge.get("dashed") else "-", color="#666666", zorder=2))
                     if edge.get("label"):
                         edge_label(ax, edge, points, panel, paths, font_scale)
                 for _, points in paths:
                     if len(points) >= 3 and is_branch(points[0], points[1], paths):
-                        ax.plot(*points[1], "o", ms=2.7 * font_scale, color="#627187", zorder=3)
+                        ax.plot(*points[1], "o", ms=2.7 * font_scale, color="#666666", zorder=3)
                 for node in panel["nodes"]:
                     draw_node(ax, node, patches, font_scale)
                 if horizontal:
