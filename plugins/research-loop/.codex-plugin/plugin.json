@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Open a link to the AI agent examples on the Research Loop homepage and keep your place while the interactive diagram loads. The mobile menu fits the narrowest supported screens. Your existing AI connections and project permissions stay the same.",
+        "release_notes": "Find reports and presentations from the left rail, keep one page in several folders, and ask your assistant to read just the folder tree before organizing it. Queue a follow-up or steer a supported live session and follow the assistant’s progress updates. See storage and external share activity in Settings. The updated workspace opens by default and you can return to Legacy under Theme.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

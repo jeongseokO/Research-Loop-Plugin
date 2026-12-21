@@ -527,9 +527,17 @@ export async function auto(options) {
     if (reason === 'empty' || reason === 'upgrade') listener?.wind({ upgrade: reason === 'upgrade' });
     else void quit();
   };
-  const pause = (ms) => new Promise((resolve) => {
+  // A fresh local pairing request can wake this client's failed listener once, including after its
+  // last retry. Never shorten the first session's grace period or resume a deliberately ended ticket.
+  const lastPair = () => shelf.secrets().filter(secret => secret.client === client).at(-1)?.id;
+  let retryPair = null;
+  const pause = (ms, pairing) => new Promise((resolve) => {
     if (gone() || !(ms > 0)) { resolve(); return; }
-    const done = () => { clearTimeout(timer); leaving.signal.removeEventListener('abort', done); resolve(); };
+    const done = () => { retryPair = null; clearTimeout(timer); leaving.signal.removeEventListener('abort', done); resolve(); };
+    if (pairing) retryPair = () => {
+      const requested = lastPair();
+      if (requested && requested !== pairing.before) done();
+    };
     const timer = Number.isFinite(ms) ? setTimeout(done, ms) : undefined;
     leaving.signal.addEventListener('abort', done, { once: true });
   });
@@ -540,7 +548,7 @@ export async function auto(options) {
   let emptySince = keep.sessions().length ? 0 : Date.now();
   const watch = setInterval(() => {
     if (keep.newerWaiting()) { go('upgrade'); return; }
-    if (keep.background() || keep.sessions().length) { emptySince = 0; return; }
+    if (keep.background() || keep.sessions().length) { emptySince = 0; retryPair?.(); return; }
     emptySince ||= Date.now();
     if (Date.now() - emptySince >= lingerMs) go('empty');
   }, watchMs);
@@ -594,27 +602,29 @@ export async function auto(options) {
         ...(options.bin ? { bin: options.bin, binArgs: options.binArgs ?? [] } : {}),
         ...(options.liveUrl ? { liveUrl: options.liveUrl, allowLocal: options.allowLocal === true } : {}),
       });
+      const before = lastPair();
       const outcome = await attempt(kept);
       if (outcome === 'left' || gone()) break;
       // This try is over: its listener holds no session that lives, so nothing is said for it.
       await listener.stop({ handover: true });
       listener = null;
+      const retry = outcome === 'ended' ? undefined : { before };
       if (outcome === 'offline') {
         // Research Loop cannot be reached: the kept ticket is tried again, and no turn is spent on it.
-        await pause(offlineWait);
+        await pause(offlineWait, retry);
         offlineWait = Math.min(offlineWait * 2, 5 * MINUTE);
         continue;
       }
       failures += 1;
       if (failures > openRetryMs.length) {
-        if (keep.background() && outcome !== 'ended') { await pause(30 * MINUTE); continue; }
+        if (keep.background() && outcome !== 'ended') { await pause(30 * MINUTE, retry); continue; }
         say(words.gaveUp(name));
-        await pause(Infinity);
-        break;
+        await pause(Infinity, retry);
+        continue;
       }
       const wait = outcome === 'ended' ? endedRetryMs : openRetryMs[failures - 1];
       say(words.again(Math.max(1, Math.round(wait / MINUTE))));
-      await pause(wait);
+      await pause(wait, retry);
     }
   } catch (error) {
     say(String(error?.message ?? error));

@@ -2,6 +2,18 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.3.0 — 2026-12-21
+
+Find reports and presentations from the left rail, keep one page in several folders, and ask your assistant to read just the folder tree before organizing it. Queue a follow-up or steer a supported live session and follow the assistant’s progress updates. See storage and external share activity in Settings. The updated workspace opens by default and you can return to Legacy under Theme.
+
+- 왼쪽 끝 리포트에서 보고서와 발표를 찾고, 연구 일지에서 발표 주제와 슬라이드 수를 확인합니다.
+- 한 페이지를 여러 폴더에서 열 수 있습니다. AI도 폴더 구조만 읽고 바로가기를 추가할 수 있습니다.
+- AI 대화에서 대기 중인 요청을 고치거나 취소하고, 지원되는 연결에서는 진행 중인 작업에 지시를 보낼 수 있습니다.
+- 답변의 문장이나 표를 인용해 이어 묻고, 근거 링크에서 해당 문단이나 표의 행을 바로 확인합니다. AI 선택 목록에 연결별 아이콘을 표시합니다.
+- 긴 목록과 스페이스의 탭 전환, 발표 편집과 목차를 다듬었습니다. 휴대폰 리모트를 닫으면 쓰던 화면으로 돌아갑니다.
+- 설정에서 프로필 사진과 설치 아이콘을 바꿀 수 있습니다. 플랜에 본문과 파일의 저장 기준, 외부 공유 응답량을 표시합니다.
+- 기존 화면은 설정 → 테마 → Legacy에서 선택합니다. 저장 기준을 넘어도 계속 편집할 수 있습니다.
+
 ## 2.2.1 — 2026-12-21
 
 Open a link to the AI agent examples on the Research Loop homepage and keep your place while the interactive diagram loads. The mobile menu fits the narrowest supported screens. Your existing AI connections and project permissions stay the same.

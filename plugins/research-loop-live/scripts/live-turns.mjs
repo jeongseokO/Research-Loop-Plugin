@@ -302,7 +302,7 @@ function missingNativeSession(error) {
   return /(?:session|thread|rollout).*(?:not found|no longer exists|does not exist|unknown)|(?:no|unknown|could not find|cannot find) (?:saved )?(?:session|thread|rollout)/i.test(error?.message ?? '');
 }
 
-export function geminiTalk(listener, turn, prompt, { cwd, line, serverName, resume }) {
+export function geminiTalk(listener, turn, promptFor, { cwd, line, serverName, resume }) {
   const delivery = answerDelivery(turn);
   let write = () => undefined, end = () => undefined, next = 0, sessionId = '';
   const calls = new Map(), waiting = new Map();
@@ -324,6 +324,7 @@ export function geminiTalk(listener, turn, prompt, { cwd, line, serverName, resu
         if (loaded.error && !missingNativeSession(loaded.error)) return talk.fail(loaded.error);
         if (!loaded.error) sessionId = resume;
       }
+      const prompt = promptFor(Boolean(sessionId));
       if (!sessionId) {
         const session = await call('session/new', options);
         sessionId = typeof session?.result?.sessionId === 'string' ? session.result.sessionId : '';

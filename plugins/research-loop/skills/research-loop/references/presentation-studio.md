@@ -12,6 +12,8 @@ Honor the lab's template and the user's choice. Otherwise pick a `preset` from `
 
 Keep Korean slide titles short and nominal. For example, use `측정 간격별 표본 수` or `4k 간격에서 정답률 6%p 하락`. Put the explanation or question in the body or notes. Respect a title the user supplied. With a preset and a custom background use the same `preset` and `preset_paper` (six hex digits, no #) on both saves. The theme sets text colours.
 
+When a slide cites a specific paper, put a verified short credit on a separate `Paper: author (year)` line in `slide.source`. Include a figure or section when relevant. Keep record titles and links on their own lines for speaker notes. Never label an internal note as a paper. Retain figure attribution and license details.
+
 ## Read the layout checks
 
 Read `layout_metrics` and `advice` after creation. For each flag read `get_slide` at the current revision. The numbers estimate layout on a 1280 × 720 canvas. `slots_xywh_px` gives position and size. `body_fill_pct` gives the span across the slide and the fraction of usable body height. Text uses its column width, pictures and equations can use their frames. Check these against a rendered view when available.

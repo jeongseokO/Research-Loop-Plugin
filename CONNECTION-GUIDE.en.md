@@ -1,22 +1,20 @@
 # Connecting your AI
 
-In the Claude apps (web, desktop, mobile, Cowork), connect with **the connector and the plugin**; in Codex, Claude Code and Gemini CLI, with **the plugin or extension**. The connector opens the Research Loop panel inside the conversation, and the plugin adds task guidance and commands. Follow only the steps for the tool you use.
+Start with **one AI client**. Go to section 2 for Claude, 3 for Claude Code, or 4 for Codex and Gemini CLI. You can sign in to the plugin without creating an API key.
 
-| How you connect | What you get | API key |
-| --- | --- | --- |
-| Plugin | MCP connection + task guidance + figure-making tools | Not needed · you sign in to Research Loop |
-| MCP only | Tools to read and edit research, with the server's guidance | Not needed when the tool supports OAuth |
-| API key | A compatible connection for tools without OAuth | Needed |
-
-In Claude, the connector and the plugin use the same address, so they make one connection. If you installed the plugin in Codex, don't add the same MCP server separately. One AI connection can reach every project it has been allowed into.
+| What you want to do | What to set up |
+| --- | --- |
+| Read and edit pages from your AI client | Connect the client and check project access (sections 2–6) |
+| Ask your AI a question from Research Loop | Then enable Live (section 9) |
+| Approve commands from your phone | Pair that device after enabling Live (section 9, step 3) |
 
 ## 1. Before you start
 
-1. Sign in to [Research Loop](https://airesearchloop.com/) with **your own account**.
-2. Create the project you will work in, or accept the invitation you received.
-3. Sign in to the Claude, Codex, Claude Code, Gemini CLI or Antigravity you will use. Your AI subscription and your Research Loop account are connected separately.
+1. Sign in to [Research Loop](https://airesearchloop.com/) with **your own account**. Create a project or accept an invitation.
+2. Sign in to your AI client on the computer where you work. If you work on a remote server, run the installation commands in its terminal.
+3. Follow the instructions for your client below. Once a new conversation shows the expected account and projects, the basic connection is ready.
 
-Don't share accounts or API keys with colleagues. When each person connects their own, the record shows who worked with which AI. You never need to touch Supabase or Google Cloud admin settings.
+Each teammate signs in separately. One AI connection can access multiple projects you have authorized.
 
 ## 2. Claude (web, desktop, mobile, Cowork)
 
@@ -62,9 +60,48 @@ claude plugin install research-loop@research-loop
 
 Use the `claude ...` commands in an ordinary terminal and `/mcp` in the Claude Code conversation input. When the Claude app has a connector at the same address, Claude Code uses only the plugin's connection. [Claude Code plugin guide](https://code.claude.com/docs/en/discover-plugins)
 
-## 4. Codex · Gemini CLI · VS Code plugin
+## 4. Codex CLI · VS Code · Gemini CLI
 
-### Install from the interface
+### Install with Codex CLI
+
+**No VS Code extension is required.** Run one line at a time in the terminal. If you installed the plugin through VS Code, skip to sign-in.
+
+If your CLI does not recognize `codex plugin`, update Codex CLI or use the direct MCP connection in section 5.
+
+```sh
+codex plugin marketplace add jeongseokO/Research-Loop-Plugin --ref codex/public-release
+codex plugin add research-loop@research-loop
+```
+
+**Sign in** · Check the Research Loop account and permissions in the browser and approve the connection. Run this command only if the sign-in page did not open. The plugin’s server name is `research-loop-plugin`.
+
+```sh
+codex mcp login research-loop-plugin --scopes email --oauth-client-registration dcr
+```
+
+**Check the connection** · Reopen Codex and ask in a new conversation.
+
+> Check my Research Loop account and list the projects I can access.
+
+If the projects look right, you’re done. See section 6 for missing team projects. You don’t need to add the same MCP server again.
+
+### Sign in on a remote server (SSH)
+
+If Codex runs on a server, run this in the server’s terminal. Keep that terminal open until sign-in finishes.
+
+```sh
+codex mcp login research-loop-plugin --no-browser --scopes email --oauth-client-registration dcr
+```
+
+1. Open the address from the terminal in a browser on your computer and approve the connection.
+2. When the address changes to `127.0.0.1`, the page may not load. Copy the entire new address.
+3. Paste it **only into the terminal that started sign-in** and press Enter. The address contains sign-in details. Keep it out of chat and messages. No port forwarding is needed.
+
+For the install format and commands, see the [OpenAI plugin docs](https://developers.openai.com/plugins/build/plugins); for remote connections and OAuth, the [Codex MCP docs](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
+
+### Install in VS Code
+
+Use this option to install from the interface. Skip it if you installed from the terminal.
 
 1. In the Codex extension for VS Code, open **Plugins → Add plugin marketplace**. Menu names may differ between versions.
 2. Fill in the three fields below.
@@ -75,36 +112,11 @@ Use the `claude ...` commands in an ordinary terminal and `/mcp` in the Claude C
 | Git ref | `codex/public-release` |
 | Sparse path | **Leave empty** |
 
-3. In the marketplace you added, choose **Research Loop** (the green loop icon) and install it.
+3. In the marketplace you added, choose **Research Loop** and install it.
 4. When the account window opens, sign in to Research Loop, check the AI's name and permissions, and approve.
 5. Reopen Codex and, in a **new conversation**, ask: "Check my account connected to Research Loop and the projects I can reach."
 
 **Check the connection:** if your name and the projects you expect appear, you're set. If a team project is missing, see "Project access" below.
-
-### Install from a terminal
-
-Instead of the interface, run these in a terminal where a Codex CLI with plugin support is installed. You don't need both.
-
-```sh
-codex plugin marketplace add jeongseokO/Research-Loop-Plugin --ref codex/public-release
-codex plugin add research-loop@research-loop
-```
-
-If no sign-in window opens, connect with the command below. The plugin's server is named `research-loop-plugin`.
-
-```sh
-codex mcp login research-loop-plugin --scopes email --oauth-client-registration dcr
-```
-
-**On a remote server (SSH, VS Code Remote):** install and sign in on the server where Codex runs. The server has no browser, so sign in with `--no-browser`.
-
-```sh
-codex mcp login research-loop-plugin --no-browser --scopes email --oauth-client-registration dcr
-```
-
-Open the printed address in your own computer's browser and approve. The browser then fails to load an address that starts with `127.0.0.1`: copy that whole address and paste it into the server's terminal to finish signing in. No port forwarding is needed.
-
-For the install format and commands, see the [OpenAI plugin docs](https://developers.openai.com/plugins/build/plugins); for remote connections and OAuth, the [Codex MCP docs](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
 
 ### Gemini CLI
 
@@ -223,79 +235,94 @@ Signing out of the website keeps your AI connections. Changing your password or 
 
 ## 9. Live connection: answered the moment you send from the website
 
-Research Loop Live delivers requests from the website or a phone to the AI you select. First connect Claude Code, Codex or Gemini CLI to Research Loop on the computer that holds the project folder. For remote work, follow the steps below on that server. **Settings → AI connections** on the website shows the same steps and marks the ones that are done.
+**You can stop here if you only work in your AI client.** Install Research Loop Live to send requests from Research Loop on the web or your phone to the AI on your computer.
 
-### Step 1. Install Research Loop Live
+Check that Claude Code, Codex or Gemini CLI can see your project on that computer. If your CLI runs on a remote server, run the listener on that same server.
 
-**Claude Code.** Open `/plugin` in a conversation and install Research Loop Live. From a terminal:
+### Step 1. Install the listener
+
+Run `node -v` **in the terminal**. Live requires Node 18 or later. If the default is older, Live looks for a compatible version on that machine. If it cannot find one, install the current LTS release and reopen your AI client.
+
+**Claude Code** · Install Research Loop Live from `/plugin` in a conversation or run the following commands in the terminal.
 
 ```sh
 claude plugin marketplace add jeongseokO/Research-Loop-Plugin
 claude plugin install research-loop-live@research-loop
 ```
 
-**Codex.** Open `/plugins` in a conversation and install Research Loop Live, then allow Research Loop Live in `/hooks`. Codex asks again when the plugin's scripts change. To install from a terminal:
+**Codex** · Install from `/plugins` in a conversation or run these commands in the terminal. Then open `/hooks` in Codex and allow Research Loop Live. Codex will ask again if its scripts change.
 
 ```sh
 codex plugin marketplace add jeongseokO/Research-Loop-Plugin --ref codex/public-release
 codex plugin add research-loop-live@research-loop
 ```
 
-**Gemini CLI.** Install the extension in section 4 first, then install the Research Loop Live extension from a terminal.
+**Gemini CLI** · Install the base extension from section 4, then run this in a terminal on the same computer.
 
 ```sh
 gemini extensions install ~/.gemini/extensions/research-loop/plugins/research-loop-live/gemini
 ```
 
-### Step 2. Reopen the AI client
+### Step 2. Reopen your AI client and check the connection
 
-The listener starts when a session of the AI client starts, so a window opened before installing does not listen. Quit the AI client fully and open it again. In about a minute, **Listening** appears in **Settings → AI connections** and beside the AI in the chat composer. It takes no request in its first minute after opening.
+Quit the client and reopen it. The listener starts automatically with a new session. Allow about a minute before it can take requests.
 
-### Step 3. Pair a device (to allow from the website)
+Look for **Listening** in **Settings → AI connections**. Select that same AI in the chat composer and send a short question. A reply confirms Live is working.
 
-To answer from the website what the AI would have asked at the terminal, pair that device with the computer once.
+### Step 3. Pair a device to approve commands remotely
 
-1. Type `/research-loop-live:pair` in Claude Code or Gemini CLI, or `$research-loop-live:pair` in Codex.
-2. Open the link it prints on the laptop or phone you will allow from, within a day.
-3. Press **Pair with a passkey** and confirm with Face ID, a fingerprint or a PIN.
-4. Pairing finishes when the listener on the computer picks it up, usually within a minute, and the website says **Pairing complete**.
+Pairing lets you approve command requests from your computer on a phone or laptop. Pair only devices you control.
 
-Pairing finishes while that computer is listening. In Claude Code and Gemini CLI the pair command turns listening on first if it is off. In Codex, pair after step 2. If the website says **The computer has not picked it up yet**, reopen the AI client on that computer; within the link's day it picks the pairing up then.
+1. **In the AI conversation**, enter `$research-loop-live:pair` for Codex or `/research-loop-live:pair` for Claude Code and Gemini CLI.
+2. Open the link **on the device you will use for approvals** within one day. If asked, sign in with the same Research Loop account.
+3. Press **Pair with a passkey** and confirm with Face ID, a fingerprint or your PIN.
+4. Once the listener confirms registration, look for **Paired** and the computer’s name.
+
+**Still waiting after two minutes?** Check `node -v` and the **Listening** status on the computer where you created the link. Reopen the AI client and press **Check again** on the pairing screen. Keep the passkey you already registered.
 
 ### Step 4. Keep listening with the terminal closed (optional)
 
-In **Settings → AI connections**, turn on **Keep listening on this computer after closing the terminal** for that computer. You can close your laptop while the computer stays awake and online. After the computer or server restarts, reopen the AI client once.
+In **Settings → AI connections**, turn on **Keep listening on this computer when the terminal closes**. The computer must stay awake and online. After a restart, open the AI client once.
 
-### Good to know
+### Permissions and usage
 
-- Claude Code, Codex or Gemini CLI on that computer has to be connected to Research Loop as described above, and Node 18 or later is needed. On Windows, Claude Code needs Git for Windows.
+- Claude Code on Windows requires Git for Windows.
 - It answers with your own subscription. It does not turn on in a CLI signed in with an API key.
 - It works in the project's folder, with the permissions you set in that CLI. It learns each project's folder as you use Research Loop on that computer.
 - For Claude Code, the website's AI menu can choose the permission mode its turns start in (as the CLI is set, accept edits, or auto mode). A mode that acts without asking is signed by a device paired to that computer.
 - What the CLI would ask you at the terminal is asked in the website's conversation instead. With no answer in ten minutes, it declines. After you allow, it does not ask again for eight hours.
 - In **Settings → AI connections**, set the number of simultaneous sessions for each computer to 1, 2, 3, 5, 8 or unlimited. The default is three. Queued requests begin as slots become available. You stop the listener there too.
 - Cancelling a request on the website stops its answer within a few seconds.
+
+### Check listener activity
+
 - It writes nothing into your conversation. What it did is in `live-claude.log`, `live-codex.log` or `live-gemini.log` in the data folder. For Claude Code that is `~/.claude/plugins/data/research-loop-live-research-loop/`, and for Gemini CLI `~/.research-loop/live/`.
 - The conversation shows the latest activity. A percentage appears when the Agent reports progress. With the default settings, work continues past 30 minutes.
 
-**Troubleshooting.** Try the pairing command inside your AI client. An old Node installation reports its version and executable. If MCP authentication fails, sign in to Research Loop in the client on the same server. For more detail, this optional diagnostic checks each stage.
+### Diagnose the connection in the terminal
+
+This command is for Claude Code. For Codex, change the last word to `codex`. For Gemini CLI, use `gemini`. If MCP authentication fails, sign back in to Research Loop from the AI client on that server.
 
 ```sh
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check claude
 ```
 
-**Turning it on by hand, without the plugin.** It listens while the window that runs the line below stays open, and Ctrl+C stops it.
+### Run just the listener manually (optional)
+
+To run without the plugin, use the command below. It listens while this terminal stays open. Stop it with Ctrl+C.
 
 ```sh
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - claude
 ```
 
-In both lines, write `codex` or `gemini` in place of `claude` for that tool. To answer by hand with a CLI signed in with an API key, add `--allow-api` at the end of the line (this is billed). In Windows PowerShell, use `curl.exe` in place of `curl`.
+Here, too, change the last word `claude` to match your client. If you authenticated the CLI with an API key, add `--allow-api` at the end. This incurs API charges. In Windows PowerShell use `curl.exe` in place of `curl`.
 
 ## 10. When it doesn't connect
 
 | Symptom | Check first |
 | --- | --- |
+| Browser connection error after approving a remote sign-in | Follow the remote sign-in steps in section 4. Paste the full redirect address into the terminal that started sign-in. |
+| Still waiting for the receiver after confirming the passkey | Check the receiver computer’s Node version in section 9. You can retry confirmation without creating another passkey. |
 | The plugin isn't in the marketplace | Repository address and Git ref → leave Sparse empty → refresh the marketplace |
 | No plugin menu or command | Whether your Claude, Codex or Claude Code version supports plugins, and your organization's policy. If not supported, connect MCP only |
 | Claude shows a lightning-bolt icon for the connector | It is an old connector whose address ends in `supabase.co`. Remove it, add `https://airesearchloop.com/mcp` again, and pick the AI you were using on the approval screen |

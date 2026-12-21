@@ -4,11 +4,11 @@ const fs = require('fs');
 const os = require('os');
 const child = require('child_process');
 
-function installedVersions(root, suffix) {
+function installedVersions(root, suffix, valid = name => /^v?\d+\.\d+\.\d+$/.test(name) && Number(name.replace(/^v/, '').split('.')[0]) >= 18) {
   if (!path.isAbsolute(root)) return [];
   try {
     return fs.readdirSync(root)
-      .filter(name => /^v?\d+\.\d+\.\d+$/.test(name) && Number(name.replace(/^v/, '').split('.')[0]) >= 18)
+      .filter(valid)
       .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))
       .map(name => path.join(root, name, suffix));
   } catch { return []; }
@@ -37,7 +37,7 @@ function safeBinary(file, project) {
 }
 
 function compatibleNode() {
-  if (Number(process.versions.node.split('.')[0]) >= 18) return process.execPath;
+  if (Number(process.versions.node.split('.')[0]) >= 18 && typeof global.fetch === 'function') return process.execPath;
   const env = process.env, home = os.homedir(), cwd = process.cwd();
   const exe = process.platform === 'win32' ? 'node.exe' : 'node';
   let project = cwd === home || cwd === path.parse(cwd).root ? '' : cwd;
@@ -46,15 +46,20 @@ function compatibleNode() {
   }
   const onPath = (env.PATH || '').split(path.delimiter).filter(dir => path.isAbsolute(dir)).map(dir => path.join(dir, exe));
   const bin = path.join('bin', exe);
+  const remote = path.join(home, '.vscode-server');
   const candidates = [
     env.RESEARCH_LOOP_LIVE_NODE,
+    path.join(home, '.research-loop', 'runtime', bin),
     ...onPath,
     ...installedVersions(path.join(env.NVM_DIR || path.join(home, '.nvm'), 'versions', 'node'), bin),
     ...installedVersions(path.join(env.FNM_DIR || path.join(env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'fnm'), 'node-versions'), path.join('installation', bin)),
     ...installedVersions(path.join(env.VOLTA_HOME || path.join(home, '.volta'), 'tools', 'image', 'node'), bin),
+    ...installedVersions(path.join(env.ASDF_DATA_DIR || path.join(home, '.asdf'), 'installs', 'nodejs'), bin),
+    ...installedVersions(path.join(env.MISE_DATA_DIR || path.join(env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'mise'), 'installs', 'node'), bin),
+    ...installedVersions(path.join(remote, 'cli', 'servers'), path.join('server', exe), name => /^Stable-[a-f0-9]{40}$/.test(name)),
+    ...installedVersions(path.join(remote, 'bin'), exe, name => /^[a-f0-9]{40}$/.test(name)),
   ];
   if (process.platform === 'win32' && env.NVM_HOME) candidates.push(...installedVersions(env.NVM_HOME, exe));
-  candidates.push(path.join(home, '.research-loop', 'runtime', bin));
   const seen = new Set([process.execPath]);
   const deadline = Date.now() + 2000;
   for (const candidate of candidates) {
@@ -64,12 +69,13 @@ function compatibleNode() {
     // A version-manager shim can choose differently in a project. Ask for the binary it actually ran.
     const remaining = deadline - Date.now();
     if (remaining <= 0) break;
-    const probe = child.spawnSync(file, ['-p', 'JSON.stringify([process.versions.node,process.execPath])'], {
+    const probe = child.spawnSync(file, ['-p', 'JSON.stringify([process.versions.node,process.execPath,typeof global.fetch])'], {
       cwd: home, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: Math.min(550, remaining), killSignal: 'SIGKILL', maxBuffer: 4096, windowsHide: true,
     });
     if (probe.status !== 0) continue;
     try {
-      const [version, executable] = JSON.parse(probe.stdout);
+      const [version, executable, fetchType] = JSON.parse(probe.stdout);
+      if (fetchType !== 'function') continue;
       if (/^\d+\.\d+\.\d+/.test(version) && Number(version.split('.')[0]) >= 18) {
         const actual = safeBinary(executable, project);
         if (actual) return actual;
@@ -82,6 +88,10 @@ function compatibleNode() {
 const args = process.argv.slice(2);
 const hook = /^(enter|leave|saw)$/.test(args[0]);
 const node = compatibleNode();
+// Keep the original PATH, including for commands the agent runs in a research project.
+const env = Object.assign({}, process.env);
+if (node !== process.execPath) env.RESEARCH_LOOP_LIVE_NODE_FALLBACK = '1';
+if (args[0] === 'pair') env.RESEARCH_LOOP_LIVE_PAIR_CLIENT = args[1] === '--start' ? args[2] : 'codex';
 if (!node) {
   const ko = /^ko/i.test(process.env.RESEARCH_LOOP_LANG || process.env.LC_ALL || process.env.LANG || '');
   const current = process.version + ' (' + process.execPath + '). ';
@@ -91,12 +101,12 @@ if (!node) {
     'Install a compatible version or set RESEARCH_LOOP_LIVE_NODE to its absolute executable path, then reopen the AI client.') + '\n');
   process.exitCode = hook ? 0 : 1;
 } else if (args[0] === 'pair' && args[1] === '--start') {
-  const woke = child.spawnSync(node, [path.join(__dirname, 'live-auto.mjs'), 'wake'].concat(args.slice(2)), { stdio: 'ignore', timeout: 10000 });
+  const woke = child.spawnSync(node, [path.join(__dirname, 'live-auto.mjs'), 'wake'].concat(args.slice(2)), { env, stdio: 'ignore', timeout: 10000 });
   const found = { 10: 'started', 11: 'running', 13: 'updating', 14: 'legacy' }[woke.status] || 'off';
-  const paired = child.spawnSync(node, [path.join(__dirname, 'live.mjs'), 'pair', '--listener', found], { stdio: 'inherit' });
+  const paired = child.spawnSync(node, [path.join(__dirname, 'live.mjs'), 'pair', '--listener', found], { env, stdio: 'inherit' });
   process.exitCode = typeof paired.status === 'number' ? paired.status : 1;
 } else {
   const script = hook ? 'live-auto.mjs' : 'live.mjs';
-  const run = child.spawnSync(node, [path.join(__dirname, script)].concat(args), { stdio: 'inherit' });
+  const run = child.spawnSync(node, [path.join(__dirname, script)].concat(args), { env, stdio: 'inherit' });
   process.exitCode = typeof run.status === 'number' ? run.status : 1;
 }

@@ -35,7 +35,7 @@
 // - Its ticket lives in memory for twelve hours. Ctrl+C stops it and says so to Research Loop.
 import { spawn } from 'node:child_process';
 import { createHash, createHmac, createPublicKey, randomBytes, randomUUID, timingSafeEqual, verify } from 'node:crypto';
-import { linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { accessSync, closeSync, constants, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, hostname, tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -286,8 +286,9 @@ export class Shelf {
       && Number.isFinite(secret.expiresAt) && secret.expiresAt > Date.now()).slice(-3);
   }
 
-  addSecret(secret) {
-    return this.write('pairing.json', [...this.secrets(), { id: secret.id, key: secret.key, expiresAt: secret.expiresAt }].slice(-3));
+  addSecret(secret, client) {
+    const requested = Object.hasOwn(CLIENT_NAME, client) ? { client } : {};
+    return this.write('pairing.json', [...this.secrets(), { id: secret.id, key: secret.key, expiresAt: secret.expiresAt, ...requested }].slice(-3));
   }
 
   /**
@@ -432,11 +433,12 @@ const placeHolds = (projectId, path) => typeof projectId === 'string' && ID.test
   && path.length <= 1_024 && !/[\u0000-\u001f\u007f-\u009f]/.test(path);
 
 /** The fixed prompt of one request. It holds the request's ids and none of its words. */
-export function requestPrompt(projectId, taskId, followUp = false, freshChat = false) {
+export function requestPrompt(projectId, taskId, followUp = false, freshChat = false, lastAnswered) {
   if (typeof projectId !== 'string' || typeof taskId !== 'string' || !ID.test(projectId) || !ID.test(taskId)) throw new Error('A request is named by its ids.');
+  const previous = lastAnswered ? `,"last_answered":"${sha256(lastAnswered).toString('hex').slice(0, 16)}"` : '';
   return [
     followUp ? 'The person sent a follow-up in your current conversation. Incorporate it into the ongoing work.' : 'Research Loop\n\nNobody is here to answer questions, so do not ask any.',
-    `1. Call the Research Loop tool call_tool_write with {"name":"take_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}"}}.`,
+    `1. Call the Research Loop tool call_tool_write with {"name":"take_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}"${previous}}}.`,
     followUp ? '2. If the result says taken:false, continue your original request.' : '2. If the result says taken:false, reply "skipped" and stop.',
     '3. Only start work after taken:true. On a database error retry that exact take once. If it still fails, stop and report the error. Do not reconstruct the conversation from other project tasks.',
     ...(freshChat ? ['This is a fresh native session. If the packet offers historyStart, read get_ai_task with history_cursor:historyStart.'] : []),
@@ -472,6 +474,7 @@ export function parseArgs(argv) {
 const API_KEYS = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CODEX_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY'];
 /** What a CLI sets for the commands and plugin hooks of one session of its. A listener that a CLI started by itself holds them. */
 const SESSION_MARKS = [
+  'RESEARCH_LOOP_LIVE_NODE_FALLBACK', 'RESEARCH_LOOP_LIVE_PAIR_CLIENT',
   'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_CHILD_SESSION', 'CLAUDE_CODE_SESSION_ATTENDED', 'CLAUDE_CODE_BRIDGE_SESSION_ID',
   'CLAUDE_PID', 'CLAUDE_EFFORT', 'CLAUDE_PROJECT_DIR', 'AI_AGENT', 'CLAUDE_PLUGIN_ROOT', 'CLAUDE_PLUGIN_DATA', 'PLUGIN_ROOT', 'PLUGIN_DATA', 'CODEX_THREAD_ID', 'CODEX_TOOL_CALL_ID',
   'GEMINI_CLI_EXTENSION_PATH', 'GEMINI_EXTENSION_DATA', 'ANTIGRAVITY_CLI_ALIAS', 'ANTIGRAVITY_AGENT',
@@ -484,6 +487,30 @@ export function childEnv(env, allowApi = false) {
   const next = { ...env };
   for (const key of [...SESSION_MARKS, ...(allowApi ? [] : API_KEYS)]) delete next[key];
   return next;
+}
+
+// An npm CLI's shebang can pick up the old Node again after the launcher found a newer one.
+// Only adapt a plain Node script at the first executable on PATH. Leave native binaries, shell
+// wrappers, relative paths and user-supplied commands to the platform.
+function nodeScript(client, env) {
+  if (process.platform === 'win32' || env.RESEARCH_LOOP_LIVE_NODE_FALLBACK !== '1') return '';
+  for (const dir of (env.PATH || '').split(':')) {
+    if (!isAbsolute(dir)) return '';
+    const file = join(dir, client);
+    try {
+      if (!statSync(file).isFile()) continue;
+      accessSync(file, constants.X_OK);
+    } catch { continue; }
+    let fd;
+    try {
+      fd = openSync(file, 'r');
+      const head = Buffer.alloc(96);
+      const size = readSync(fd, head, 0, head.length, 0);
+      return /^#![ \t]*\/usr\/bin\/(?:env[ \t]+)?node[ \t]*\r?\n/.test(head.toString('utf8', 0, size)) ? file : '';
+    } catch { return ''; }
+    finally { if (fd !== undefined) closeSync(fd); }
+  }
+  return '';
 }
 
 /** Top-level keys of a config.toml, or those of one [table]: only quoted strings are read. */
@@ -604,7 +631,9 @@ export class Listener {
     this.model = options.model ?? '';
     this.env = { ...childEnv(options.env ?? process.env, options.allowApi === true), [TURN_MARK]: '1' };
     this.bin = options.bin ?? this.client;
-    this.binArgs = options.binArgs ?? [];
+    const script = !options.bin && nodeScript(this.client, options.env ?? process.env);
+    this.executable = script ? process.execPath : this.bin;
+    this.binArgs = script ? [script] : options.binArgs ?? [];
     this.fetch = options.fetch ?? globalThis.fetch;
     this.log = options.log ?? ((line) => console.log(line));
     this.words = options.words ?? messages(options.env ?? process.env);
@@ -653,6 +682,7 @@ export class Listener {
     this.opener = null;
     // The requests being answered, by project and id: each with what its turn is on and the way to interrupt it.
     this.turns = new Map();
+    this.lastDelivered = new Map();
     // How much of the plan is used, as the CLI last told, and what was last sent of it.
     this.usage = {};
     this.usageSaid = '';
@@ -724,7 +754,7 @@ export class Listener {
         let child;
         const options = { cwd: cwd ?? this.folder(), env: this.env, windowsHide: true };
         try {
-          child = viaShell ? spawn([this.bin, ...all].map(quoteForCmd).join(' '), { ...options, shell: true }) : spawn(this.bin, all, options);
+          child = viaShell ? spawn([this.bin, ...all].map(quoteForCmd).join(' '), { ...options, shell: true }) : spawn(this.executable, all, options);
         } catch (error) {
           resolve({ code: 127, stdout, stderr: String(error?.message ?? error), timedOut, missing: error?.code === 'ENOENT' });
           return;
@@ -1217,11 +1247,13 @@ export class Listener {
     let resume = turn.conversation ? this.shelf.session(turn.conversation, cwd) : null;
     let talk, ended;
     for (;;) {
-      const promptFor = resumed => requestPrompt(request.projectId, request.id, false, Boolean(request.sessionKey) && !resumed);
+      const prior = resume && this.lastDelivered.get(turn.conversation);
+      const promptFor = resumed => requestPrompt(request.projectId, request.id, false, Boolean(request.sessionKey) && !resumed,
+        resumed && prior && prior.session === resume && prior.project === request.projectId ? prior.task : undefined);
       talk = this.client === 'claude'
         ? claudeTalk(this, turn, promptFor(resume), resume)
         : this.client === 'gemini'
-          ? geminiTalk(this, turn, promptFor(resume), { cwd, line, serverName: this.plan?.name, resume })
+          ? geminiTalk(this, turn, promptFor, { cwd, line, serverName: this.plan?.name, resume })
           : codexTalk(this, turn, promptFor, { cwd, model: this.turnModel().model, line, resume });
       ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), mode: this.permissionMode(), line, ...(turn.conversation ? { session: { resume } } : {}) }), null, this.turnTimeoutMs, {
         cwd, talk,
@@ -1246,7 +1278,14 @@ export class Listener {
     }
     turn.steer = null;
     if (turn.conversation && turn.sessionId && ended.code === 0 && !ended.timedOut && !talk.failed && !turn.takenBack && !turn.paused && !this.stopped) {
-      this.shelf.keepSession(turn.conversation, turn.sessionId, cwd, this.now());
+      const kept = this.shelf.keepSession(turn.conversation, turn.sessionId, cwd, this.now());
+      // No prompt, history or delivery hints on disk. A restart, ambiguous delivery or a new session uses the ordinary packet.
+      this.lastDelivered.delete(turn.conversation);
+      // The first follow-up has only one preceding exchange. It would pay for a hint without saving any context.
+      if (kept && request.sessionKey && turn.sessionId === resume && turn.answered && !turn.steered.size) {
+        this.lastDelivered.set(turn.conversation, { session: turn.sessionId, project: request.projectId, task: request.id });
+        if (this.lastDelivered.size > 200) this.lastDelivered.delete(this.lastDelivered.keys().next().value);
+      }
     }
     for (const waiting of [...this.questions.values()]) if (waiting.turn === turn) waiting.done({ decision: 'decline', why: 'ended' });
     // A follow-up the agent never claimed remains queued. A claimed one left without an answer gets a receipt.
@@ -1549,7 +1588,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
   const shelf = deps.shelf ?? new Shelf();
   if (options.command === 'pair') {
     const secret = pairingSecret();
-    if (!shelf.addSecret(secret)) { log(words.pairFailed); return 1; }
+    if (!shelf.addSecret(secret, env.RESEARCH_LOOP_LIVE_PAIR_CLIENT)) { log(words.pairFailed); return 1; }
     log(words.pairLink(secret.link));
     // The pairing is taken by a listener: said whether one listens here, or what to do when that is not known.
     if (options.listener === 'started') log(words.pairStarted);
