@@ -439,11 +439,13 @@ export function requestPrompt(projectId, taskId, followUp = false, freshChat = f
   return [
     followUp ? 'The person sent a follow-up in your current conversation. Incorporate it into the ongoing work.' : 'Research Loop\n\nNobody is here to answer questions, so do not ask any.',
     `1. Call the Research Loop tool call_tool_write with {"name":"take_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}"${previous}}}.`,
-    followUp ? '2. If the result says taken:false, continue your original request.' : '2. If the result says taken:false, reply "skipped" and stop.',
+    followUp ? '2. If taken:false, continue your original request. For already_steered after a lost receipt, recover the input with get_ai_task before continuing. Never repeat work.' : '2. If the result says taken:false, reply "skipped" and stop.',
     '3. Only start work after taken:true. On a database error retry that exact take once. If it still fails, stop and report the error. Do not reconstruct the conversation from other project tasks.',
     ...(freshChat ? ['This is a fresh native session. If the packet offers historyStart, read get_ai_task with history_cursor:historyStart.'] : []),
     'Use the chat history and file instructions returned by the take before doing the requested work.',
-    `4. Finish with call_tool_write {"name":"answer_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}","answer":"<your answer>"}}, ${followUp ? 'and finish the original request as well.' : 'then reply "done".'}`,
+    followUp
+      ? '4. When take_request returns steeredInto, direct all progress and one combined answer_request to that task id only. Otherwise answer the new task separately because the earlier turn could not accept it.'
+      : `4. Finish with call_tool_write {"name":"answer_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}","answer":"<your answer>"}}, then reply "done".`,
   ].join('\n');
 }
 

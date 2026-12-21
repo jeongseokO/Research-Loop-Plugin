@@ -2,6 +2,23 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.3.1 — 2026-12-22
+
+Keep the loading animation and selected workspace while opening a project. Restore tabs when returning to a project. Edit a question while the assistant works, follow its progress in readable text and choose a model from the composer. See which chats are waiting for permission or writing a reply. Organize one area of a Space, resize its frame and adjust connection labels together. Open evidence from a journal preview. Shared pages show their read-only status even on small screens.
+
+- 로그인 확인과 동기화를 기다리는 동안 로딩 애니메이션을 유지합니다. 지연되면 첫 화면으로 가거나 같은 주소에서 다시 시도할 수 있습니다.
+- 프로젝트를 오갈 때 열어 둔 탭과 핀, 양쪽에서 읽던 위치를 이 브라우저 탭에서 기억합니다. 스페이스 목록을 읽는 동안 중복 요청을 줄였습니다.
+- AI Live에서 새 작업이 생기면 수신기에 알립니다. 연결이 끊기면 대기열을 주기적으로 확인합니다.
+- 진행 중인 작업에 바로 보낸 추가 지시는 원래 대화와 합쳐 답변을 하나만 남깁니다. 예약한 작업은 순서대로 따로 답합니다.
+- AI에게 스페이스 그림을 요청하면 대화에서 원본과 비교한 뒤 직접 적용할 수 있습니다. 보드가 바뀌면 미리보기를 다시 확인합니다.
+- 대화 목록에서 시계는 대기, 손으로 그리는 원은 답변 중, 자물쇠는 권한 요청을 뜻합니다. 답변이 끝나면 AI 이름 옆에 체크가 표시됩니다.
+- 설정의 읽기와 글꼴에서 글자와 아이콘 크기를 따로 정할 수 있습니다. 큰 아이콘은 누르는 영역도 넓어집니다. 두 크기는 현재 브라우저에만 저장됩니다.
+- 질문을 보내면 전송 상태를 곧바로 표시합니다. 대기 중인 질문, 진행 상황, 수정할 질문과 작성하던 초안을 구분합니다.
+- 모델과 추론 강도는 입력창에서 고릅니다. 남은 한도와 권한은 연결 정보에서 볼 수 있습니다.
+- 스페이스 영역을 카드에 맞추거나 영역만 지울 수 있습니다. 같은 스페이스의 연결선 글자 크기도 한 번에 바꿉니다. AI와 정리할 때는 영역 하나만 지정할 수 있습니다.
+- 연구 일지에서 본문 제목과 링크를 읽고 인용한 근거로 이동할 수 있습니다.
+- 공유 페이지의 표제와 목차, 휴대폰에서 보이는 읽기 권한 표시를 다듬었습니다.
+
 ## 2.3.0 — 2026-12-21
 
 Find reports and presentations from the left rail, keep one page in several folders, and ask your assistant to read just the folder tree before organizing it. Queue a follow-up or steer a supported live session and follow the assistant’s progress updates. See storage and external share activity in Settings. The updated workspace opens by default and you can return to Legacy under Theme.
