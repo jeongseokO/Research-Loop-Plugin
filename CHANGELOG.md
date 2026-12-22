@@ -2,6 +2,16 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.4.0 — 2026-12-22
+
+Choose today's projects in My Home and open conversations from different projects side by side. Each chat uses its own project's AI connections, permissions and sources. Project Home brings the library and chat together, with nested folders for larger collections. Chat tabs show progress, permission requests and unread replies. Return to the line you were reading or jump to the latest reply above the composer. On touch devices, Enter starts a new line and you can edit part of a question above the keyboard.
+
+- 내 홈에서 오늘 할 프로젝트와 순서를 정하고, 프로젝트별 할 일과 대화를 확인합니다. 선택과 순서는 현재 브라우저에 계정별로 당일 동안 저장됩니다.
+- 서로 다른 프로젝트의 대화를 탭이나 옆 칸에 엽니다. 대화마다 소속 프로젝트의 AI 연결과 권한을 적용하고 첨부 자료를 구분합니다.
+- 프로젝트 홈에서 라이브러리를 탐색하고 질문을 시작합니다. 폴더 안에 하위 폴더를 만들거나 기존 폴더를 옮길 수 있습니다.
+- 탭에서 대기, 답변 중, 권한 요청, 새 답을 확인합니다. 탭을 다시 열면 읽던 위치로 돌아가며, 입력창 위의 화살표로 최신 답변에 이동합니다.
+- 터치 기기에서는 Enter로 줄을 바꾸고 버튼으로 보냅니다. 편집할 때 질문 끝에 커서를 두고 키보드 위에 입력창을 표시합니다. 모델 선택창의 글자 여백도 조정했습니다.
+
 ## 2.3.2 — 2026-12-22
 
 Return to the last page you read, open a search match in context and track overdue work without changing its due date. Edit a suggested question before sending it. Choose a permission mode for each supported Claude Code connection. Chat follows new replies only at the bottom. Unread markers sync across devices on your account. Jump to the latest reply or cancel a running request beside the AI name. On phones, focus on a paper, zoom in on a Space card or edit slide text below the canvas. Optional activity counts stay in this browser for each account after sign-out.
