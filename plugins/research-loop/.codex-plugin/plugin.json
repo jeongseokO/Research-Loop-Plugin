@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Keep the loading animation and selected workspace while opening a project. Restore tabs when returning to a project. Edit a question while the assistant works, follow its progress in readable text and choose a model from the composer. See which chats are waiting for permission or writing a reply. Organize one area of a Space, resize its frame and adjust connection labels together. Open evidence from a journal preview. Shared pages show their read-only status even on small screens.",
+        "release_notes": "Return to the last page you read, open a search match in context and track overdue work without changing its due date. Edit a suggested question before sending it. Choose a permission mode for each supported Claude Code connection. Chat follows new replies only at the bottom. Unread markers sync across devices on your account. Jump to the latest reply or cancel a running request beside the AI name. On phones, focus on a paper, zoom in on a Space card or edit slide text below the canvas. Optional activity counts stay in this browser for each account after sign-out.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

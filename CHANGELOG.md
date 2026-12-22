@@ -2,6 +2,17 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.3.2 — 2026-12-22
+
+Return to the last page you read, open a search match in context and track overdue work without changing its due date. Edit a suggested question before sending it. Choose a permission mode for each supported Claude Code connection. Chat follows new replies only at the bottom. Unread markers sync across devices on your account. Jump to the latest reply or cancel a running request beside the AI name. On phones, focus on a paper, zoom in on a Space card or edit slide text below the canvas. Optional activity counts stay in this browser for each account after sign-out.
+
+- 첫 화면에서 논문 읽기를 체험하고 프로젝트 홈에서 마지막으로 읽던 페이지를 다시 엽니다. 화면을 돌려도 선택한 탭을 찾을 수 있습니다.
+- 추천 질문을 보내기 전에 고칩니다. 연결을 설정하고 돌아와도 작성 중인 질문이 남습니다. 연결 목록에 수신 상태를, 추론 강도 막대에 현재 단계를 표시합니다. 지원하는 Claude Code 연결에서는 컴퓨터별로 권한 모드를 선택할 수 있습니다. 대화마다 읽던 위치를 유지하며, 맨 아래로 이동하거나 AI 이름 옆에서 요청을 취소할 수 있습니다. 새 답을 확인하면 같은 계정의 다른 기기에서도 읽음으로 바뀝니다. 화면 밖의 애니메이션은 멈춥니다. 새 진행 메모와 답변은 문단별로 나타나며 연필로 그린 무한대와 꽃이 작업 중임을 알립니다.
+- 라이브러리에서 긴 제목을 구별하고 검색 결과에서 일치하는 문단을 엽니다. 블록이 길어져도 이동 손잡이는 첫 줄 옆에 있습니다.
+- 홈과 일지, 할 일 목록에서 기한을 넘긴 일수를 D+3처럼 표시합니다. 보고서와 발표를 따로 찾고 기존 페이지에 보고서 태그를 붙일 수 있습니다.
+- 휴대폰에서 논문을 읽을 때 탭을 접고, 스페이스 카드를 확대했다가 이전 위치로 돌아갑니다. 슬라이드의 글은 화면 아래에서 고칩니다.
+- 켜 둔 사용 기록은 로그아웃해도 이 브라우저에 계정별로 최대 180일간 남습니다. 프로필에서 직접 지울 수 있습니다.
+
 ## 2.3.1 — 2026-12-22
 
 Keep the loading animation and selected workspace while opening a project. Restore tabs when returning to a project. Edit a question while the assistant works, follow its progress in readable text and choose a model from the composer. See which chats are waiting for permission or writing a reply. Organize one area of a Space, resize its frame and adjust connection labels together. Open evidence from a journal preview. Shared pages show their read-only status even on small screens.
