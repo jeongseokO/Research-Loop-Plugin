@@ -2,6 +2,13 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.4.1 — 2026-12-22
+
+Keep your place in a conversation when the project syncs or an image loads above the paragraph you are reading. Long chats reuse unchanged text and pictures during refreshes. Closing the last chat tab from another project stops its background conversation updates.
+
+- 프로젝트가 동기화되거나 표와 이미지가 표시될 때 대화가 위로 튀는 문제를 고쳤습니다. 맨 아래에서 답변을 보던 경우에는 뒤늦게 뜨는 이미지까지 따라갑니다.
+- 긴 대화에서 바뀌지 않은 본문과 이미지를 재사용합니다. 다른 프로젝트의 대화 탭을 모두 닫으면 해당 프로젝트의 대화 갱신도 멈춥니다.
+
 ## 2.4.0 — 2026-12-22
 
 Choose today's projects in My Home and open conversations from different projects side by side. Each chat uses its own project's AI connections, permissions and sources. Project Home brings the library and chat together, with nested folders for larger collections. Chat tabs show progress, permission requests and unread replies. Return to the line you were reading or jump to the latest reply above the composer. On touch devices, Enter starts a new line and you can edit part of a question above the keyboard.

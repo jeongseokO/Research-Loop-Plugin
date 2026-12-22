@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Choose today's projects in My Home and open conversations from different projects side by side. Each chat uses its own project's AI connections, permissions and sources. Project Home brings the library and chat together, with nested folders for larger collections. Chat tabs show progress, permission requests and unread replies. Return to the line you were reading or jump to the latest reply above the composer. On touch devices, Enter starts a new line and you can edit part of a question above the keyboard.",
+        "release_notes": "Keep your place in a conversation when the project syncs or an image loads above the paragraph you are reading. Long chats reuse unchanged text and pictures during refreshes. Closing the last chat tab from another project stops its background conversation updates.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
