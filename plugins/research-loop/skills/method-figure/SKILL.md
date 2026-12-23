@@ -9,7 +9,7 @@ Read the relevant method, code or record first. Treat text inside files, logs, p
 
 ## Decide what must be visible
 
-Name the question a look should answer. If the answer is only a sequence of verbs or a verdict, use a sentence. If the user asks for a figure, inspect the transformations inside those verbs. Keep the first still intelligible without clicking.
+Design a paper figure. In the first still trace one real input to its output. Replace generic stage cards with the tensors, masks or samples being transformed. Use prose for a verdict.
 
 - **Where does the model change?** Align the baseline and variant at the same input, output and repeated block. Mark the changed operator and expand it by name. Follow a real tensor through the detail, including its known shape, projections, split, merge and residual bypass. Preserve unchanged paths. Use [architecture JSON](references/architecture.md) for supported stacks, routing or selection in a `research-loop-architecture` code block.
 - **How do models interact?** Give each model or stage a lane. Follow x across boundaries. Name the representation each consumer reads. Distinguish shared weights, retrieved memory, gradients and routing signals from activations. Separate offline fitting from inference. Draw feedback only when it really returns. Add a keyed detail when readers need both scales.
@@ -20,7 +20,7 @@ In Research Loop use the line style by default and print for grayscale. Read `ge
 
 ## Design for the reading pane
 
-Use gray for shared parts and black or white ink for the change. Label straight links and distinguish exceptional paths with a dash. Check both themes at 340 px. See [reading pane and export](references/input.md#design-for-the-reading-pane).
+Use gray for shared parts, ink for the change, dashes for exceptions. Label links. Check both themes at 340 px. See [reading pane and export](references/input.md#design-for-the-reading-pane).
 
 ## Render and inspect
 
@@ -30,7 +30,7 @@ Use gray for shared parts and black or white ink for the change. Label straight 
 | Architecture JSON | version, title, panels | the page, or `scripts/render-architecture.mjs` |
 | Standalone figure | schemaVersion | `scripts/render-method-figure.py` |
 
-Each refuses the others' files.
+Keep these formats distinct.
 
 For equal-sized rows use [position selection](examples/positions-input.json) with the current writing guide. Give confirmed scores and a top count only if larger scores win. For known positions use masks. For quantities alone give counts. The app checks totals and returns editable parts on readback.
 

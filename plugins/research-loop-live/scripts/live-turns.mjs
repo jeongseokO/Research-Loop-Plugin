@@ -146,10 +146,12 @@ export function claudeTalk(listener, turn, prompt, resume) {
   const delivery = answerDelivery(turn);
   const writeTool = listener.plan?.rule?.replace(/\*$/, 'call_tool_write');
   let write = () => undefined, end = () => undefined;
-  let pending = 0;
+  let pending = 0, settle;
   const waiting = new Map();
   const send = (message) => write(`${JSON.stringify(message)}\n`);
+  const done = () => { clearTimeout(settle); turn.steer = null; end(); };
   const user = (text) => {
+    clearTimeout(settle);
     pending++;
     send({ type: 'user', message: { role: 'user', content: text }, parent_tool_use_id: null });
   };
@@ -177,6 +179,7 @@ export function claudeTalk(listener, turn, prompt, resume) {
         if (event.subtype === 'compact_boundary') noteCompaction(listener, turn, 'done');
       }
       if (event?.type === 'system' && event.subtype === 'init') {
+        clearTimeout(settle);
         listener.noteModel(event.model, event.effort);
         listener.noteMode?.(event.permissionMode);
         if (!turn.steer) {
@@ -187,13 +190,14 @@ export function claudeTalk(listener, turn, prompt, resume) {
       // The session this turn runs in, as Claude Code names it: the conversation's next turn resumes it.
       if (typeof event?.session_id === 'string' && (event.type === 'result' || (event.type === 'system' && event.subtype === 'init'))) turn.sessionId = event.session_id;
       if (event?.type === 'result') {
-        // Claude Code may answer sends that waited together with one result (owner 2026-12-08: "무한 대기중"), so a
-        // count of one result a send would wait for a result that never comes; where it says how many sends still
-        // wait (queued_sends), that is believed. An older CLI that does not say is counted as before.
-        pending = Number.isSafeInteger(event.queued_sends) && event.queued_sends >= 0 ? event.queued_sends : pending - 1;
+        // Claude Code may answer a message sent into its turn with that turn's one result (seen in 2.1.356), and does
+        // not say so: a count of one result a send would wait for ever, and the conversation with it. A message it
+        // has yet to answer starts a turn (init) at once, so when none starts in a moment, nothing is left to answer.
+        pending = Math.max(0, pending - 1);
         const reminder = !event.is_error && event.subtype === 'success' && deliveryReminder(turn, event.result);
         if (reminder) user(reminder);
-        else if (pending === 0 || event.is_error) { turn.steer = null; end(); }
+        else if (pending === 0 || event.is_error) done();
+        else { clearTimeout(settle); settle = setTimeout(done, listener.settleMs); }
         return;
       }
       if (event?.type === 'control_cancel_request') { waiting.get(event.request_id)?.(); return; }

@@ -68,6 +68,7 @@ export const TURNS_PER_HOUR = 30;
 const ASK_FOR_MS = 10 * 60_000, ASK_GRACE_MS = 30_000;
 /** A turn that only changed what it does is said so this long after the poll before, at the soonest. */
 const ACT_GAP_MS = 2_000;
+const SETTLE_MS = 3_000; // How long a CLI that has nothing left to answer is given to go on by itself, or to exit.
 const LAST_WORDS_MS = 250; // A CLI that exited is done once its output has been still for this long.
 const TURN_TIMEOUT_MS = 0; // A user turn ends on completion or cancellation. Startup and network calls have their own deadlines.
 const OPEN_TIMEOUT_MS = 3 * 60_000;
@@ -645,6 +646,7 @@ export class Listener {
     this.listTimeoutMs = options.listTimeoutMs ?? LIST_TIMEOUT_MS;
     this.pollTimeoutMs = options.pollTimeoutMs ?? POLL_TIMEOUT_MS;
     this.killGraceMs = options.killGraceMs ?? 5_000;
+    this.settleMs = options.settleMs ?? SETTLE_MS;
     this.actGapMs = options.actGapMs ?? ACT_GAP_MS;
     this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     this.now = options.now ?? Date.now;
@@ -674,7 +676,9 @@ export class Listener {
     this.renewFailed = false;
     this.plan = null;
     this.first = null;
-    this.attempted = new Set();
+    // The requests this listener started a turn for, each with the word on how it ended that Research Loop has not
+    // heard ('' while the turn runs, and once it heard).
+    this.attempted = new Map();
     this.stopped = false;
     this.winding = false;
     this.upgrading = false;
@@ -682,6 +686,8 @@ export class Listener {
     this.offline = false;
     // Every CLI this listener started that still runs, and the one that opens a session.
     this.children = new Set();
+    // The CLIs that answered and still work on what they left in the background, each with its conversation.
+    this.left = new Map();
     this.opener = null;
     // The requests being answered, by project and id: each with what its turn is on and the way to interrupt it.
     this.turns = new Map();
@@ -747,9 +753,10 @@ export class Listener {
 
   /**
    * Runs the CLI once with `input` on its standard input. Resolves with how it ended; never rejects. `onStart` is
-   * handed the way to interrupt this run alone, and `onLine` each whole line it prints, as it prints it.
+   * handed the way to interrupt this run alone, and `onLine` each whole line it prints, as it prints it. `onDone` is
+   * told when a run that talks was given the end of its input, with the way to go on without waiting for its exit.
    */
-  cli(args, input, timeoutMs, { onStart, onLine, talk, cwd } = {}) {
+  cli(args, input, timeoutMs, { onStart, onLine, onDone, talk, cwd } = {}) {
     return new Promise((resolve) => {
       const all = [...this.binArgs, ...args];
       const launch = (viaShell) => {
@@ -797,11 +804,20 @@ export class Listener {
           if (error?.code === 'ENOENT' && process.platform === 'win32' && !viaShell && !settled) { settled = true; clearTimeout(timer); this.children.delete(child); launch(true); return; }
           finish({ code: 127, stdout, stderr: String(error?.message ?? error), timedOut, missing: error?.code === 'ENOENT' });
         });
+        // What is left goes on: its output is still taken, and thrown away, so it never blocks.
+        const letGo = () => { for (const stream of [child.stdout, child.stderr]) { stream?.removeAllListeners('data'); stream?.resume(); stream?.unref?.(); } };
+        const leave = () => {
+          if (settled) return null;
+          letGo();
+          child.unref();
+          finish({ code: 0, stdout, stderr, timedOut, missing: false });
+          return child;
+        };
         const over = (code, signal) => finish({ code: code ?? (signal ? 143 : 1), stdout, stderr, timedOut, missing: viaShell && /is not recognized/.test(stderr) });
         child.on('close', over);
         // `close` also waits for every program the CLI left running with its output (a dev server started in a turn), so
         // the turn would hold its place for as long as that runs. Once the CLI itself exited, its last words are read
-        // and the turn is over. What is left goes on: its output is still taken, and thrown away, so it never blocks.
+        // and the turn is over.
         child.on('exit', (code, signal) => {
           const until = Date.now() + this.killGraceMs;
           const listen = () => {
@@ -810,7 +826,7 @@ export class Listener {
             last = setTimeout(() => setImmediate(() => {
               if (settled) return;
               if (heard !== before && Date.now() < until) { listen(); return; }
-              for (const stream of [child.stdout, child.stderr]) { stream?.removeAllListeners('data'); stream?.resume(); stream?.unref?.(); }
+              letGo();
               over(code, signal);
             }), LAST_WORDS_MS);
           };
@@ -818,7 +834,7 @@ export class Listener {
         });
         child.stdin?.on('error', () => undefined);
         // A turn that talks keeps its input open until it is done; anything else is handed its input and the end of it.
-        if (talk) void talk.start({ write: (text) => { if (!settled && child.stdin?.writable) child.stdin.write(text); }, end: () => child.stdin?.end() });
+        if (talk) void talk.start({ write: (text) => { if (!settled && child.stdin?.writable) child.stdin.write(text); }, end: () => { child.stdin?.end(); onDone?.(leave); } });
         else child.stdin?.end(input ?? '');
       };
       launch(false);
@@ -1261,7 +1277,7 @@ export class Listener {
     const conversation = this.conversationOf(request);
     const turn = { request, conversation: this.memory ? conversation : null, act: 'starting', interrupt: null, takenBack: false, paused: false, steered: new Map() };
     this.turns.set(key, turn);
-    this.attempted.add(key);
+    this.attempted.set(key, '');
     this.started.push(this.now());
     this.log(this.words.received);
     const started = this.now();
@@ -1270,6 +1286,10 @@ export class Listener {
     const line = unmapped ? TURN_LINE + EMPTY_FOLDER_LINE : TURN_LINE;
     if (unmapped && turn.conversation) cwd = this.shelf.workingFolder(turn.conversation, cwd, started);
     let resume = turn.conversation ? this.shelf.session(turn.conversation, cwd) : null;
+    // The CLI that answered before may still work in that session: Claude Code goes on in a copy of it, Codex says
+    // itself when a thread is taken, and Gemini CLI starts anew (the request's packet holds the talk so far).
+    const fork = Boolean(resume) && [...this.left.values()].includes(turn.conversation);
+    if (fork && this.client === 'gemini') resume = null;
     let talk, ended;
     for (;;) {
       const prior = resume && this.lastDelivered.get(turn.conversation);
@@ -1280,8 +1300,19 @@ export class Listener {
         : this.client === 'gemini'
           ? geminiTalk(this, turn, promptFor, { cwd, line, serverName: this.plan?.name, resume })
           : codexTalk(this, turn, promptFor, { cwd, model: this.turnModel().model, line, resume });
-      ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), mode: this.permissionMode(), line, ...(turn.conversation ? { session: { resume } } : {}) }), null, this.turnTimeoutMs, {
+      ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), mode: this.permissionMode(), line, ...(turn.conversation ? { session: { resume, fork } } : {}) }), null, this.turnTimeoutMs, {
         cwd, talk,
+        // Claude Code stays until the commands it left in the background end, for hours if they run for hours. Once the
+        // answer is on Research Loop the turn is over: the CLI goes on by itself, and the conversation goes on too.
+        onDone: (leave) => {
+          setTimeout(() => {
+            if (!turn.answered || turn.takenBack || turn.paused || this.stopped) return;
+            const child = leave();
+            if (!child) return;
+            this.left.set(child, turn.conversation);
+            child.once('exit', () => this.left.delete(child));
+          }, this.settleMs);
+        },
         onStart: (interrupt) => { turn.interrupt = () => { talk.cancel?.(); interrupt(); }; },
         onLine: (text) => {
           if (talk.replaying) return;
@@ -1329,9 +1360,19 @@ export class Listener {
       else if (reason === 'error') this.log(`${this.words.turnFailed(ended.code)} ${this.client === 'claude' ? explain('claude', ended) : talk.trouble || explain(this.client, ended)}`.trim());
       else if (/^\W*skipped\W*$/i.test(reply)) this.log(this.words.skipped);
       else this.log(this.words.finished(Math.max(1, Math.round((this.now() - started) / 1_000))));
-      await this.post('/report', { project_id: request.projectId, task_id: request.id, reason });
+      // One cut short by a pause and never taken is started again when the pause ends. Any other is not tried twice.
+      if (turn.paused) this.attempted.delete(key);
+      await this.report(request, reason);
     }
     this.nudge(true);
+  }
+
+  /** Says how the turn of a request ended. A word that was lost is kept, and said again while the request is offered. */
+  async report(request, reason) {
+    const key = `${request.projectId}/${request.id}`, tried = this.attempted.has(key);
+    if (tried) this.attempted.set(key, '');
+    const heard = await this.post('/report', { project_id: request.projectId, task_id: request.id, reason });
+    if (tried && heard === false) this.attempted.set(key, reason);
   }
 
   /** Whether another turn may start within the hour: thirty at most. */
@@ -1471,7 +1512,13 @@ export class Listener {
       let full = false;
       for (const request of polled.requests) {
         if (this.upgrading || this.paused || (this.slots > 0 && this.turns.size >= this.slots)) break;
-        if (this.attempted.has(`${request.projectId}/${request.id}`)) continue;
+        const tried = this.attempted.get(`${request.projectId}/${request.id}`);
+        if (tried !== undefined) {
+          // Its turn ended without taking it, and Research Loop was not reached then: it is told now, or the person
+          // would wait for a request nobody is going to answer.
+          if (tried) void this.report(request, tried);
+          continue;
+        }
         // A conversation is one line of talk: its next request waits for the turn it follows.
         const conversation = this.conversationOf(request);
         if (conversation && [...this.turns.values()].some((turn) => this.conversationOf(turn.request) === conversation)) continue;
@@ -1509,6 +1556,8 @@ export class Listener {
     clearTimeout(this.nudging);
     for (const controller of this.aborts) controller.abort();
     for (const child of this.children) child.kill('SIGINT');
+    // What an answered turn left at work ends only when the person stops this computer, not when its CLI is closed.
+    if (!rest && !handover) for (const child of this.left.keys()) child.kill('SIGINT');
     const say = async (path, body) => {
       try {
         await this.fetch(`${this.liveUrl}${path}`, { method: 'POST', headers: { authorization: `Bearer ${this.ticket}`, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(2_000) });

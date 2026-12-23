@@ -5,7 +5,7 @@ description: Make or edit a deck saved in Research Loop. Research Loop에 발표
 
 # Research Loop 발표자료
 
-What the talk says, in what order and with how much detail is yours to judge. This page holds how a deck is chosen and saved in this app, and how a Korean slide is titled.
+Plan the talk for its audience. Use the template to place the evidence. Design each scientific figure from its source before fitting it to a slide.
 
 ## What decides
 
@@ -30,6 +30,14 @@ Use one of the app's templates as `preset`, on every write. Do not design a new 
 
 A template's slide order is a suggestion. Leave out a slide with nothing to show.
 
+## Research figures
+
+For a paper figure, keep the original and its credit when the reader needs the authors' evidence. Label a redraw as an adaptation. For new work, use the [figure checks](../research-loop/references/visual-quality.md) and the matching skill even when editing a single slide.
+
+- **Mechanism.** Follow [method-figure](../method-figure/SKILL.md). In aligned panels (a) and (b), trace one input through the reference and proposed method. Keep the same symbols, scale and shared paths. Enlarge the changed operation with a keyed detail. Draw the actual objects, such as a mask over tokens or a matrix with named axes. Skip rows of captioned cards, decorative icons and arrows between sentences.
+- **Measurements.** Follow [research-plot](../research-plot/SKILL.md). Show observations against the baseline, units and reported uncertainty on shared axes. Use direct series labels or a compact legend. Distinguish methods by line or marker as well as colour. Keep exact values and missing data recoverable.
+- **Placement.** Give the drawing one continuous field. Use fine strokes, consistent type and restrained emphasis. Keep the comparison legible with the slide title and speaker notes covered. Check the still at projected size and in grayscale. Split a dense overview and detail across slides with the same panel key.
+
 ## Korean decks
 
 A Korean slide title is a noun phrase, never a sentence or a question, and it still says what the slide is about: `배경 무늬에 따른 성공률 차이`, not `무늬가 있으면 성공률이 떨어진다` and not `결과`. The full claim goes in the body or the notes. A title the person gave stays as given. English titles follow the guide.
@@ -47,7 +55,7 @@ For a talk that reports progress to an advisor or the team, when the request and
 
 ## Before saving: flow and words
 
-The template carries the look. Draft the talk your own way, then read the draft once as its audience.
+Read the draft once as its audience.
 
 - **Flow.** Keep an order the researcher gave. Otherwise read only the titles, in order: each slide should take up what the one before leaves open. Move or cut one that does not. If the records give no reason for a step, say that in your reply instead of writing one.
 - **Words.** Cut a line that repeats the title, a number the chart already prints or a result from an earlier slide, a line that praises or stresses importance, and a line that would fit any talk. Keep the difference the audience should read off the chart, any condition, interval or limit that changes how it reads, every measured column the talk uses, and each step a newcomer needs to follow. This removes repetition, not detail. A slide left with nothing of its own goes.

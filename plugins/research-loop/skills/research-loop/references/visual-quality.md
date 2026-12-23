@@ -13,6 +13,8 @@ Use [Visual explanations](visual-explanations.md) for choosing between interacti
 
 ## 2. Compose deliberately
 
+For a paper or talk, try covering the caption. A reader should still be able to trace the mechanism or recover the comparison. If only step names remain, redraw the evidence. For example, for a verified token selector, align the input positions and scores, mark the selected positions in the same columns and link them to the retained sequence. If only counts are known, draw proportional shares and leave positions unspecified. Keep one visual field with small panel labels, consistent strokes and a shared key. Reserve enclosures for real boundaries such as a repeated block or an inset.
+
 - Use a shared alignment grid. Align panel edges, axes, component centers and labels. Use consistent internal padding and inter-panel gaps; leave whitespace around distinct groups.
 - Establish hierarchy through position, size and contrast. Use one accent for the focal intervention; compared series each keep their own distinct hue and marker, never greys or shades of one colour (grey only for a single baseline). Do not turn every module into an emphasized card.
 - For an editable diagram, follow the host’s black ink on light paper and white ink on dark paper. Compare the same part in both themes at page and split-pane width. For a static method figure use gray for reference paths, black for the change and a labeled dash for an exception. Keep established color keys and measured plot legends stable. Check the drawing at 340 px and move detail to a second panel if text must shrink.

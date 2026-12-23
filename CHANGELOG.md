@@ -2,6 +2,30 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.6.0 — 2026-12-23
+
+Typing stays quick in long chats. Stop a reply from the empty composer. Long answers open at the first line. The next request can start when the previous turn ends. Edit pages and tables from the keyboard. Choose pencil or ink for diagram paths. My Home and Reports show compact previews, and Tasks opens with unfinished work. Speaker notes grow with the text and sources open separately. New slides and revisions use the same research figure guides.
+
+- 긴 대화에서 글자를 칠 때의 랙을 고쳤습니다. 대화 두 개를 나란히 놓거나 답을 기다리는 동안에도 바로 써집니다. 발표 자료 미리보기가 많은 대화도 더 부드럽게 내려갑니다.
+- 페이지를 키보드로 이어서 씁니다. 화살표와 Shift 선택이 블록을 넘어가고, 여러 줄, Markdown, 표를 붙이면 알맞은 블록으로 나뉩니다. 글자를 고르면 서식 도구가 뜨고, Esc로 블록을 골라 옮기거나 복제할 수 있습니다.
+- 줄 앞에 `>`를 쓰면 이제 토글이 되고, 인용은 `"`입니다.
+- 표의 손잡이는 마우스를 올린 행과 열에만 보입니다. 블록 사이 여백을 고르게 맞췄고, 옮긴 블록은 제자리로 미끄러져 들어갑니다.
+- 새 답변은 옅은 연필 글씨에 음영이 채워지듯 나타납니다. 긴 답변은 끝이 아니라 첫 줄에서 열립니다.
+- 앞선 답이 끝났는데도 다음 요청이 "요청 전달 대기 중"에 머물던 문제를 고쳤습니다. AI가 가져가지 못한 요청은 답변을 받지 못했다고 알려 줍니다.
+- 패스키를 이미 확인했는데 "패스키 확인 필요" 안내가 잠깐 떴다 사라지던 문제를 고쳤습니다.
+- 도해의 경로를 연필과 먹선 가운데 골라 표시합니다. 선택은 도해마다 저장되어 공유 페이지와 발표 화면에서도 같습니다.
+- 선택 상자, 입력칸의 포커스, 선택 표시를 한 가지 모양으로 맞추고, 대화창의 모델 패널을 정리했습니다.
+- 서비스 연결에 실패했을 때 로고가 두 번 보이던 문제를 고쳤습니다.
+- 대화에서 코드 블록의 복사 버튼을 고쳤습니다. 복사에 성공하면 누른 버튼에 2초 동안 ‘복사됨’이 표시됩니다.
+- 페이지를 열자마자 여러 줄을 붙여넣거나 서식을 바꿔도 반영됩니다. 모바일 보드에서 화면 갱신 중에 카드를 두 번 탭해도 열립니다.
+- 대화 입력창에서 보고 있는 슬라이드 표시를 ×로 지우면 질문에 슬라이드 번호와 제목이 붙지 않습니다.
+- 발표 자료 탭에서 긴 발표자 메모를 한 번에 스크롤해 읽을 수 있습니다. 메모 옆에서 출처를 따로 엽니다.
+- 새 발표를 만들거나 예전 자료를 고칠 때 같은 연구 도해와 그래프 지침을 읽도록 했습니다. 기준 방법과 달라진 연산, 측정값과 불확실성을 그림에서 비교할 수 있게 안내합니다.
+- AI가 답변 중이고 입력창이 비어 있으면 보내기 자리에 중지 버튼이 나타납니다. 글을 입력하면 다시 전송 선택지가 나타납니다.
+- 내 홈에서 프로젝트별 새 답과 새 결과를 하나씩 먼저 봅니다. 권한 요청은 모두 표시하고, 오늘 일정과 기한 지난 일은 각각 세 개씩 먼저 보여 줍니다.
+- 할 일은 미완료로 열립니다. 준비, 진행 중, 검토, 완료, 전체를 직접 선택할 수 있습니다.
+- 리포트에서 질문별 결론과 근거 수를 먼저 보고, 펼쳐서 남은 문제와 근거를 읽습니다. 옆 칸에 원본을 열어도 펼친 목록이 유지됩니다.
+
 ## 2.5.0 — 2026-12-23
 
 Requests you send from the web reach the AI on your computer only after a passkey confirms them, and a new AI connection needs a recent sign-in. My Home gathers news by project and Reports opens with conclusions by question. Edit slides beside the chat with your AI. Long chats open and type without freezing, and a quiet mark shows where a CLI shortened a long conversation. New skills cover proofs and explanations, Space layouts, slides and repairing earlier writing; every skill now avoids naming papers from memory.

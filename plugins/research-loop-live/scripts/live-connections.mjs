@@ -216,9 +216,10 @@ export function turnArgs(client, plan, { cwd = '', model = '' } = {}) {
 export function requestArgs(client, plan, { model = '', effort = '', mode = '', line = TURN_LINE, session } = {}) {
   if (client === 'claude') {
     // A conversation goes on in one session (`session`): Claude Code keeps it, and the next turn resumes it by its id.
+    // `fork` goes on in a copy of it, while the CLI that answered before still works in the session itself.
     // Without one the turn keeps nothing, as every turn did before conversations had sessions. A permission mode the
     // person chose on the website, and the listener checked (`mode`), is the mode the turn starts in.
-    const kept = !session ? ['--no-session-persistence'] : session.resume ? ['--resume', session.resume] : [];
+    const kept = !session ? ['--no-session-persistence'] : session.resume ? ['--resume', session.resume, ...(session.fork ? ['--fork-session'] : [])] : [];
     return ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--permission-prompt-tool', 'stdio',
       ...kept, '--append-system-prompt', line, '--allowedTools', plan.rule, ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : []), ...(mode ? ['--permission-mode', mode] : [])];
   }
