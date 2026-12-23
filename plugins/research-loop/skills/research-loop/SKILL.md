@@ -20,15 +20,17 @@ Start with the requested outcome, audience, format, language and evidence. Prese
 | Need | Start here |
 | --- | --- |
 | Current state or refresh | `get_research_brief`. Use the workflow guide for 최신화. |
-| Find a record | `query_research_objects` for keywords, type or status. `get_project_library` for a path or [space](../project-library/SKILL.md). |
+| Find a record | `query_research_objects` for keywords, type or status. `get_project_library` for a [path](../project-library/SKILL.md). |
+| Board (스페이스) | [Space layout](../research-space/SKILL.md) before placing any card. |
 | History or a decision | [Decision trail](references/tree.md). Use `get_research_tree` for turning points or `sync_project` with a known `after_revision` for changes. |
 | Read or edit a page | `get_research_page` reading then relevant blocks. `patch_research_page` for edits. `save_research_page` only for a fully read page. [Writes](references/writes.md), [writing](references/writing.md). |
 | New or multiple records | Check for an existing owner. Use `create_research_object`, `update_research_object` or `update_research_objects`. Templates use `get_guide(topic:record, type)`. |
 | Research text or paper | [Research writing](../research-writing/SKILL.md). Use the relevant literature, reading, research or question guide. Keep paper text and reader notes distinct. |
 | Experiment or result | Record `fields.prediction` before the run. Keep `fields.summary` consistent with the page. Use `record_result_meaning` once, then link the supported next move. [Results](references/results-reporting.md). |
 | Meeting or weekly update | Use the meeting guide only for meeting notes. [Updates](references/team-updates.md). |
-| Slides | Read the [studio contract](references/presentation-studio.md), `get_guide(topic:writing, section:presentation)` and `get_presentation_references`. Verify evidence and inspect the rendered deck. |
+| Slides | [Template, titles and saving](../research-slides/SKILL.md). Read the [studio contract](references/presentation-studio.md), `get_guide(topic:writing, section:presentation)` and `get_presentation_references`. Verify evidence and inspect the rendered deck. |
 | Diagrams, math or plots | [Visual quality](references/visual-quality.md), [interactive blocks](references/visual-explanations.md), [method figures](../method-figure/SKILL.md), [plots](../research-plot/SKILL.md) or [media](references/media.md). Fetch the matching section. Inspect labels, values and final placement. |
+| Repair old AI-written records | [Repair](../research-repair/SKILL.md). Facts, verdicts and a person's words stay. Show what you would change before several edits. |
 | Task or schedule | [Assignments](references/tasks.md), [brief](../task-brief/SKILL.md) or [planning](references/scheduling.md). Check related work for missed completion. People accept assignments. Get explicit authorization for Main completion, reassignment, calendar changes and costly runs. |
 | Queued request | [AI work](references/ai-work.md). `list_ai_tasks` once, then `take_request` and `answer_request`. Preserve scope. For code work use `report_implementation` and the [excerpt helper](../../scripts/code-excerpt.mjs). |
 | Discussion | `get_project_discussion` with evidence. For addressed questions use `list_project_discussions(for_me:true)`. |

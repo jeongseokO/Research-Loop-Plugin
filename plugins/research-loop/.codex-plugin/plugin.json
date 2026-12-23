@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Keep your place in a conversation when the project syncs or an image loads above the paragraph you are reading. Long chats reuse unchanged text and pictures during refreshes. Closing the last chat tab from another project stops its background conversation updates.",
+        "release_notes": "Requests you send from the web reach the AI on your computer only after a passkey confirms them, and a new AI connection needs a recent sign-in. My Home gathers news by project and Reports opens with conclusions by question. Edit slides beside the chat with your AI. Long chats open and type without freezing, and a quiet mark shows where a CLI shortened a long conversation. New skills cover proofs and explanations, Space layouts, slides and repairing earlier writing; every skill now avoids naming papers from memory.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

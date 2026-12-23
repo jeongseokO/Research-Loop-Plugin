@@ -154,6 +154,24 @@ export function plansFor(client, found, lean = []) {
 }
 
 /**
+ * What a Gemini turn that opens a session may use: Research Loop's tools and nothing else. Nobody is there to ask,
+ * and with `--approval-mode yolo` alone every built-in tool, the shell among them, ran without asking.
+ */
+export const geminiPolicy = (server) => `[[rule]]
+toolName = "*"
+decision = "deny"
+priority = 900
+
+[[rule]]
+mcpName = ${JSON.stringify(server)}
+toolName = "*"
+decision = "allow"
+priority = 999
+`;
+/** The policy's file, in the turn's own folder. */
+export const geminiPolicyFile = (cwd) => `${cwd}/gemini-policy.toml`;
+
+/**
  * The arguments of one headless turn. Its prompt goes in on standard input, so no shell ever quotes it.
  * Claude Code: no built-in tool (so nothing runs a command or opens a file), only Research Loop's tools allowed
  * and everything else denied without asking, no transcript kept, a short system prompt in place of the coding one.
@@ -165,6 +183,8 @@ export function plansFor(client, found, lean = []) {
  * named with --disable fails the turn in a Codex that does not know it, which is right for the ones that would open
  * the computer; the tool that sleeps is only a place held for nothing, so it is turned off as a setting, which a
  * Codex that does not know it takes without a word.
+ * Gemini: geminiPolicy, written by the listener to geminiPolicyFile before the turn. A Gemini CLI before 0.30.0 does
+ * not know --policy and fails the turn, which is right: it would run every tool.
  */
 export function turnArgs(client, plan, { cwd = '', model = '' } = {}) {
   let args;
@@ -174,7 +194,7 @@ export function turnArgs(client, plan, { cwd = '', model = '' } = {}) {
     // The one built-in tool left is the search that finds a connection's tools.
     else args.push('--tools', 'ToolSearch', '--allowedTools', plan.rule, 'ToolSearch');
   } else if (client === 'gemini') {
-    args = ['-p', '', '--output-format', 'stream-json', '--approval-mode', 'yolo', '--allowed-mcp-server-names', plan?.name ?? GEMINI_PLUGIN_SERVER];
+    args = ['-p', '', '--output-format', 'stream-json', '--approval-mode', 'default', '--policy', geminiPolicyFile(cwd), '--allowed-mcp-server-names', plan?.name ?? GEMINI_PLUGIN_SERVER];
   } else {
     args = ['exec', '--json', '--skip-git-repo-check', '--ephemeral', '--color', 'never', '-C', cwd, '--sandbox', 'read-only', '-c', 'web_search="disabled"', '--disable', 'shell_tool', '--disable', 'unified_exec', '--disable', 'view_image', '--disable', 'apps', '-c', 'features.sleep_tool=false'];
     for (const setting of plan.config ?? []) args.push('-c', setting);

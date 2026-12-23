@@ -1,0 +1,3 @@
+interface:
+  display_name: "증명과 개념 설명"
+  short_description: "명제를 증명하거나 검토하고 어려운 개념을 쉬운 예로 설명합니다."

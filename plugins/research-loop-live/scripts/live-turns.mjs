@@ -126,6 +126,18 @@ function deliveryReminder(turn, reply) {
 }
 
 /**
+ * The CLI shortens its own session when it grows too long, and says so. `state` is its word only: 'started', 'done',
+ * or 'ended' when it gave up. A session that was shortened keeps the sense of the talk but not every wording of it.
+ */
+function noteCompaction(listener, turn, state) {
+  const compacting = state === 'started', compacted = turn.compacted || state === 'done';
+  if (compacting === Boolean(turn.compacting) && compacted === Boolean(turn.compacted)) return;
+  turn.compacting = compacting;
+  turn.compacted = compacted;
+  listener.nudge(true);
+}
+
+/**
  * How the listener talks with Claude Code in a request's turn, as the Agent SDK does over stdio: it starts the session
  * and sends the request, answers each can_use_tool with what the person answered on the website, refuses what nobody
  * here can answer, and ends the CLI's input once the turn's result is printed.
@@ -159,6 +171,10 @@ export function claudeTalk(listener, turn, prompt, resume) {
           if (event.type === 'assistant' && block?.type === 'tool_use' && block.name === writeTool) delivery.start(block.id, block.input);
           if (event.type === 'user' && block?.type === 'tool_result') delivery.finish(block.tool_use_id, block.content, block.is_error);
         }
+      }
+      if (event?.type === 'system' && !event.parent_tool_use_id) {
+        if (event.subtype === 'status') noteCompaction(listener, turn, event.status === 'compacting' ? 'started' : event.compact_result === 'success' ? 'done' : 'ended');
+        if (event.subtype === 'compact_boundary') noteCompaction(listener, turn, 'done');
       }
       if (event?.type === 'system' && event.subtype === 'init') {
         listener.noteModel(event.model, event.effort);
@@ -273,11 +289,14 @@ export function codexTalk(listener, turn, promptFor, { cwd, model, line, resume 
       const item = params?.item;
       void progress(method, params, threadId);
       if (params?.threadId && params.threadId !== threadId) return;
+      if (item?.type === 'contextCompaction') noteCompaction(listener, turn, method === 'item/started' ? 'started' : 'done');
+      if (method === 'thread/compacted') noteCompaction(listener, turn, 'done'); // What an older Codex says instead.
       if (method === 'item/started' && item?.type === 'fileChange' && Array.isArray(item.changes)) files.set(item.id, item.changes.map((change) => String(change?.path ?? '')).filter(Boolean));
       if (method === 'item/completed' && item?.type === 'agentMessage' && item.phase !== 'commentary' && typeof item.text === 'string') talk.reply = item.text;
       if (method === 'error' && params?.willRetry !== true) talk.trouble = cut(params?.error?.message ?? '');
       if (method === 'turn/completed') {
         turn.steer = null;
+        noteCompaction(listener, turn, 'ended');
         const status = params?.turn?.status;
         talk.failed = status === 'failed';
         if (status === 'failed') talk.trouble = cut(params.turn.error?.message ?? talk.trouble);

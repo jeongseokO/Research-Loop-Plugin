@@ -2,6 +2,21 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.5.0 — 2026-12-23
+
+Requests you send from the web reach the AI on your computer only after a passkey confirms them, and a new AI connection needs a recent sign-in. My Home gathers news by project and Reports opens with conclusions by question. Edit slides beside the chat with your AI. Long chats open and type without freezing, and a quiet mark shows where a CLI shortened a long conversation. New skills cover proofs and explanations, Space layouts, slides and repairing earlier writing; every skill now avoids naming papers from memory.
+
+- 웹에서 내 컴퓨터의 AI에게 보내는 요청은 패스키로 확인한 뒤에만 전달됩니다. 다른 프로젝트의 채팅에서도 확인할 수 있습니다. 패스키를 페어링하지 않은 컴퓨터는 웹 요청을 받지 않습니다.
+- AI 연결을 허용하려면 최근에 로그인했어야 합니다. AI는 자기 소유자가 맡긴 요청만 처리합니다.
+- 설정의 AI 연결에서 연결한 AI, 팀원의 AI 접근, 페어링한 기기를 한 화면에 차례로 봅니다. 고칠 것이 있는 AI가 맨 위로 올라옵니다.
+- 내 홈은 답할 권한 요청, 새 답, 새 결과를 프로젝트별로 모읍니다. 리포트는 연구 질문별 결론으로 열립니다. 데스크톱 사이드바 맨 위에는 프로젝트 이름이 있습니다.
+- 발표 자료를 탭 안에서 편집하면서 옆 칸에서 AI와 대화합니다. 보고 있는 슬라이드를 질문과 함께 보낼 수 있고, AI가 고친 내용은 열어 둔 편집창에 바로 나타납니다.
+- AI가 일을 마치지 못했을 때 답변이 이름 옆에 원문 그대로 보이던 문제와, 동기화할 때 발표 자료 미리보기가 첫 장으로 돌아가던 문제를 고쳤습니다. 질문을 보낸 시각과 답이 끝난 시각도 볼 수 있습니다.
+- 앱을 처음 열 때 걸리는 시간과 긴 대화에서 화면이 멈추던 시간을 줄였습니다. 대화 속 발표 자료 미리보기는 화면에 들어올 때 그리고, 가만히 있는 탭은 서버에 덜 묻습니다.
+- Claude Code나 Codex가 긴 대화를 간추리면 그 자리에 선을 하나 남깁니다. 이전 대화는 지워지지 않습니다.
+- AI가 작업 중에 띄운 프로그램이 계속 돌아도, 답이 끝나면 다음 요청을 바로 시작합니다.
+- 증명과 개념 설명, 스페이스 배치, 발표 자료, 예전 글 고치기 스킬을 더했습니다. 짧은 글 다듬기 요청에도 글쓰기 스킬이 열리고, AI가 기억만으로 논문 이름을 적지 않도록 했습니다. AI가 쓴 한국어 슬라이드 제목은 명사구로 저장합니다.
+
 ## 2.4.1 — 2026-12-22
 
 Keep your place in a conversation when the project syncs or an image loads above the paragraph you are reading. Long chats reuse unchanged text and pictures during refreshes. Closing the last chat tab from another project stops its background conversation updates.

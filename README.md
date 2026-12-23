@@ -47,13 +47,18 @@ Claude Code를 다시 시작하고 대화창에서 `/mcp` → Research Loop → 
 
 | 메뉴 | 이런 일을 할 때 | 질문 예시 |
 | --- | --- | --- |
-| [연구 방향과 실험 설계](plugins/research-loop/skills/research-plan/SKILL.md) | 대안 찾기, 방법 재검토, 실험 설계, 우선순위 제안 | 두 가설 중 어느 쪽이 맞는지 어떻게 확인할까? |
-| [결과 분석과 검증](plugins/research-loop/skills/research-analysis/SKILL.md) | 실험값 비교, 증거 평가, 주장 검토, 증명 확인 | 비용까지 비교해도 이 결과를 믿을 수 있을까? |
-| [문헌 조사와 논문 구성](plugins/research-loop/skills/research-paper/SKILL.md) | 문헌 찾기, 기여와 독창성 점검, 논문 구성 | 가장 가까운 선행 연구와 어떤 차이가 있지? |
+| [연구 방향과 실험 설계](plugins/research-loop/skills/research-plan/SKILL.md) | 방향 점검, 새 아이디어, 실험 설계, 우선순위 제안 | 두 가설 중 어느 쪽이 맞는지 어떻게 확인할까? |
+| [결과 분석과 검증](plugins/research-loop/skills/research-analysis/SKILL.md) | 실험값 비교, 증거 평가, 주장 검토 | 비용까지 비교해도 이 결과를 믿을 수 있을까? |
+| [증명과 개념 설명](plugins/research-loop/skills/research-theory/SKILL.md) | 증명 쓰기와 검토, 어려운 개념을 쉬운 예로 설명 | 이 보조정리를 증명해 줘. 틀렸으면 반례를 보여 줘. |
+| [문헌 조사와 논문 구성](plugins/research-loop/skills/research-paper/SKILL.md) | 문헌 찾기, 기여와 독창성 점검, 논문 구성과 본문 쓰기 | 가장 가까운 선행 연구와 어떤 차이가 있지? |
+| [스페이스 배치](plugins/research-loop/skills/research-space/SKILL.md) | 비교와 근거가 한눈에 보이는 작업대 | 회의에서 볼 스페이스에 이 실험들을 놓아 줘. |
+| [연구 발표자료](plugins/research-loop/skills/research-slides/SKILL.md) | 템플릿 고르기, 프로젝트의 발표 지침 따르기, 발표자료 저장 | 이 실험 결과로 10분 발표자료를 만들어 줘. |
+| [프로젝트 라이브러리](plugins/research-loop/skills/project-library/SKILL.md) | 자료를 폴더에 정리하고 다시 찾기 | 이 실험을 랩 미팅 폴더에서도 열리게 해 줘. |
+| [예전 글 고치기](plugins/research-loop/skills/research-repair/SKILL.md) | Research Loop에 저장된 예전 AI 페이지, 보고서, 발표자료를 사실은 그대로 두고 고치기 | 예전에 만든 이 보고서가 잘 안 읽혀. 숫자와 판정은 그대로 두고 고쳐 줘. |
 | [팀원 업무 지침](plugins/research-loop/skills/task-brief/SKILL.md) | 업무 범위, 인계할 결과물, 완료 기준 | 이 회의에서 합의한 일을 두 사람에게 나눠 줄 지침으로 써 줘. 정하지 않은 조건은 따로 알려 줘. |
 | [연구 글쓰기](plugins/research-loop/skills/research-writing/SKILL.md) | 초안, 문장 검토, 퇴고 | 내 말투를 살려 이 문단만 다듬어 줘. 실험 조건과 인용은 그대로 둬. |
 
-이전의 판단 스킬 11개는 위 세 판단 메뉴 안에서 필요한 안내만 골라 읽습니다. 예전 개별 명령을 사용했다면 해당 메뉴를 열거나 같은 말로 질문하세요. 기기 연결은 Research Loop Live에서 직접 요청할 때만 시작합니다.
+연구 판단 메뉴(방향, 결과, 증명, 논문)는 그 안에서 필요한 안내만 골라 읽습니다. 예전 개별 명령을 사용했다면 해당 메뉴를 열거나 같은 말로 질문하세요. 기기 연결은 Research Loop Live에서 직접 요청할 때만 시작합니다.
 
 연결된 프로젝트가 있으면 그 기록을, 없으면 제공된 파일과 글을 근거로 씁니다. 확인한 사실과 해석을 구분하고, 결론을 바꿀 수 있는 다음 확인 방법을 제안합니다. 기록 저장이나 실험 실행에는 별도 요청이 필요합니다.
 
@@ -67,7 +72,7 @@ Claude Code를 다시 시작하고 대화창에서 `/mcp` → Research Loop → 
 
 Claude 앱은 플러그인을 가져온 마켓플레이스에서 새 버전을 확인합니다(바로 받으려면 Customize → Plugins에서 마켓플레이스의 Update). Codex는 시작할 때 새 버전을 받습니다. Claude Code는 대화창의 `/plugin` → Marketplaces → research-loop에서 자동 업데이트(Enable auto-update)를 한 번 켜 둡니다. 새 버전은 다시 연 뒤 새 대화부터 적용됩니다. 업데이트하려고 다시 설치하지 마세요. VS Code나 앱에서 설치하면 로그인을 새로 하게 되고 'AI 연결'에 연결이 하나 더 생깁니다.
 
-현재 패키지: **2.4.1** — 웹사이트·MCP 서버·패널과 같은 번호입니다. 무엇이 바뀌었는지는 [변경 내역](CHANGELOG.md)에 있습니다.
+현재 패키지: **2.5.0** — 웹사이트·MCP 서버·패널과 같은 번호입니다. 무엇이 바뀌었는지는 [변경 내역](CHANGELOG.md)에 있습니다.
 
 ## 공유 서버에서 사용
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "스페이스 배치"
+  short_description: "비교, 근거, 빈틈이 한눈에 보이도록 스페이스 작업대에 자료를 배치합니다."
+  default_prompt: "Use $research-space to lay out the requested board so its positions show the comparison or decision."

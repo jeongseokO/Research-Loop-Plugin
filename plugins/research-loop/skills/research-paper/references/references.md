@@ -15,13 +15,13 @@ The sentence or question that needs support, and the project's literature record
 3. Search with the tools at hand (a scholarly search or the web). With none, say so and stop at the query plan: never list papers from memory as found. One you remember is a query to look up.
 4. Verify each candidate: it exists (DOI, arXiv id or publisher page), its title, authors and year match, and its abstract or the cited passage says what the sentence needs. Mark each verified, mismatch, not found (with the queries tried) or unchecked: a page that would not open is unchecked, not missing.
 5. Keep the few that matter: the original source over a later mention, the reviewed version over a preprint when both exist. Say when a result is contested.
-6. Give each kept paper one line: what it shows and how it relates to this work.
+6. Give each kept paper one line: what it shows and how it differs from this work. The nearest paper needs its difference most.
 
 ## Answer
 
-Table: paper (authors, year) | role | what it shows | identifier | status. Then the gaps where nothing was found, with the queries tried.
+Table: paper (authors, year) | what it shows | difference from this work | identifier | status. Then where you searched, the queries, and what was not found.
 
-Example row (invented): (authors and year as the lookup returned them) | a baseline to compare | reports 81.2 on the same split | its DOI or arXiv id | verified.
+Example row (invented): (authors and year as the lookup returned them) | 81.2 on the same split | tunes on the test domain; we do not | its DOI or arXiv id | verified.
 
 ## In Research Loop
 

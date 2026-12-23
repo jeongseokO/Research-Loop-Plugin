@@ -1,0 +1,4 @@
+interface:
+  display_name: "예전 글 고치기"
+  short_description: "예전에 AI가 쓴 글, 발표자료, 스페이스를 사실은 그대로 두고 읽히게 고칩니다."
+  default_prompt: "Use $research-repair to make this existing page readable without changing a fact."

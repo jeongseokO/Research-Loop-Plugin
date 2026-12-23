@@ -42,7 +42,7 @@ import { fileURLToPath } from 'node:url';
 import { EFFORT, MODEL_NAME, codexModels, codexNeedsFreshLogin, readCodexModels, readCodexPlugins } from './live-models.mjs';
 export { codexModels };
 
-import { SITE_URL, TURN_LINE, discoverConnections, json, requestArgs, turnArgs } from './live-connections.mjs';
+import { GEMINI_PLUGIN_SERVER, SITE_URL, TURN_LINE, discoverConnections, geminiPolicy, geminiPolicyFile, json, requestArgs, turnArgs } from './live-connections.mjs';
 export { CODEX_LEAN, CODEX_PLUGIN_SERVER, FUNCTION_URL, GEMINI_PLUGIN_SERVER, SITE_URL, SYSTEM_PROMPT, TURN_LINE, claudeRule, claudeServers, codexFound, geminiServers, plansFor, requestArgs, turnArgs } from './live-connections.mjs';
 
 /** The only address a ticket is ever sent to. */
@@ -68,6 +68,7 @@ export const TURNS_PER_HOUR = 30;
 const ASK_FOR_MS = 10 * 60_000, ASK_GRACE_MS = 30_000;
 /** A turn that only changed what it does is said so this long after the poll before, at the soonest. */
 const ACT_GAP_MS = 2_000;
+const LAST_WORDS_MS = 250; // A CLI that exited is done once its output has been still for this long.
 const TURN_TIMEOUT_MS = 0; // A user turn ends on completion or cancellation. Startup and network calls have their own deadlines.
 const OPEN_TIMEOUT_MS = 3 * 60_000;
 const LIST_TIMEOUT_MS = 60_000;
@@ -619,7 +620,7 @@ function finalReply(client, stdout) {
   return typeof said === 'string' ? said : '';
 }
 const said = (turn) => `${turn.stdout}\n${turn.stderr}`;
-const isOldCli = (turn) => turn.code !== 0 && /unknown option|unexpected argument|unrecognized (option|argument)|Unknown feature flag/i.test(turn.stderr);
+const isOldCli = (turn) => turn.code !== 0 && /unknown option|unexpected argument|unrecognized (option|argument)|Unknown arguments?:|Unknown feature flag/i.test(turn.stderr);
 const needsApproval = (turn) => /cancelled MCP tool call|approval is unavailable in exec mode/i.test(said(turn));
 
 /** For cmd.exe, which starts the .cmd shims npm installs: an argument with a space or a quote goes in quotes. */
@@ -752,7 +753,7 @@ export class Listener {
     return new Promise((resolve) => {
       const all = [...this.binArgs, ...args];
       const launch = (viaShell) => {
-        let stdout = '', stderr = '', line = '', timedOut = false, settled = false, hard, harder;
+        let stdout = '', stderr = '', line = '', timedOut = false, settled = false, heard = 0, hard, harder, last;
         let child;
         const options = { cwd: cwd ?? this.folder(), env: this.env, windowsHide: true };
         try {
@@ -765,7 +766,7 @@ export class Listener {
         const finish = (result) => {
           if (settled) return;
           settled = true;
-          clearTimeout(timer); clearTimeout(hard); clearTimeout(harder);
+          clearTimeout(timer); clearTimeout(hard); clearTimeout(harder); clearTimeout(last);
           this.children.delete(child);
           resolve(result);
         };
@@ -782,6 +783,7 @@ export class Listener {
         child.stdout?.setEncoding('utf8');
         child.stderr?.setEncoding('utf8');
         child.stdout?.on('data', (chunk) => {
+          heard++;
           stdout = keep(stdout, chunk);
           if (!onLine && !talk) return;
           const lines = (line + chunk).split('\n');
@@ -789,13 +791,31 @@ export class Listener {
           line = lines.pop().slice(0, MAX_OUTPUT);
           for (const whole of lines) { onLine?.(whole); void talk?.line(whole); }
         });
-        child.stderr?.on('data', (chunk) => { stderr = keep(stderr, chunk); });
+        child.stderr?.on('data', (chunk) => { heard++; stderr = keep(stderr, chunk); });
         child.on('error', (error) => {
           // On Windows a CLI installed by npm is a .cmd shim, which only a shell starts.
           if (error?.code === 'ENOENT' && process.platform === 'win32' && !viaShell && !settled) { settled = true; clearTimeout(timer); this.children.delete(child); launch(true); return; }
           finish({ code: 127, stdout, stderr: String(error?.message ?? error), timedOut, missing: error?.code === 'ENOENT' });
         });
-        child.on('close', (code, signal) => finish({ code: code ?? (signal ? 143 : 1), stdout, stderr, timedOut, missing: viaShell && /is not recognized/.test(stderr) }));
+        const over = (code, signal) => finish({ code: code ?? (signal ? 143 : 1), stdout, stderr, timedOut, missing: viaShell && /is not recognized/.test(stderr) });
+        child.on('close', over);
+        // `close` also waits for every program the CLI left running with its output (a dev server started in a turn), so
+        // the turn would hold its place for as long as that runs. Once the CLI itself exited, its last words are read
+        // and the turn is over. What is left goes on: its output is still taken, and thrown away, so it never blocks.
+        child.on('exit', (code, signal) => {
+          const until = Date.now() + this.killGraceMs;
+          const listen = () => {
+            const before = heard;
+            // The look comes after the pending reads (setImmediate), so a busy moment never cuts the output short.
+            last = setTimeout(() => setImmediate(() => {
+              if (settled) return;
+              if (heard !== before && Date.now() < until) { listen(); return; }
+              for (const stream of [child.stdout, child.stderr]) { stream?.removeAllListeners('data'); stream?.resume(); stream?.unref?.(); }
+              over(code, signal);
+            }), LAST_WORDS_MS);
+          };
+          if (!settled) listen();
+        });
         child.stdin?.on('error', () => undefined);
         // A turn that talks keeps its input open until it is done; anything else is handed its input and the end of it.
         if (talk) void talk.start({ write: (text) => { if (!settled && child.stdin?.writable) child.stdin.write(text); }, end: () => child.stdin?.end() });
@@ -843,6 +863,7 @@ export class Listener {
     let last = null, lastPlan = plans[0];
     for (let turns = 0; plans.length && turns < MAX_OPEN_TURNS && !this.stopped && !this.winding; turns++) {
       const plan = lastPlan = plans.shift();
+      if (this.client === 'gemini') writeFileSync(geminiPolicyFile(this.folder()), geminiPolicy(plan.name ?? GEMINI_PLUGIN_SERVER), { mode: 0o600 });
       const turn = last = await this.cli(turnArgs(this.client, plan, { cwd: this.folder(), model: this.model }), openPrompt(this.client), this.openTimeoutMs, { onStart: (interrupt) => { this.opener = interrupt; } });
       this.opener = null;
       if (turn.missing) throw problem('missing', this.words.noCli(this.bin));
@@ -1091,6 +1112,8 @@ export class Listener {
       }
       for (const turn of busy) query.append('busy', `${turn.request.projectId},${turn.request.id},${this.activityDetail ? turn.act : legacyAct(turn.act)}`);
       for (const turn of busy) if (turn.steer && turn.request.sessionKey) query.append('steerable', turn.request.id);
+      // Apart from the act, so that a server that does not know them yet passes over them.
+      for (const turn of busy) for (const said of ['compacting', 'compacted']) if (turn[said]) query.append(said, turn.request.id);
       // The answers heard since the poll before: Research Loop forgets them once it is told.
       const heard = look ? [] : [...this.heard].slice(0, 9);
       for (const id of heard) query.append('heard', id);
@@ -1283,8 +1306,9 @@ export class Listener {
       const kept = this.shelf.keepSession(turn.conversation, turn.sessionId, cwd, this.now());
       // No prompt, history or delivery hints on disk. A restart, ambiguous delivery or a new session uses the ordinary packet.
       this.lastDelivered.delete(turn.conversation);
+      // Nor after the CLI shortened its session: the next turn is handed the recent talk again, in its own words.
       // The first follow-up has only one preceding exchange. It would pay for a hint without saving any context.
-      if (kept && request.sessionKey && turn.sessionId === resume && turn.answered && !turn.steered.size) {
+      if (kept && request.sessionKey && turn.sessionId === resume && turn.answered && !turn.steered.size && !turn.compacted) {
         this.lastDelivered.set(turn.conversation, { session: turn.sessionId, project: request.projectId, task: request.id });
         if (this.lastDelivered.size > 200) this.lastDelivered.delete(this.lastDelivered.keys().next().value);
       }

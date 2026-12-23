@@ -1,6 +1,6 @@
 ---
 name: research-writing
-description: Draft, critique or polish research prose in the author's voice. 논문 초록, 연구 기록, 심사 답변을 쓰거나 퇴고할 때 말투와 근거를 지킵니다.
+description: Draft, critique or polish research prose in the author's voice, even one sentence. “이 문장 다듬어줘”처럼 초록, 연구 기록, 심사 답변을 쓰거나 퇴고할 때 씁니다.
 ---
 
 # 연구 글쓰기

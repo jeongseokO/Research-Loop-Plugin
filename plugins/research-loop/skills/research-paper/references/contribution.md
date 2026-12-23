@@ -12,7 +12,7 @@ The paper page's central message and claims, the results behind them, and the li
 
 1. Write each candidate contribution as a difference: before this work X, after it Y, with the evidence that shows Y.
 2. Name its kind: a new problem, method, finding, analysis or explanation, resource (data, benchmark, tool), or negative result. One work rarely holds more than three.
-3. Find the three to five nearest prior works by searching (references). With no search tool, say so, take the project's records as unverified leads and make the search the next action. For each: what it already does, the exact difference, and the overlap (the same result, the same in other terms, a corollary of it, a new proof of it, adjacent, or none found in this search). Keep the search terms and the date.
+3. Find the three to five nearest prior works by searching (references). With no search tool, say so, name no paper from memory, take only the project's records as unverified leads, and give the queries to run as the next action. For each: what it already does, the exact difference, and the overlap (the same result, the same in other terms, a corollary of it, a new proof of it, adjacent, or none found in this search). Keep the search terms and the date.
 4. Write the skeptic's sentence, "this is only A plus B", and answer it with a difference in mechanism, scope or evidence, not in wording.
 5. Check each contribution against its evidence: one with no result that only it explains is a claim to drop or an experiment to run.
 6. Order the contributions by what a reader could use tomorrow, each in one sentence a reviewer could quote.

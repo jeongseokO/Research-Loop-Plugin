@@ -1,0 +1,4 @@
+interface:
+  display_name: "연구 발표자료"
+  short_description: "템플릿과 프로젝트의 발표 지침에 맞춰 발표자료를 만들고 저장합니다."
+  default_prompt: "Use $research-slides to make this deck in Research Loop."
