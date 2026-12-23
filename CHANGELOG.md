@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.8.0 — 2026-12-24
+
+Keep your open tabs when switching projects in Research Loop. Select a project to open its home, then return to a document or conversation from the same tab strip. Copy diagrams, charts and equations as PNG images, or save a PNG when the browser blocks clipboard access. The public site now shows an interactive research example and compares the Free and Pro plans.
+
+- 프로젝트를 바꾸면 열어 둔 탭을 유지하고 해당 프로젝트의 홈을 엽니다. 이미 열린 홈은 다시 선택합니다.
+- 도해, 차트, 수식에 마우스를 올리거나 터치해 이미지로 복사할 수 있습니다. 브라우저가 복사를 허용하지 않으면 PNG로 저장할 수 있습니다.
+- 소개 화면에서 한 연구의 진행 과정을 따라가며 기능을 살펴보고 Free와 Pro 요금제를 비교할 수 있습니다.
+- 기존 화면에서 긴 대화의 서식이 늦게 적용돼도 검색한 문장이 화면 밖으로 밀려나지 않도록 수정했습니다.
+
 ## 2.7.1 — 2026-12-23
 
 New Research Loop Live connections send ordinary project questions directly to Codex and Claude Code. Live saves the final answer and shows drafts only to the requester. The project workspace now loads the draft display separately when it connects.
