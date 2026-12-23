@@ -2,6 +2,21 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.7.1 — 2026-12-23
+
+New Research Loop Live connections send ordinary project questions directly to Codex and Claude Code. Live saves the final answer and shows drafts only to the requester. The project workspace now loads the draft display separately when it connects.
+
+- 일반 프로젝트 질문을 Codex와 Claude Code에 원문으로 전달하고 답변 초안을 요청자에게만 표시합니다. 첨부, 인용, 검토 요청과 이전 연결의 처리 방식은 유지합니다.
+- 프로젝트 탭을 여는 코드에서 초안 표시를 분리해 첫 화면의 전송량을 줄였습니다.
+
+## 2.7.0 — 2026-12-23
+
+On a new Research Loop Live connection, Codex and Claude Code receive ordinary project questions as user messages. Watch the reply appear in your chat while Live saves the final answer. Attachments, quotations and review requests keep their existing context and approval steps.
+
+- Codex와 Claude Code에 일반 프로젝트 질문을 원문으로 전달합니다. 기존 대화 세션을 이어 쓰고, 필요한 기록은 따로 읽을 수 있습니다.
+- 답변이 작성되는 동안 해당 대화에만 초안을 표시합니다. 최종 답변은 Live가 저장하며, 저장을 재시도할 때 AI에게 같은 일을 다시 시키지 않습니다.
+- 파일 첨부, 인용, 검토 요청과 이전 연결은 기존 방식으로 처리합니다. 저장된 연결 표를 다시 쓰는 경우 새 표가 발급되면 새 방식이 적용됩니다.
+
 ## 2.6.0 — 2026-12-23
 
 Typing stays quick in long chats. Stop a reply from the empty composer. Long answers open at the first line. The next request can start when the previous turn ends. Edit pages and tables from the keyboard. Choose pencil or ink for diagram paths. My Home and Reports show compact previews, and Tasks opens with unfinished work. Speaker notes grow with the text and sources open separately. New slides and revisions use the same research figure guides.

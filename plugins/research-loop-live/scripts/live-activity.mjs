@@ -108,7 +108,7 @@ export function usageOf(client, line) {
 // An automatic progress copy and a native thread name have a different audience
 // from the CLI. Drop the complete text before splitting it if it contains a
 // recognizable credential, authentication header, private key or signed URL.
-function sensitiveActivity(text) {
+export function sensitiveActivity(text) {
   const clean = text.normalize('NFKC').replace(/\p{Cf}/gu, '');
   return /(?:\b(?:rll_|rlk_|sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA[A-Z0-9]{16}|eyJ[\w-]{8,}\.[\w-]{8,}\.)|-----BEGIN [\w ]*PRIVATE KEY-----|\b(?:bearer|basic)\s+[a-z0-9._~+/=-]{8,}|(?:authorization|cookie|api[_ -]?key|(?:access|refresh|id)[_ -]?token|password|passphrase|client[_ -]?secret|비밀번호|인증번호)["']?\s*[:=]|[?&](?:x-amz-signature|signature|sig|key|code|token)=|https?:\/\/[^\s/]+:[^\s/]+@)/iu.test(clean);
 }
@@ -133,7 +133,7 @@ function remarkParts(text) {
 
 // Like the site's conversation picker, take only the first line. Never name a session
 // from a poll, a tool argument, a quotation, an attachment or another chat's history.
-function nativeChatName(data, request) {
+export function nativeChatName(data, request) {
   if (data?.taken !== true || data.projectId !== request.projectId || data.taskId !== request.id) return '';
   const words = data.request?.words;
   if (typeof words !== 'string') return '';
@@ -208,6 +208,7 @@ export function codexProgress(turn, serverName, call) {
   return (method, params, threadId) => {
     if (turn.takenBack || turn.paused || turn.answered || !threadId || params?.threadId !== threadId) return;
     if (method !== 'item/started' && method !== 'item/completed') return;
+    if (turn.native && !connection) connection = { threadId, server: serverName };
     const item = params.item;
     if (item?.type === 'mcpToolCall' && item.server === serverName && item.tool === 'call_tool_write') {
       delivery.start(item.id, item.arguments);

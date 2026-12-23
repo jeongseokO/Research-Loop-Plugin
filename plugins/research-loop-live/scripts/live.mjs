@@ -7,8 +7,8 @@
 //   node live.mjs pair            print a link that pairs a passkey of yours with this computer
 //
 // It waits on a long poll at Research Loop. For each request it starts one turn of the CLI you already use (Claude
-// Code hosted as the Agent SDK hosts it, or Codex's app-server), signed in as you are, with a fixed prompt that names
-// the request by its ids, in the project's folder on this computer when one is known. The Agent takes the request and
+// Code hosted as the Agent SDK hosts it, or Codex's app-server), signed in as you are, with the signed chat text or a packet
+// instruction for special requests, in the project's folder on this computer when one is known. The Agent takes the request and
 // answers it through its own Research Loop connection. Up to three turns run at once, thirty an hour at most.
 //
 // What it does and does not do:
@@ -57,8 +57,8 @@ const CLIENT_NAME = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI
 
 /** How many turns one listener runs at once. */
 export const SLOTS = 3;
-import { TICKETS, cut, upTo, claudeTalk, codexTalk, geminiTalk } from './live-turns.mjs';
-export { claudeQuestion, claudeAnswer, codexQuestion, codexAnswer, geminiQuestion, geminiAnswer, refusal } from './live-turns.mjs';
+import { prepareChat, lastLine, learnedRule, explain, finalReply, TICKETS, cut, upTo, claudeTalk, codexTalk, geminiTalk } from './live-turns.mjs';
+export { learnedRule, explain, claudeQuestion, claudeAnswer, codexQuestion, codexAnswer, geminiQuestion, geminiAnswer, refusal } from './live-turns.mjs';
 import { ACTS, actOf, legacyAct, usageOf } from './live-activity.mjs';
 export { ACTS, actOf, usageOf };
 /** How many turns one listener starts in an hour, at most. */
@@ -211,9 +211,10 @@ export function modeTrouble(proof, { installation, mode, after = 0, devices, now
 /** Added when the turn works in an empty folder because the project's folder is unknown. */
 export const EMPTY_FOLDER_LINE = ' This folder is empty: no folder of this project is known on this computer yet. If the request needs its code or files, say so once, and that the folder is learned when the person uses Research Loop from Claude Code, Codex or Gemini CLI in the project\'s folder here.';
 
-export const openPrompt = (client) => [
+export const openPrompt = (client, digest) => [
   'Set up the Research Loop listener on this computer.',
-  `Call the Research Loop tool call_tool_write with {"name":"open_live_session","arguments":{"client":"${client}"}}.`,
+  `Call the Research Loop tool call_tool_write with {"name":"open_live_session","arguments":{"client":"${client}"${digest ? `,"chat_hash":"${digest}"` : ''}}}.`,
+  ...(digest ? ['If the server does not support chat_hash, retry without that field.'] : []),
   'Reply with the ticket value from its result, exactly as returned, and nothing else. It is a short-lived listening ticket for this computer only.',
 ].join('\n');
 
@@ -435,7 +436,7 @@ const placeHolds = (projectId, path) => typeof projectId === 'string' && ID.test
   && path.length <= 1_024 && !/[\u0000-\u001f\u007f-\u009f]/.test(path);
 
 /** The fixed prompt of one request. It holds the request's ids and none of its words. */
-export function requestPrompt(projectId, taskId, followUp = false, freshChat = false, lastAnswered) {
+export function requestPrompt(projectId, taskId, followUp = false, freshChat = false, lastAnswered, native = false) {
   if (typeof projectId !== 'string' || typeof taskId !== 'string' || !ID.test(projectId) || !ID.test(taskId)) throw new Error('A request is named by its ids.');
   const previous = lastAnswered ? `,"last_answered":"${sha256(lastAnswered).toString('hex').slice(0, 16)}"` : '';
   return [
@@ -445,7 +446,9 @@ export function requestPrompt(projectId, taskId, followUp = false, freshChat = f
     '3. Only start work after taken:true. On a database error retry that exact take once. If it still fails, stop and report the error. Do not reconstruct the conversation from other project tasks.',
     ...(freshChat ? ['This is a fresh native session. If the packet offers historyStart, read get_ai_task with history_cursor:historyStart.'] : []),
     'Use the chat history and file instructions returned by the take before doing the requested work.',
-    followUp
+    followUp && native
+      ? '4. When steeredInto, reply normally to both. Live saves the combined answer. Otherwise use answer_request for the separate new task.'
+      : followUp
       ? '4. When take_request returns steeredInto, direct all progress and one combined answer_request to that task id only. Otherwise answer the new task separately because the earlier turn could not accept it.'
       : `4. Finish with call_tool_write {"name":"answer_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}","answer":"<your answer>"}}, then reply "done".`,
   ].join('\n');
@@ -561,64 +564,6 @@ export function configuredModel(client, { env = process.env, home = env.HOME || 
     if (found) return found;
   }
   return { model: 'default' };
-}
-const lastLine = (text) => String(text ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).at(-1) ?? '';
-
-/** The result record of a Claude Code turn: the last line it printed. */
-function claudeResult(stdout) {
-  const last = json(lastLine(stdout));
-  return last && typeof last === 'object' && last.type === 'result' ? last : null;
-}
-
-/** From a Claude Code result: the rule for the connection whose call_tool_write was denied, when it is a Research Loop one. */
-export function learnedRule(stdout) {
-  const denials = claudeResult(stdout)?.permission_denials;
-  for (const denial of Array.isArray(denials) ? denials : []) {
-    const server = typeof denial?.tool_name === 'string' ? /^mcp__([A-Za-z0-9_-]+)__call_tool_write$/.exec(denial.tool_name)?.[1] : null;
-    if (server && !server.includes('__') && /research/i.test(server)) return `mcp__${server}__*`;
-  }
-  return null;
-}
-
-const codexEvents = (stdout) => String(stdout ?? '').split(/\r?\n/).map(json).filter((event) => event && typeof event === 'object');
-
-/** Why a turn failed, in the CLI's own short words. Never a line of what the turn read or wrote. */
-export function explain(client, turn) {
-  if (client === 'claude') {
-    const result = claudeResult(turn.stdout);
-    if (result) {
-      if (typeof result.subtype === 'string' && result.subtype !== 'success') return cut([result.subtype, ...(Array.isArray(result.errors) && result.errors.length ? [result.errors.join('; ')] : [])].join(': '));
-      if (result.is_error && typeof result.result === 'string') return cut(result.result);
-      const denied = [...new Set((Array.isArray(result.permission_denials) ? result.permission_denials : []).map((denial) => denial?.tool_name).filter((name) => typeof name === 'string'))];
-      if (denied.length) return cut(`denied: ${denied.slice(0, 3).join(', ')}`);
-    }
-  } else if (client === 'gemini') {
-    const events = codexEvents(turn.stdout);
-    const failed = events.findLast((event) => event.type === 'error' || event.error);
-    const message = failed?.type === 'error' ? failed.message : failed?.error?.message;
-    if (typeof message === 'string') return cut(message);
-  } else {
-    const events = codexEvents(turn.stdout);
-    const failed = events.findLast((event) => event.type === 'error' || event.type === 'turn.failed');
-    const message = failed?.type === 'error' ? failed.message : failed?.error?.message;
-    if (typeof message === 'string') return cut(message);
-    const call = events.findLast((event) => event.item?.type === 'mcp_tool_call' && event.item.status === 'failed');
-    if (typeof call?.item?.error?.message === 'string') return cut(call.item.error.message);
-  }
-  return turn.code === 0 ? '' : cut(lastLine(turn.stderr));
-}
-
-/** What the Agent said last in a turn: its reply to the listener's own fixed prompt. */
-function finalReply(client, stdout) {
-  if (client === 'claude') { const result = claudeResult(stdout)?.result; return typeof result === 'string' ? result : ''; }
-  if (client === 'gemini') {
-    const events = codexEvents(stdout);
-    const response = events.findLast((event) => event.type === 'result' && typeof event.response === 'string')?.response;
-    if (response) return response;
-    return events.filter((event) => event.type === 'message' && event.role === 'assistant' && typeof event.content === 'string').map((event) => event.content).join('');
-  }
-  const said = codexEvents(stdout).findLast((event) => event.item?.type === 'agent_message')?.item?.text;
-  return typeof said === 'string' ? said : '';
 }
 const said = (turn) => `${turn.stdout}\n${turn.stderr}`;
 const isOldCli = (turn) => turn.code !== 0 && /unknown option|unexpected argument|unrecognized (option|argument)|Unknown arguments?:|Unknown feature flag/i.test(turn.stderr);
@@ -876,11 +821,12 @@ export class Listener {
       plans = [...read.plans];
     }
     const tried = new Set(plans.map((plan) => plan.rule));
+    const secret = this.client === 'gemini' ? null : randomBytes(32).toString('hex');
     let last = null, lastPlan = plans[0];
     for (let turns = 0; plans.length && turns < MAX_OPEN_TURNS && !this.stopped && !this.winding; turns++) {
       const plan = lastPlan = plans.shift();
       if (this.client === 'gemini') writeFileSync(geminiPolicyFile(this.folder()), geminiPolicy(plan.name ?? GEMINI_PLUGIN_SERVER), { mode: 0o600 });
-      const turn = last = await this.cli(turnArgs(this.client, plan, { cwd: this.folder(), model: this.model }), openPrompt(this.client), this.openTimeoutMs, { onStart: (interrupt) => { this.opener = interrupt; } });
+      const turn = last = await this.cli(turnArgs(this.client, plan, { cwd: this.folder(), model: this.model }), openPrompt(this.client, secret && sha256(secret).toString('hex')), this.openTimeoutMs, { onStart: (interrupt) => { this.opener = interrupt; } });
       this.opener = null;
       if (turn.missing) throw problem('missing', this.words.noCli(this.bin));
       // A turn that asked twice holds two tickets, and the last one is the one that lives.
@@ -888,6 +834,7 @@ export class Listener {
         const looked = await this.poll(ticket, { look: true });
         if (looked.kind === 'offline' || looked.kind === 'slow') throw problem('offline', this.words.offline);
         if (looked.kind !== 'ok') continue;
+        this.chatSecret = looked.nativeChat ? secret : null;
         this.hold(ticket, plan, looked);
         return;
       }
@@ -1005,6 +952,7 @@ export class Listener {
     const found = await this.discover();
     if (this.unusable(found) || !found.plans.length) return 'unusable';
     const plan = found.plans.find((candidate) => candidate.mode === kept.way?.mode && (candidate.name ?? null) === (kept.way?.name ?? null)) ?? found.plans[0];
+    this.chatSecret = null;
     this.hold(ticket, plan, looked);
     return 'ok';
   }
@@ -1152,7 +1100,7 @@ export class Listener {
       const devices = Array.isArray(body?.devices) ? body.devices.filter((id) => typeof id === 'string') : null;
       const pairings = (Array.isArray(body?.pairings) ? body.pairings : []).map((pairing) => ({ pairing, secret: secrets.find((secret) => secret.id === pairing?.pairingId) }));
       return {
-        kind: 'ok', requests: named(body?.requests), steers: named(body?.steers), stop: named(body?.stop),
+        kind: 'ok', ...(look && response.headers?.get?.('x-rl-chat') === '1' ? { nativeChat: true } : {}), requests: named(body?.requests), steers: named(body?.steers), stop: named(body?.stop),
         waiting: Boolean(body?.requests?.length || body?.steers?.length),
         expiresAt: Date.parse(String(body?.expiresAt ?? '')) || 0, answers, devices, pairings, paused: body?.paused === true, end: body?.end === true,
       };
@@ -1283,24 +1231,36 @@ export class Listener {
     const started = this.now();
     let cwd = this.folderFor(request.projectId);
     const unmapped = cwd === this.folder();
-    const line = unmapped ? TURN_LINE + EMPTY_FOLDER_LINE : TURN_LINE;
+
     if (unmapped && turn.conversation) cwd = this.shelf.workingFolder(turn.conversation, cwd, started);
     let resume = turn.conversation ? this.shelf.session(turn.conversation, cwd) : null;
     // The CLI that answered before may still work in that session: Claude Code goes on in a copy of it, Codex says
     // itself when a thread is taken, and Gemini CLI starts anew (the request's packet holds the talk so far).
     const fork = Boolean(resume) && [...this.left.values()].includes(turn.conversation);
     if (fork && this.client === 'gemini') resume = null;
+    const last = resume && this.lastDelivered.get(turn.conversation);
+    const priorId = last && last.session === resume && last.project === request.projectId ? last.task : null;
+    const native = await prepareChat(this, turn, randomUUID(), priorId && sha256(priorId).toString('hex').slice(0, 16));
+    if (native?.skip || turn.takenBack || turn.paused || this.stopped) {
+      this.turns.delete(key);
+      if (turn.paused) this.attempted.delete(key);
+      if (native?.failed && !this.stopped && !turn.takenBack) await this.report(request, 'error');
+      this.nudge(true);
+      return;
+    }
+    turn.native = native;
+    const line = (native?.line || TURN_LINE) + (unmapped ? EMPTY_FOLDER_LINE : '');
     let talk, ended;
     for (;;) {
       const prior = resume && this.lastDelivered.get(turn.conversation);
-      const promptFor = resumed => requestPrompt(request.projectId, request.id, false, Boolean(request.sessionKey) && !resumed,
+      const promptFor = resumed => native?.words ?? requestPrompt(request.projectId, request.id, false, Boolean(request.sessionKey) && !resumed,
         resumed && prior && prior.session === resume && prior.project === request.projectId ? prior.task : undefined);
       talk = this.client === 'claude'
         ? claudeTalk(this, turn, promptFor(resume), resume)
         : this.client === 'gemini'
           ? geminiTalk(this, turn, promptFor, { cwd, line, serverName: this.plan?.name, resume })
           : codexTalk(this, turn, promptFor, { cwd, model: this.turnModel().model, line, resume });
-      ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), mode: this.permissionMode(), line, ...(turn.conversation ? { session: { resume, fork } } : {}) }), null, this.turnTimeoutMs, {
+      ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), partial: !!native, mode: this.permissionMode(), line, ...(turn.conversation ? { session: { resume, fork } } : {}) }), null, this.turnTimeoutMs, {
         cwd, talk,
         // Claude Code stays until the commands it left in the background end, for hours if they run for hours. Once the
         // answer is on Research Loop the turn is over: the CLI goes on by itself, and the conversation goes on too.
@@ -1333,13 +1293,15 @@ export class Listener {
       turn.sessionId = undefined;
     }
     turn.steer = null;
-    if (turn.conversation && turn.sessionId && ended.code === 0 && !ended.timedOut && !talk.failed && !turn.takenBack && !turn.paused && !this.stopped) {
+    if (turn.delivery) await turn.delivery;
+    native?.stop();
+    const undelivered = native && !turn.answered;
+    if (!undelivered && turn.conversation && turn.sessionId && ended.code === 0 && !ended.timedOut && !talk.failed && !turn.takenBack && !turn.paused && !this.stopped) {
       const kept = this.shelf.keepSession(turn.conversation, turn.sessionId, cwd, this.now());
-      // No prompt, history or delivery hints on disk. A restart, ambiguous delivery or a new session uses the ordinary packet.
+      // Only the session ID persists. A restart or an ambiguous delivery requires a fresh history check.
       this.lastDelivered.delete(turn.conversation);
       // Nor after the CLI shortened its session: the next turn is handed the recent talk again, in its own words.
-      // The first follow-up has only one preceding exchange. It would pay for a hint without saving any context.
-      if (kept && request.sessionKey && turn.sessionId === resume && turn.answered && !turn.steered.size && !turn.compacted) {
+      if (kept && request.sessionKey && (native || turn.sessionId === resume) && turn.answered && !turn.steered.size && !turn.compacted) {
         this.lastDelivered.set(turn.conversation, { session: turn.sessionId, project: request.projectId, task: request.id });
         if (this.lastDelivered.size > 200) this.lastDelivered.delete(this.lastDelivered.keys().next().value);
       }
@@ -1352,13 +1314,13 @@ export class Listener {
     if (this.stopped) return;
     if (turn.takenBack) this.log(this.words.takenBack);
     else {
-      const failed = ended.code !== 0 || ((this.client === 'codex' || this.client === 'gemini') && talk.failed);
+      const failed = undelivered || ended.code !== 0 || ((this.client === 'codex' || this.client === 'gemini') && talk.failed);
       const reason = turn.paused ? 'stopped' : ended.timedOut ? 'timeout' : failed ? 'error' : 'ended';
       const reply = this.client === 'claude' ? finalReply('claude', ended.stdout) : talk.reply;
       if (reason === 'stopped') this.log(this.words.stopped);
       else if (reason === 'timeout') this.log(this.words.turnTimeout);
       else if (reason === 'error') this.log(`${this.words.turnFailed(ended.code)} ${this.client === 'claude' ? explain('claude', ended) : talk.trouble || explain(this.client, ended)}`.trim());
-      else if (/^\W*skipped\W*$/i.test(reply)) this.log(this.words.skipped);
+      else if (!native && /^\W*skipped\W*$/i.test(reply)) this.log(this.words.skipped);
       else this.log(this.words.finished(Math.max(1, Math.round((this.now() - started) / 1_000))));
       // One cut short by a pause and never taken is started again when the pause ends. Any other is not tried twice.
       if (turn.paused) this.attempted.delete(key);
@@ -1505,7 +1467,7 @@ export class Listener {
         if (this.paused || !active?.steer || active.takenBack || active.paused || !request.sessionKey
             || request.sessionKey !== active.request.sessionKey || active.steered.has(request.id)) continue;
         active.steered.set(request.id, request);
-        const instruction = requestPrompt(request.projectId, request.id, true);
+        const instruction = requestPrompt(request.projectId, request.id, true, false, undefined, !!active.native);
         // The regular queue still owns this request until take_request succeeds.
         void Promise.resolve(active.steer(instruction)).catch(() => undefined);
       }
