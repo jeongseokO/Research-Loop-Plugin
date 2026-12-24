@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Keep your open tabs when switching projects in Research Loop. Select a project to open its home, then return to a document or conversation from the same tab strip. Copy diagrams, charts and equations as PNG images, or save a PNG when the browser blocks clipboard access. The public site now shows an interactive research example and compares the Free and Pro plans.",
+        "release_notes": "Attach images to an AI conversation by selecting files, pasting or dragging them into the composer. Keep your place in a split view as you switch projects, with a read-only preview of the other project's material. Open cited papers from slides and exported PowerPoint files when their sources include a paper URL, DOI or arXiv identifier.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

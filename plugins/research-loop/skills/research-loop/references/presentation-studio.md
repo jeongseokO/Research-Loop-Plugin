@@ -12,7 +12,7 @@ Honor the lab's template and the user's choice. Otherwise pick a `preset` from `
 
 Keep Korean slide titles short and nominal. For example, use `측정 간격별 표본 수` or `4k 간격에서 정답률 6%p 하락`. Put the explanation or question in the body or notes. Respect a title the user supplied. With a preset and a custom background use the same `preset` and `preset_paper` (six hex digits, no #) on both saves. The theme sets text colours.
 
-When a slide cites a specific paper, put a verified short credit on a separate `Paper: author (year)` line in `slide.source`. Include a figure or section when relevant. Keep record titles and links on their own lines for speaker notes. Never label an internal note as a paper. Retain figure attribution and license details.
+When a slide cites a specific paper, put a verified short credit on a separate `Paper: author (year)` line in `slide.source`. Include a figure or section when relevant. On the very next line give the verified HTTPS paper URL, DOI (DOI:10.…), or arXiv identifier (arXiv:…). Keep this pair together when revising existing slides. If you cannot verify the address, leave the credit as text. Never guess a URL. Keep record titles and links on their own lines for speaker notes. Never label an internal note as a paper. Retain figure attribution and license details.
 
 ## Read the layout checks
 

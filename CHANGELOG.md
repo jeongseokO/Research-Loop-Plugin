@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.9.0 — 2026-12-24
+
+Attach images to an AI conversation by selecting files, pasting or dragging them into the composer. Keep your place in a split view as you switch projects, with a read-only preview of the other project's material. Open cited papers from slides and exported PowerPoint files when their sources include a paper URL, DOI or arXiv identifier.
+
+- 프로젝트를 전환하는 동안 현재 화면을 유지합니다. 옆 칸에서 읽던 자료는 그 위치에 남고, 원래 탭을 선택하면 다시 편집할 수 있습니다.
+- 프로젝트 홈과 AI 대화에서 그림을 선택하거나 붙여넣고 끌어놓을 수 있습니다. 보내기 전에 미리보기에서 빼거나 전송 후 파일 이름을 눌러 다시 열 수 있습니다.
+- 발표 자료의 출처에 논문 인용과 함께 HTTPS 주소, DOI 또는 arXiv 번호를 적으면 슬라이드와 PPTX에서 원문을 열 수 있습니다.
+
 ## 2.8.0 — 2026-12-24
 
 Keep your open tabs when switching projects in Research Loop. Select a project to open its home, then return to a document or conversation from the same tab strip. Copy diagrams, charts and equations as PNG images, or save a PNG when the browser blocks clipboard access. The public site now shows an interactive research example and compares the Free and Pro plans.
