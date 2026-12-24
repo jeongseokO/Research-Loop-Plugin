@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Live retries an interrupted handoff or reply save with the same turn ID. Research Loop brings AI replies, approvals, team activity and reminders into one inbox. Enable device notifications on each installation, then choose categories and quiet hours per project.",
+        "release_notes": "Explore large Spaces by topic, compare two excerpts side by side, and open their sources. Presentation mode centers each item as you advance. Draw arrows, rectangles and ellipses, then attach visible pen strokes to a chat for an AI sketch proposal. Agents now receive guidance to include a preview of the Space they saved.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.11.0 — 2026-12-25
+
+Explore large Spaces by topic, compare two excerpts side by side, and open their sources. Presentation mode centers each item as you advance. Draw arrows, rectangles and ellipses, then attach visible pen strokes to a chat for an AI sketch proposal. Agents now receive guidance to include a preview of the Space they saved.
+
+- AI가 만든 스페이스를 대화에서 바로 열고 영역별로 결론과 근거를 살펴봅니다.
+- 두 자료를 나란히 비교하고 원본을 옆에서 엽니다. 발표에서 안건을 넘길 때마다 해당 카드가 화면 중앙에 옵니다.
+- 화살표와 도형을 그리고 화면에 보이는 필기만 대화에 첨부합니다. AI의 그림 제안을 미리 보고 직접 적용합니다.
+
 ## 2.10.0 — 2026-12-24
 
 Live retries an interrupted handoff or reply save with the same turn ID. Research Loop brings AI replies, approvals, team activity and reminders into one inbox. Enable device notifications on each installation, then choose categories and quiet hours per project.
