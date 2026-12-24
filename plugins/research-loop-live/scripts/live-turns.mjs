@@ -511,7 +511,15 @@ export async function prepareChat(listener, turn, attempt, last) {
   const active = () => !closed && !listener.stopped && !turn.paused && !turn.takenBack && !turn.answered;
   const stop = () => { closed = true; clearTimeout(timer); };
   async function send(action, fields) {
-    for (let i = 0; i < (action === 'preview' ? 1 : 2) && active(); i++) {
+    // Reconcile the same authorized turn even when the gateway lost a claim response.
+    // Keep its listener slot until settled. Neither previews nor the CLI are replayed.
+    const delays = action === 'preview' ? [0] : [0, 600, 2000, 5000, 12000, 24000];
+    for (const [i, delay] of delays.entries()) {
+      if (!active()) return null;
+      if (delay) await Promise.race([listener.sleep(delay + Math.floor(Math.random() * delay / 4)), listener.halted]);
+      if (!active()) return null;
+      const start = listener.now();
+      let status = 'network';
       // A long-running turn may outlive the ticket that originally claimed it.
       const { ticket, chatSecret } = listener;
       const body = JSON.stringify({ ...base, secret: chatSecret, action, ...fields });
@@ -519,9 +527,14 @@ export async function prepareChat(listener, turn, attempt, last) {
         const response = await listener.request('/turn', { method: 'POST', redirect: 'error',
           headers: { authorization: 'Bearer ' + ticket, 'content-type': 'application/json' }, body },
           action === 'preview' ? 2500 : 15000);
+        status = response.status;
         if (response.ok) return await response.json();
-        if (response.status < 500 && ticket === listener.ticket) return null;
-      } catch { /* Retry the same receipt, never the model turn. */ }
+        if (status < 500 && status !== 408 && status !== 429 && ticket === listener.ticket) return null;
+      } catch { /* An interrupted body is ambiguous too. */ }
+      finally {
+        if (action !== 'preview' && (i || status !== 200 || listener.now() - start > 5000))
+          listener.log(`Live ${action} #${i + 1} ${status} ${listener.now() - start}ms`);
+      }
     }
     return null;
   }

@@ -2,6 +2,21 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.10.0 — 2026-12-24
+
+Live retries an interrupted handoff or reply save with the same turn ID. Research Loop brings AI replies, approvals, team activity and reminders into one inbox. Enable device notifications on each installation, then choose categories and quiet hours per project.
+
+- 일시적인 연결 오류가 생기면 같은 요청으로 수신과 답변 저장을 다시 시도합니다. 복구를 위해 AI에 질문을 다시 보내지 않습니다.
+- 사이드바의 알림에서 여러 프로젝트의 새 답변, 승인 요청, 팀 활동과 일정을 확인합니다.
+- 기기 알림을 직접 켜고 프로젝트별 알림 종류와 방해 금지 시간을 설정합니다. 잠금 화면에는 연구 내용이 표시되지 않습니다.
+
+## 2.9.1 — 2026-12-24
+
+Retry a delayed Live message in place, keeping the same question and attachments. A stalled delivery no longer holds up other conversations. Public pages now have canonical URLs and a sitemap, and the home page has localized search titles and descriptions.
+
+- AI가 질문을 받지 못한 채 대기가 길어지면 같은 요청으로 다시 전달할 수 있습니다. 질문을 편집하거나 첨부파일을 다시 올릴 필요가 없습니다.
+- 홈페이지와 공개 문서의 대표 주소를 지정하고 사이트맵을 추가했습니다. 홈페이지의 검색 제목과 설명은 네 언어로 제공합니다.
+
 ## 2.9.0 — 2026-12-24
 
 Attach images to an AI conversation by selecting files, pasting or dragging them into the composer. Keep your place in a split view as you switch projects, with a read-only preview of the other project's material. Open cited papers from slides and exported PowerPoint files when their sources include a paper URL, DOI or arXiv identifier.

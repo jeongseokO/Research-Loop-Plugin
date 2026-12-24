@@ -1244,7 +1244,7 @@ export class Listener {
     if (native?.skip || turn.takenBack || turn.paused || this.stopped) {
       this.turns.delete(key);
       if (turn.paused) this.attempted.delete(key);
-      if (native?.failed && !this.stopped && !turn.takenBack) await this.report(request, 'error');
+      if (native?.failed && !this.stopped && !turn.takenBack && !turn.paused) await this.report(request, 'error');
       this.nudge(true);
       return;
     }
