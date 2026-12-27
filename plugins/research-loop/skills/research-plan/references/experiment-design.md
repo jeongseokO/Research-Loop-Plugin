@@ -25,7 +25,7 @@ Example row (invented): control without rescoring | rescoring off | data, budget
 
 ## In Research Loop
 
-An experiment record per get_guide(topic:record, type:experiment), with the prediction in fields.prediction before any run, linked to its question and method. Running it is a separate decision by the person.
+An experiment record per get_guide(topic:record, type:experiment), with the prediction in fields.prediction before any run and the model it starts from in fields.startModel, linked to its question and method. Running it is a separate decision by the person.
 
 ## Limits
 

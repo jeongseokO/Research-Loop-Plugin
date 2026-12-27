@@ -140,6 +140,6 @@ are explicitly skipped if matplotlib is unavailable; validation tests still run.
 
 ## Design for the reading pane
 
-Use an editable explainer in chats and pages when the reader could inspect a step. Leave the host canvas visible. Use black ink in light mode and white ink in dark mode. Export on white paper. Draw shared parts in `gray` and emphasize the changed operation in `ink`. Name the change, and use a labeled dashed line for an exceptional path. Preserve existing legends. For natural-language labels prefer the reader’s sans face when installed and glyph-complete.
+A figure of the app is laid out for the pane and the phone by the app. For a picture of your own, leave the host canvas visible. Use black ink in light mode and white ink in dark mode. Export on white paper. Draw shared parts in `gray` and emphasize the changed operation in `ink`. Name the change, and use a labeled dashed line for an exceptional path. Preserve existing legends. For natural-language labels prefer the reader’s sans face when installed and glyph-complete.
 
 Keep related inputs and outputs on one axis. Connect visible endpoints with short straight strokes. Route a real bypass outside a lane. Leave a clear gap at every label. Avoid a second frame inside a page, shadows, gradients or ornamental icons. On a 340 px split pane a reader must still follow one complete path. When necessary, split the drawing into an overview and a keyed detail with the same names and alignment. Inspect both on light and dark grounds and check the static export separately.

@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "title": "Attention over a cached segment",
+  "legend": {
+    "1": "Segment",
+    "2": "Cached"
+  },
+  "panels": [
+    {
+      "kind": "flow",
+      "title": "One layer",
+      "up": [
+        {
+          "row": [
+            {
+              "id": "mem",
+              "tokens": [
+                "The",
+                "cat"
+              ],
+              "states": "22",
+              "name": "Memory $\\mathbf{m}$"
+            },
+            {
+              "id": "now",
+              "tokens": [
+                "sat",
+                "down"
+              ],
+              "states": "11",
+              "name": "Segment $\\mathbf{h}$"
+            }
+          ]
+        },
+        {
+          "box": "",
+          "repeat": "$L$×",
+          "up": [
+            {
+              "id": "att",
+              "box": "Attention",
+              "tone": "orange"
+            },
+            "→",
+            {
+              "id": "sum",
+              "op": "+"
+            },
+            "→",
+            {
+              "box": "Feed-forward",
+              "tone": "blue"
+            },
+            "→",
+            {
+              "op": "+",
+              "skip": 1
+            }
+          ]
+        },
+        "→",
+        {
+          "cells": "11",
+          "name": "Output"
+        }
+      ],
+      "links": [
+        {
+          "from": "mem",
+          "to": "att",
+          "label": "$K,V$"
+        },
+        {
+          "from": "now",
+          "to": "att",
+          "label": "$Q$"
+        },
+        {
+          "from": "now",
+          "to": "sum"
+        }
+      ]
+    },
+    {
+      "kind": "flow",
+      "title": "What each query sees",
+      "up": [
+        {
+          "grid": [
+            "2210",
+            "2211"
+          ],
+          "rows": [
+            "sat",
+            "down"
+          ],
+          "cols": [
+            "The",
+            "cat",
+            "sat",
+            "down"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -364,6 +364,1542 @@
       }
     }
   },
+  "templates": {
+    "folio": {
+      "look": "paper",
+      "family": "sans",
+      "background": "FBFAF6",
+      "strong": "22221F",
+      "body": "333330",
+      "muted": "585855",
+      "axis": "656562",
+      "rule": "C9C8C5",
+      "bar": "80807D",
+      "support": "676764",
+      "value": "3E3E3B",
+      "accents": [
+        "805038",
+        "22221F",
+        "5A4A2F",
+        "1F5AA6"
+      ],
+      "ramp": [
+        "676764",
+        "6F6F6C",
+        "787875",
+        "80807D"
+      ],
+      "series": {
+        "805038": [
+          "805038",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "653EAE"
+        ],
+        "22221F": [
+          "22221F",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "653EAE"
+        ],
+        "5A4A2F": [
+          "5A4A2F",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "653EAE",
+          "C13C3B"
+        ],
+        "1F5AA6": [
+          "1F5AA6",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "C13C3B"
+        ]
+      },
+      "boxes": {
+        "talk": {
+          "claim-figure": {
+            "w": 688,
+            "h": 395
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 219
+          },
+          "figure": {
+            "w": 1136,
+            "h": 395
+          },
+          "comparison": {
+            "w": 556,
+            "h": 267
+          },
+          "big-number": {
+            "w": 556,
+            "h": 323
+          }
+        },
+        "progress": {
+          "claim-figure": {
+            "w": 688,
+            "h": 407
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 231
+          },
+          "figure": {
+            "w": 1136,
+            "h": 407
+          },
+          "comparison": {
+            "w": 556,
+            "h": 279
+          },
+          "big-number": {
+            "w": 556,
+            "h": 335
+          }
+        },
+        "memo": {
+          "claim-figure": {
+            "w": 688,
+            "h": 306
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 194
+          },
+          "figure": {
+            "w": 1136,
+            "h": 306
+          },
+          "comparison": {
+            "w": 556,
+            "h": 178
+          },
+          "big-number": {
+            "w": 556,
+            "h": 234
+          }
+        },
+        "journal": {
+          "claim-figure": {
+            "w": 688,
+            "h": 407
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 231
+          },
+          "figure": {
+            "w": 1136,
+            "h": 407
+          },
+          "comparison": {
+            "w": 556,
+            "h": 279
+          },
+          "big-number": {
+            "w": 556,
+            "h": 335
+          }
+        }
+      }
+    },
+    "signal": {
+      "look": "stage",
+      "family": "sans",
+      "background": "13151C",
+      "strong": "F7F7F5",
+      "body": "E5E5E4",
+      "muted": "BEBFBF",
+      "axis": "B0B1B2",
+      "rule": "47494E",
+      "bar": "6F7173",
+      "support": "AEAFB0",
+      "value": "D9DAD9",
+      "accents": [
+        "BAC8FF",
+        "F7F7F5",
+        "D1B4FF",
+        "FF8A7A"
+      ],
+      "ramp": [
+        "AEAFB0",
+        "999A9C",
+        "848687",
+        "6F7173"
+      ],
+      "series": {
+        "BAC8FF": [
+          "BAC8FF",
+          "307EDB",
+          "BF5B0D",
+          "946E01",
+          "DC67A3",
+          "E09628",
+          "A282F1",
+          "E2635E"
+        ],
+        "F7F7F5": [
+          "F7F7F5",
+          "307EDB",
+          "BF5B0D",
+          "30BAD8",
+          "946E01",
+          "DC67A3",
+          "E09628",
+          "A282F1"
+        ],
+        "D1B4FF": [
+          "D1B4FF",
+          "307EDB",
+          "BF5B0D",
+          "30BAD8",
+          "946E01",
+          "DC67A3",
+          "E09628",
+          "E2635E"
+        ],
+        "FF8A7A": [
+          "FF8A7A",
+          "307EDB",
+          "BF5B0D",
+          "30BAD8",
+          "946E01",
+          "A282F1"
+        ]
+      },
+      "boxes": {
+        "talk": {
+          "claim-figure": {
+            "w": 688,
+            "h": 411
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 235
+          },
+          "figure": {
+            "w": 1136,
+            "h": 411
+          },
+          "comparison": {
+            "w": 556,
+            "h": 283
+          },
+          "big-number": {
+            "w": 556,
+            "h": 339
+          }
+        },
+        "progress": {
+          "claim-figure": {
+            "w": 688,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 343
+          }
+        },
+        "memo": {
+          "claim-figure": {
+            "w": 688,
+            "h": 306
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 194
+          },
+          "figure": {
+            "w": 1136,
+            "h": 306
+          },
+          "comparison": {
+            "w": 556,
+            "h": 178
+          },
+          "big-number": {
+            "w": 556,
+            "h": 234
+          }
+        },
+        "journal": {
+          "claim-figure": {
+            "w": 688,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 343
+          }
+        }
+      }
+    },
+    "margin": {
+      "look": "notebook",
+      "family": "sans",
+      "background": "FFFCF8",
+      "strong": "312725",
+      "body": "413836",
+      "muted": "655C5A",
+      "axis": "716966",
+      "rule": "D0CBC7",
+      "bar": "868280",
+      "support": "6D6664",
+      "value": "4C4340",
+      "accents": [
+        "944932",
+        "312725",
+        "A84B4B",
+        "6B5DA3"
+      ],
+      "ramp": [
+        "6D6664",
+        "756F6D",
+        "7E7977",
+        "868280"
+      ],
+      "series": {
+        "312725": [
+          "312725",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "653EAE"
+        ],
+        "944932": [
+          "944932",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "653EAE"
+        ],
+        "A84B4B": [
+          "A84B4B",
+          "0961BB",
+          "3096B8",
+          "B18401",
+          "653EAE"
+        ],
+        "6B5DA3": [
+          "6B5DA3",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "804510",
+          "C13C3B"
+        ]
+      },
+      "boxes": {
+        "talk": {
+          "claim-figure": {
+            "w": 620,
+            "h": 395
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 219
+          },
+          "figure": {
+            "w": 1136,
+            "h": 395
+          },
+          "comparison": {
+            "w": 556,
+            "h": 267
+          },
+          "big-number": {
+            "w": 556,
+            "h": 323
+          }
+        },
+        "progress": {
+          "claim-figure": {
+            "w": 620,
+            "h": 399
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 287
+          },
+          "figure": {
+            "w": 1136,
+            "h": 399
+          },
+          "comparison": {
+            "w": 556,
+            "h": 271
+          },
+          "big-number": {
+            "w": 556,
+            "h": 327
+          }
+        },
+        "memo": {
+          "claim-figure": {
+            "w": 620,
+            "h": 298
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 186
+          },
+          "figure": {
+            "w": 1136,
+            "h": 298
+          },
+          "comparison": {
+            "w": 556,
+            "h": 170
+          },
+          "big-number": {
+            "w": 556,
+            "h": 226
+          }
+        },
+        "journal": {
+          "claim-figure": {
+            "w": 620,
+            "h": 399
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 287
+          },
+          "figure": {
+            "w": 1136,
+            "h": 399
+          },
+          "comparison": {
+            "w": 556,
+            "h": 271
+          },
+          "big-number": {
+            "w": 556,
+            "h": 327
+          }
+        }
+      }
+    },
+    "phase": {
+      "look": "vivid",
+      "family": "sans",
+      "background": "F5F7F8",
+      "strong": "1B2632",
+      "body": "2C3742",
+      "muted": "525A64",
+      "axis": "5F676F",
+      "rule": "C3C7CA",
+      "bar": "7B8083",
+      "support": "616971",
+      "value": "37414C",
+      "accents": [
+        "395994",
+        "1B2632",
+        "B4232C",
+        "5B3FC4"
+      ],
+      "ramp": [
+        "616971",
+        "6A7177",
+        "72787D",
+        "7B8083"
+      ],
+      "series": {
+        "395994": [
+          "395994",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "C13C3B"
+        ],
+        "1B2632": [
+          "1B2632",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "653EAE"
+        ],
+        "B4232C": [
+          "B4232C",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "653EAE"
+        ],
+        "5B3FC4": [
+          "5B3FC4",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "C13C3B"
+        ]
+      },
+      "boxes": {
+        "talk": {
+          "claim-figure": {
+            "w": 688,
+            "h": 411
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 235
+          },
+          "figure": {
+            "w": 1136,
+            "h": 411
+          },
+          "comparison": {
+            "w": 556,
+            "h": 283
+          },
+          "big-number": {
+            "w": 556,
+            "h": 339
+          }
+        },
+        "progress": {
+          "claim-figure": {
+            "w": 688,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 343
+          }
+        },
+        "memo": {
+          "claim-figure": {
+            "w": 688,
+            "h": 306
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 194
+          },
+          "figure": {
+            "w": 1136,
+            "h": 306
+          },
+          "comparison": {
+            "w": 556,
+            "h": 178
+          },
+          "big-number": {
+            "w": 556,
+            "h": 234
+          }
+        },
+        "journal": {
+          "claim-figure": {
+            "w": 688,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 343
+          }
+        }
+      }
+    },
+    "ledger": {
+      "look": "report",
+      "family": "sans",
+      "background": "FFFFFF",
+      "strong": "1F2625",
+      "body": "313736",
+      "muted": "575C5C",
+      "axis": "646969",
+      "rule": "CBCDCD",
+      "bar": "818383",
+      "support": "676B6B",
+      "value": "3C4241",
+      "accents": [
+        "28594D",
+        "1F2625",
+        "7A3B12",
+        "4B4E9A"
+      ],
+      "ramp": [
+        "676B6B",
+        "707373",
+        "787B7B",
+        "818383"
+      ],
+      "series": {
+        "28594D": [
+          "28594D",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "653EAE",
+          "C13C3B"
+        ],
+        "1F2625": [
+          "1F2625",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "653EAE"
+        ],
+        "7A3B12": [
+          "7A3B12",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "653EAE",
+          "C13C3B"
+        ],
+        "4B4E9A": [
+          "4B4E9A",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "C13C3B"
+        ]
+      },
+      "boxes": {
+        "talk": {
+          "claim-figure": {
+            "w": 760,
+            "h": 403
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 291
+          },
+          "figure": {
+            "w": 1136,
+            "h": 403
+          },
+          "comparison": {
+            "w": 556,
+            "h": 275
+          },
+          "big-number": {
+            "w": 556,
+            "h": 331
+          }
+        },
+        "progress": {
+          "claim-figure": {
+            "w": 760,
+            "h": 407
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 295
+          },
+          "figure": {
+            "w": 1136,
+            "h": 407
+          },
+          "comparison": {
+            "w": 556,
+            "h": 279
+          },
+          "big-number": {
+            "w": 556,
+            "h": 335
+          }
+        },
+        "memo": {
+          "claim-figure": {
+            "w": 760,
+            "h": 306
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 194
+          },
+          "figure": {
+            "w": 1136,
+            "h": 306
+          },
+          "comparison": {
+            "w": 556,
+            "h": 178
+          },
+          "big-number": {
+            "w": 556,
+            "h": 234
+          }
+        },
+        "journal": {
+          "claim-figure": {
+            "w": 760,
+            "h": 407
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 295
+          },
+          "figure": {
+            "w": 1136,
+            "h": 407
+          },
+          "comparison": {
+            "w": 556,
+            "h": 279
+          },
+          "big-number": {
+            "w": 556,
+            "h": 335
+          }
+        }
+      }
+    },
+    "field": {
+      "look": "notebook",
+      "family": "sans",
+      "background": "F6F7F0",
+      "strong": "252E23",
+      "body": "363E33",
+      "muted": "596056",
+      "axis": "61675E",
+      "rule": "C6C9C1",
+      "bar": "7F827B",
+      "support": "636960",
+      "value": "40483E",
+      "accents": [
+        "4C683C",
+        "252E23",
+        "A84B4B",
+        "6B5DA3"
+      ],
+      "ramp": [
+        "636960",
+        "6C7169",
+        "767A72",
+        "7F827B"
+      ],
+      "series": {
+        "4C683C": [
+          "4C683C",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "653EAE",
+          "C13C3B"
+        ],
+        "252E23": [
+          "252E23",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "653EAE"
+        ],
+        "A84B4B": [
+          "A84B4B",
+          "0961BB",
+          "3096B8",
+          "B18401",
+          "653EAE"
+        ],
+        "6B5DA3": [
+          "6B5DA3",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "804510",
+          "C13C3B"
+        ]
+      },
+      "boxes": {
+        "talk": {
+          "claim-figure": {
+            "w": 688,
+            "h": 403
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 227
+          },
+          "figure": {
+            "w": 1136,
+            "h": 403
+          },
+          "comparison": {
+            "w": 556,
+            "h": 275
+          },
+          "big-number": {
+            "w": 556,
+            "h": 331
+          }
+        },
+        "progress": {
+          "claim-figure": {
+            "w": 688,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 343
+          }
+        },
+        "memo": {
+          "claim-figure": {
+            "w": 688,
+            "h": 306
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 194
+          },
+          "figure": {
+            "w": 1136,
+            "h": 306
+          },
+          "comparison": {
+            "w": 556,
+            "h": 178
+          },
+          "big-number": {
+            "w": 556,
+            "h": 234
+          }
+        },
+        "journal": {
+          "claim-figure": {
+            "w": 688,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 343
+          }
+        }
+      }
+    },
+    "vector": {
+      "look": "lab",
+      "family": "sans",
+      "background": "FFFEFC",
+      "strong": "252324",
+      "body": "363535",
+      "muted": "5C5A5A",
+      "axis": "696767",
+      "rule": "CDCCCA",
+      "bar": "838281",
+      "support": "6B6969",
+      "value": "413F40",
+      "accents": [
+        "AB432D",
+        "252324",
+        "C2392F",
+        "6B5DA3"
+      ],
+      "ramp": [
+        "6B6969",
+        "737171",
+        "7B7A79",
+        "838281"
+      ],
+      "series": {
+        "252324": [
+          "252324",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "653EAE"
+        ],
+        "AB432D": [
+          "AB432D",
+          "0961BB",
+          "3096B8",
+          "B18401",
+          "653EAE"
+        ],
+        "C2392F": [
+          "C2392F",
+          "0961BB",
+          "3096B8",
+          "B18401",
+          "653EAE"
+        ],
+        "6B5DA3": [
+          "6B5DA3",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "804510",
+          "C13C3B"
+        ]
+      },
+      "boxes": {
+        "talk": {
+          "claim-figure": {
+            "w": 688,
+            "h": 411
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 235
+          },
+          "figure": {
+            "w": 1136,
+            "h": 411
+          },
+          "comparison": {
+            "w": 556,
+            "h": 283
+          },
+          "big-number": {
+            "w": 556,
+            "h": 411
+          }
+        },
+        "progress": {
+          "claim-figure": {
+            "w": 688,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 415
+          }
+        },
+        "memo": {
+          "claim-figure": {
+            "w": 688,
+            "h": 306
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 194
+          },
+          "figure": {
+            "w": 1136,
+            "h": 306
+          },
+          "comparison": {
+            "w": 556,
+            "h": 178
+          },
+          "big-number": {
+            "w": 556,
+            "h": 306
+          }
+        },
+        "journal": {
+          "claim-figure": {
+            "w": 688,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 415
+          }
+        }
+      }
+    },
+    "proof": {
+      "look": "paper",
+      "family": "sans",
+      "background": "FFFFFF",
+      "strong": "19191D",
+      "body": "2B2B2F",
+      "muted": "535356",
+      "axis": "606063",
+      "rule": "CACACB",
+      "bar": "888889",
+      "support": "636365",
+      "value": "37373A",
+      "accents": [
+        "494461",
+        "19191D",
+        "5A4A2F",
+        "1F5AA6"
+      ],
+      "ramp": [
+        "636365",
+        "6F6F71",
+        "7C7C7D",
+        "888889"
+      ],
+      "series": {
+        "494461": [
+          "494461",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "C13C3B"
+        ],
+        "19191D": [
+          "19191D",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "653EAE"
+        ],
+        "5A4A2F": [
+          "5A4A2F",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "653EAE",
+          "C13C3B"
+        ],
+        "1F5AA6": [
+          "1F5AA6",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "C13C3B"
+        ]
+      },
+      "boxes": {
+        "talk": {
+          "claim-figure": {
+            "w": 620,
+            "h": 387
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 211
+          },
+          "figure": {
+            "w": 1136,
+            "h": 387
+          },
+          "comparison": {
+            "w": 556,
+            "h": 259
+          },
+          "big-number": {
+            "w": 556,
+            "h": 315
+          }
+        },
+        "progress": {
+          "claim-figure": {
+            "w": 620,
+            "h": 399
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 223
+          },
+          "figure": {
+            "w": 1136,
+            "h": 399
+          },
+          "comparison": {
+            "w": 556,
+            "h": 271
+          },
+          "big-number": {
+            "w": 556,
+            "h": 327
+          }
+        },
+        "memo": {
+          "claim-figure": {
+            "w": 620,
+            "h": 298
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 186
+          },
+          "figure": {
+            "w": 1136,
+            "h": 298
+          },
+          "comparison": {
+            "w": 556,
+            "h": 170
+          },
+          "big-number": {
+            "w": 556,
+            "h": 226
+          }
+        },
+        "journal": {
+          "claim-figure": {
+            "w": 620,
+            "h": 399
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 223
+          },
+          "figure": {
+            "w": 1136,
+            "h": 399
+          },
+          "comparison": {
+            "w": 556,
+            "h": 271
+          },
+          "big-number": {
+            "w": 556,
+            "h": 327
+          }
+        }
+      }
+    },
+    "atlas": {
+      "look": "vivid",
+      "family": "sans",
+      "background": "F1F5F6",
+      "strong": "122A35",
+      "body": "243A44",
+      "muted": "4A5D65",
+      "axis": "576971",
+      "rule": "BEC6CA",
+      "bar": "778083",
+      "support": "55666D",
+      "value": "2F444E",
+      "accents": [
+        "295A70",
+        "122A35",
+        "B4232C",
+        "5B3FC4"
+      ],
+      "ramp": [
+        "55666D",
+        "606F74",
+        "6C777C",
+        "778083"
+      ],
+      "series": {
+        "295A70": [
+          "295A70",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "653EAE",
+          "C13C3B"
+        ],
+        "122A35": [
+          "122A35",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "653EAE"
+        ],
+        "B4232C": [
+          "B4232C",
+          "0961BB",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "653EAE"
+        ],
+        "5B3FC4": [
+          "5B3FC4",
+          "D8670E",
+          "3096B8",
+          "B18401",
+          "B53C7F",
+          "804510",
+          "C13C3B"
+        ]
+      },
+      "boxes": {
+        "talk": {
+          "claim-figure": {
+            "w": 760,
+            "h": 411
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 235
+          },
+          "figure": {
+            "w": 1136,
+            "h": 411
+          },
+          "comparison": {
+            "w": 556,
+            "h": 283
+          },
+          "big-number": {
+            "w": 556,
+            "h": 339
+          }
+        },
+        "progress": {
+          "claim-figure": {
+            "w": 760,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 343
+          }
+        },
+        "memo": {
+          "claim-figure": {
+            "w": 760,
+            "h": 306
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 194
+          },
+          "figure": {
+            "w": 1136,
+            "h": 306
+          },
+          "comparison": {
+            "w": 556,
+            "h": 178
+          },
+          "big-number": {
+            "w": 556,
+            "h": 234
+          }
+        },
+        "journal": {
+          "claim-figure": {
+            "w": 760,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 343
+          }
+        }
+      }
+    },
+    "focus": {
+      "look": "stage",
+      "family": "sans",
+      "background": "1D1F1A",
+      "strong": "FCFBF4",
+      "body": "EAE9E3",
+      "muted": "C4C4BE",
+      "axis": "B7B7B0",
+      "rule": "50524C",
+      "bar": "777772",
+      "support": "B5B5AE",
+      "value": "DFDED8",
+      "accents": [
+        "E1D995",
+        "FCFBF4",
+        "D1B4FF",
+        "FF8A7A"
+      ],
+      "ramp": [
+        "B5B5AE",
+        "A0A09A",
+        "8C8C86",
+        "777772"
+      ],
+      "series": {
+        "E1D995": [
+          "E1D995",
+          "307EDB",
+          "BF5B0D",
+          "30BAD8",
+          "946E01",
+          "DC67A3",
+          "E09628",
+          "A282F1"
+        ],
+        "FCFBF4": [
+          "FCFBF4",
+          "307EDB",
+          "BF5B0D",
+          "30BAD8",
+          "946E01",
+          "DC67A3",
+          "E09628",
+          "A282F1"
+        ],
+        "D1B4FF": [
+          "D1B4FF",
+          "307EDB",
+          "BF5B0D",
+          "30BAD8",
+          "946E01",
+          "DC67A3",
+          "E09628",
+          "E2635E"
+        ],
+        "FF8A7A": [
+          "FF8A7A",
+          "307EDB",
+          "BF5B0D",
+          "30BAD8",
+          "946E01",
+          "A282F1"
+        ]
+      },
+      "boxes": {
+        "talk": {
+          "claim-figure": {
+            "w": 688,
+            "h": 411
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 235
+          },
+          "figure": {
+            "w": 1136,
+            "h": 411
+          },
+          "comparison": {
+            "w": 556,
+            "h": 283
+          },
+          "big-number": {
+            "w": 556,
+            "h": 339
+          }
+        },
+        "progress": {
+          "claim-figure": {
+            "w": 688,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 343
+          }
+        },
+        "memo": {
+          "claim-figure": {
+            "w": 688,
+            "h": 306
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 194
+          },
+          "figure": {
+            "w": 1136,
+            "h": 306
+          },
+          "comparison": {
+            "w": 556,
+            "h": 178
+          },
+          "big-number": {
+            "w": 556,
+            "h": 234
+          }
+        },
+        "journal": {
+          "claim-figure": {
+            "w": 688,
+            "h": 415
+          },
+          "points-figure": {
+            "w": 943,
+            "h": 303
+          },
+          "figure": {
+            "w": 1136,
+            "h": 415
+          },
+          "comparison": {
+            "w": 556,
+            "h": 287
+          },
+          "big-number": {
+            "w": 556,
+            "h": 343
+          }
+        }
+      }
+    }
+  },
   "purposes": {
     "talk": {
       "label": 16,
@@ -430,23 +1966,23 @@
     "memo": {
       "claim-figure": {
         "w": 653,
-        "h": 266
+        "h": 282
       },
       "points-figure": {
         "w": 943,
-        "h": 178
+        "h": 194
       },
       "figure": {
         "w": 1136,
-        "h": 290
+        "h": 306
       },
       "comparison": {
         "w": 556,
-        "h": 162
+        "h": 178
       },
       "big-number": {
         "w": 556,
-        "h": 218
+        "h": 234
       }
     },
     "journal": {

@@ -2,7 +2,7 @@
 
 Make a hard idea understood. Asked as "explain this simply", "what is this for", "쉽게 설명해줘", "이해가 안 돼".
 
-Not for a mechanism drawn on a method page (get_guide topic writing, section explainer) or a proof (prove).
+Not for a figure of how a method works (get_guide topic visualization, section method-overview) or a proof (prove).
 
 ## Read first
 

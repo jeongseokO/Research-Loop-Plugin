@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "title": "앞 구간을 기억하는 한 층 · 설명용 예시",
+  "panels": [
+    {
+      "kind": "stack",
+      "title": "한 층의 계산",
+      "input": "현재 토큰",
+      "output": "갱신된 토큰",
+      "layers": [
+        {
+          "id": "norm",
+          "label": "RMSNorm",
+          "kind": "norm"
+        },
+        {
+          "id": "read",
+          "label": "두 구간 어텐션",
+          "note": "현재 토큰의 질의 하나로 저장해 둔 앞 구간과 현재 구간을 함께 읽습니다."
+        },
+        {
+          "id": "project",
+          "label": "출력 투영"
+        },
+        {
+          "id": "add",
+          "label": "잔차 합",
+          "kind": "add"
+        }
+      ],
+      "skips": [
+        {
+          "from": "input",
+          "to": "add"
+        }
+      ]
+    },
+    {
+      "kind": "joint-attention",
+      "title": "두 구간 어텐션",
+      "input": "정규화한 토큰",
+      "output": "가중합",
+      "scores": "점수",
+      "weights": "가중치",
+      "note": "두 구간에서 구한 점수를 이어 붙여 한 번에 가중치로 바꿉니다. 두 쪽의 가중치를 모두 더하면 1입니다.",
+      "banks": [
+        {
+          "label": "앞 구간",
+          "source": "저장한 값",
+          "query": "Q",
+          "note": "질의 Q와 앞 구간의 토큰마다 저장해 둔 키를 내적해 점수를 구합니다."
+        },
+        {
+          "label": "현재 구간",
+          "source": "현재 층",
+          "query": "Q",
+          "note": "같은 질의 Q와 현재 구간의 토큰 키를 내적해 점수를 구합니다."
+        }
+      ]
+    }
+  ]
+}

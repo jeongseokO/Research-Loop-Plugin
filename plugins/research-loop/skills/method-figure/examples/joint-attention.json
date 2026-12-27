@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "One softmax over two K/V sources · schematic",
+  "panels": [
+    {
+      "kind": "joint-attention",
+      "title": "Prefix tuning",
+      "input": "Token",
+      "output": "Context",
+      "banks": [
+        {
+          "label": "Prefix",
+          "source": "Learned",
+          "query": "Q"
+        },
+        {
+          "label": "Tokens",
+          "source": "Layer ℓ",
+          "query": "Q"
+        }
+      ]
+    },
+    {
+      "kind": "joint-attention",
+      "title": "Segment memory",
+      "input": "Token",
+      "output": "Context",
+      "banks": [
+        {
+          "label": "Memory",
+          "source": "Cached",
+          "query": "Q"
+        },
+        {
+          "label": "Segment",
+          "source": "Layer ℓ",
+          "query": "Q"
+        }
+      ]
+    }
+  ]
+}

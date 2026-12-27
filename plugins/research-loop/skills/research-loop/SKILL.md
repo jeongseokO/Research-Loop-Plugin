@@ -20,7 +20,7 @@ Start with the requested outcome, audience, format, language and evidence. Prese
 | Need | Start here |
 | --- | --- |
 | Current state or refresh | `get_research_brief`. Use the workflow guide for 최신화. |
-| Find a record | `query_research_objects` for keywords, type or status. `get_project_library` for a [path](../project-library/SKILL.md). |
+| Find a record | `query_research_objects` with the question as asked, by type or status. Each card names its folder. `get_project_library` opens a folder with [what each page says](../project-library/SKILL.md). |
 | Board (스페이스) | [Space layout](../research-space/SKILL.md) before placing any card. |
 | History or a decision | [Decision trail](references/tree.md). Use `get_research_tree` for turning points or `sync_project` with a known `after_revision` for changes. |
 | Read or edit a page | `get_research_page` reading then relevant blocks. `patch_research_page` for edits. `save_research_page` only for a fully read page. [Writes](references/writes.md), [writing](references/writing.md). |

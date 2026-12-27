@@ -27,7 +27,7 @@ const CODEX_ACTS = { commandExecution: 'running', fileChange: 'writing', webSear
  * What one line of a turn's output says the turn is on, or null when it says nothing of that. Claude Code prints
  * each step as a message, Codex's app-server as an item it starts and completes. Only the kind of step is read: a
  * Research Loop tool's name tells reading from writing from answering, the CLI's own tools say running, writing or
- * reading, a result means the Agent is thinking again, and nothing a step holds is kept or sent. A line this does not
+ * reading, and a result means the Agent is thinking again. What a step is on is stepNamed's. A line this does not
  * know changes nothing, so a CLI that prints something new costs the word on screen and no more.
  */
 export function actOf(client, line) {
@@ -61,6 +61,124 @@ export function actOf(client, line) {
   if (event.method === 'turn/started' || (event.method === 'item/started' && item?.type === 'reasoning')) return 'thinking';
   if (event.method === 'item/started') return item?.type === 'mcpToolCall' && typeof item.tool === 'string' ? toolAct(item.tool, item.arguments?.name) : CODEX_ACTS[item?.type] ?? null;
   return event.method === 'item/completed' && (item?.type === 'mcpToolCall' || item?.type in CODEX_ACTS) ? 'thinking' : null;
+}
+
+// ── What the person watches while a turn of their own talk runs ───────────────────────────────────────────────────
+// The CLI's app shows its words and its steps as they come, and so does the website, to the person alone: these go out
+// as passing drafts and are kept nowhere. What a file or a page holds, and what a command printed, never leaves here.
+
+/** The words of a step on one line, or nothing when they would show a credential. */
+const stepWords = (text, length) => {
+  const line = String(text ?? '').replace(/\s+/g, ' ').trim();
+  return !line || sensitiveActivity(line) ? '' : line.length > length ? line.slice(0, length - 1).trimEnd() + '…' : line;
+};
+const stepNamed = (act, label, detail) => {
+  const words = stepWords(label, 120);
+  const more = typeof detail === 'string' && detail.trim() && !sensitiveActivity(detail) ? detail.trim().slice(0, 500) : '';
+  return { act, ...(words ? { label: words } : {}), ...(more && more !== words ? { detail: more } : {}) };
+};
+const fileName = (path) => String(path ?? '').split(/[\\/]/).filter(Boolean).at(-1) ?? '';
+const siteName = (url) => { try { return new URL(url).host; } catch { return ''; } };
+
+/** One of Research Loop's own tools: the record or the folder it is on is told by its id, which the website knows by its name. */
+function loopStep(tool, input) {
+  const wrapped = /^call_tool_(?:read|write)$/.test(tool);
+  const name = wrapped ? input?.name : tool, args = (wrapped ? input?.arguments : input) ?? {};
+  if (['take_request', 'answer_request', 'report_request_progress'].includes(name)) return null;
+  if (['who_am_i', 'get_guide', 'describe_tools', 'get_project_instructions'].includes(name)) return { act: 'preparing' };
+  const act = toolAct(tool, name);
+  const ref = [args.object_id, args.page_id, name === 'get_project_library' && String(args.key ?? '').replace(/^p:/, '')].find((id) => typeof id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(id));
+  return { ...stepNamed(act === 'reading' ? 'reading-research' : act === 'writing' ? 'recording' : act, args.title ?? args.query), ...(ref ? { ref } : {}) };
+}
+
+const CLAUDE_STEPS = {
+  Bash: (input) => stepNamed('running', input.description || input.command, input.command),
+  Read: (input) => stepNamed('reading', fileName(input.file_path)),
+  Edit: (input) => stepNamed('writing', fileName(input.file_path)),
+  MultiEdit: (input) => stepNamed('writing', fileName(input.file_path)),
+  Write: (input) => stepNamed('writing', fileName(input.file_path)),
+  NotebookEdit: (input) => stepNamed('writing', fileName(input.notebook_path)),
+  Glob: (input) => stepNamed('reading', input.pattern),
+  Grep: (input) => stepNamed('reading', input.pattern),
+  LS: (input) => stepNamed('reading', fileName(input.path)),
+  WebSearch: (input) => stepNamed('searching', input.query),
+  WebFetch: (input) => stepNamed('searching', siteName(input.url)),
+  Task: (input) => stepNamed('helping', input.description),
+  Agent: (input) => stepNamed('helping', input.description),
+  Skill: (input) => stepNamed('using', input.skill),
+};
+const CODEX_STEPS = {
+  commandExecution({ command, commandActions }) {
+    const [first, ...more] = Array.isArray(commandActions) ? commandActions : [];
+    if (first?.type === 'read' && !more.length) return stepNamed('reading', first.name || fileName(first.path), command);
+    if (first?.type === 'search' && !more.length) return stepNamed('reading', first.query || fileName(first.path) || command, command);
+    return stepNamed('running', command);
+  },
+  fileChange: ({ changes }) => stepNamed('writing', (Array.isArray(changes) ? changes : []).map((change) => fileName(change?.path)).filter(Boolean).join(', ')),
+  webSearch: ({ query, action }) => stepNamed('searching', query || action?.query || siteName(action?.url)),
+};
+
+/**
+ * One call of a CLI as the person reads it: the kind of step, and a few words that name what it is on (a file by its
+ * name, a command by what it is for). Null for the CLI's own bookkeeping and for handing over the answer. `ours` is how
+ * Research Loop's own connection is named: the prefix of its tools in Claude Code, its server in Codex.
+ */
+export function stepOf(client, call, ours) {
+  if (client === 'claude') {
+    const name = String(call?.name ?? ''), input = call?.input && typeof call.input === 'object' ? call.input : {};
+    if (ours && name.startsWith(ours)) return loopStep(name.slice(ours.length), input);
+    const [, server, tool] = /^mcp__(.+?)__(.+)$/.exec(name) ?? [];
+    if (server) return stepNamed('using', `${server} · ${tool}`);
+    return Object.hasOwn(CLAUDE_STEPS, name) ? CLAUDE_STEPS[name](input) : null;
+  }
+  if (call?.type === 'mcpToolCall') return call.server === ours ? loopStep(call.tool, call.arguments) : stepNamed('using', `${call.server} · ${call.tool}`);
+  return Object.hasOwn(CODEX_STEPS, call?.type) ? CODEX_STEPS[call.type](call) : null;
+}
+
+const WATCHED_WORDS = 24_000, WATCHED_PARTS = 60;
+/** What one turn has said and done so far, in the order it came: words, steps, and the words being said now. */
+export function watched(now = Date.now) {
+  const parts = [], steps = new Map();
+  let words = '';
+  return {
+    say(piece) { if (words.length < WATCHED_WORDS) words = (words + piece).slice(0, WATCHED_WORDS); },
+    /** What was being said is over: it stays, above what comes next. Returns it, unless it would show a credential. */
+    rest() {
+      const said = sensitiveActivity(words) ? '' : words.trim();
+      words = '';
+      if (said) parts.push({ said });
+      return said;
+    },
+    step(id, step) {
+      const part = { ...step, state: 'running', at: now() };
+      steps.set(id, part);
+      parts.push(part);
+    },
+    /** Another message was taken up here: what follows answers it too. */
+    joined(id) {
+      this.rest();
+      parts.push({ asked: id });
+    },
+    /** What was said before the words being said now, and all of it as one text. */
+    said: () => parts.flatMap(({ said }) => said ?? []),
+    all: () => [...parts.flatMap(({ said }) => said ?? []), sensitiveActivity(words) ? '' : words.trim()].filter(Boolean).join('\n\n'),
+    done(id, ok = true) {
+      const part = steps.get(id);
+      if (part?.state !== 'running') return;
+      part.state = ok ? 'done' : 'failed';
+      part.ms = now() - part.at;
+    },
+    /** As it is sent: the newest that fits, and how many parts before it were left out. */
+    view() {
+      const text = sensitiveActivity(words) ? '' : words;
+      let room = WATCHED_WORDS - text.length, from = parts.length;
+      while (from > 0 && parts.length - from < WATCHED_PARTS && (room -= (parts[from - 1].said ?? '').length + 60) >= 0) from--;
+      return {
+        text, ...(from ? { earlier: from } : {}),
+        parts: parts.slice(from).map(({ at, ...part }) => (at === undefined ? part : { ...part, ms: part.ms ?? now() - at })),
+      };
+    },
+  };
 }
 
 /** One window as both CLIs tell it: a whole percent, the whole at most, and when it fills again in milliseconds. */
@@ -114,7 +232,7 @@ export function sensitiveActivity(text) {
 }
 
 /** The progress tool takes 5,000 UTF-16 units per report. Prefer a paragraph or word boundary. */
-function remarkParts(text) {
+export function remarkParts(text) {
   const parts = [];
   let rest = text.trim();
   while (rest.length > 5_000) {
@@ -208,7 +326,6 @@ export function codexProgress(turn, serverName, call) {
   return (method, params, threadId) => {
     if (turn.takenBack || turn.paused || turn.answered || !threadId || params?.threadId !== threadId) return;
     if (method !== 'item/started' && method !== 'item/completed') return;
-    if (turn.native && !connection) connection = { threadId, server: serverName };
     const item = params.item;
     if (item?.type === 'mcpToolCall' && item.server === serverName && item.tool === 'call_tool_write') {
       delivery.start(item.id, item.arguments);

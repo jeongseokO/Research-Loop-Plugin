@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "title": "Attention on selected rows · illustrative example",
+  "panels": [
+    {
+      "kind": "tensor",
+      "title": "All query rows",
+      "input": "Q",
+      "output": "Y",
+      "legend": [
+        "Computed",
+        "Reused"
+      ],
+      "stages": [
+        {
+          "rows": "111111",
+          "op": "×",
+          "with": {
+            "label": "Kᵀ",
+            "cols": "111111"
+          }
+        },
+        {
+          "label": "Attention",
+          "grid": [
+            "100000",
+            "110000",
+            "111000",
+            "111100",
+            "111110",
+            "111111"
+          ],
+          "op": "×",
+          "with": {
+            "label": "V",
+            "rows": "111111"
+          }
+        },
+        {
+          "rows": "111111"
+        }
+      ]
+    },
+    {
+      "kind": "tensor",
+      "title": "Query rows 2 and 6",
+      "input": "Q",
+      "output": "Y",
+      "legend": [
+        "Computed",
+        "Reused"
+      ],
+      "stages": [
+        {
+          "rows": "11",
+          "op": "×",
+          "with": {
+            "label": "Kᵀ",
+            "cols": "212221"
+          },
+          "indices": [
+            2,
+            6
+          ]
+        },
+        {
+          "label": "Attention",
+          "grid": [
+            "110000",
+            "111111"
+          ],
+          "op": "×",
+          "with": {
+            "label": "V",
+            "rows": "212221"
+          },
+          "indices": [
+            2,
+            6
+          ]
+        },
+        {
+          "rows": "11",
+          "indices": [
+            2,
+            6
+          ]
+        }
+      ]
+    }
+  ]
+}

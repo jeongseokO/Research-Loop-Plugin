@@ -221,11 +221,12 @@ def _slide_fonts(family, font_paths):
 
 @contextmanager
 def slide_context(look, slot="claim-figure", purpose="talk", accent=None, font_paths=(), portable=True):
-    """Apply a deck's look to a figure for one of its slides, yielding its ``SlideStyle``.
+    """Apply a deck's template or look to a figure for one of its slides, yielding its ``SlideStyle``.
 
-    ``look`` is the deck's look (notebook, lab, vivid, paper, stage, report), ``slot`` the layout the
-    figure goes in (claim-figure, points-figure, figure, comparison, big-number), ``purpose`` what the
-    deck is for (talk, progress, memo, journal) and ``accent`` the deck's accent, one of
+    ``look`` is the deck's template (folio, signal, margin, phase, ledger, field, vector, proof, atlas,
+    focus) or, for a deck without one, its look (notebook, lab, vivid, paper, stage, report); ``slot`` the
+    layout the figure goes in (claim-figure, points-figure, figure, comparison, big-number), ``purpose``
+    what the deck is for (talk, progress, memo, journal) and ``accent`` the deck's accent, one of
     the look's four (its first when omitted). The canvas is the slot's picture box at
     96 px an inch, so 16 pt in the figure is 16 pt on the slide. Axis names take the
     purpose's caption size and ticks and legends 2 pt less; the colour cycle is
@@ -235,10 +236,13 @@ def slide_context(look, slot="claim-figure", purpose="talk", accent=None, font_p
     and the temporary font registrations are restored, including when drawing fails.
     """
     table = _slide_looks()
-    _one_of(look, list(table["looks"]), "look")
+    styles = {**table["templates"], **table["looks"]}
+    _one_of(look, list(styles), "look")
     _one_of(purpose, list(table["purposes"]), "purpose")
-    _one_of(slot, list(table["boxes"][purpose]), "slot")
-    colors, sizes, box = table["looks"][look], table["purposes"][purpose], table["boxes"][purpose][slot]
+    colors, sizes = styles[look], table["purposes"][purpose]
+    boxes = colors.get("boxes", table["boxes"])[purpose]
+    _one_of(slot, list(boxes), "slot")
+    box = boxes[slot]
     hexed = lambda value: f"#{value}"
     accents = [hexed(value) for value in colors["accents"]]
     focus = hexed(str(accent).lstrip("#").upper()) if accent is not None else accents[0]
@@ -310,9 +314,11 @@ def figure_record(data, code=None, *, look, slot, commit=None, tool=None, root=N
     paths and paths that leave the repository are refused, so no home directory leaks
     into the page. ``commit`` is the repository's commit; ``tool`` defaults to this
     Matplotlib's version. Pass the result as the plot block's ``made`` when saving it.
+    For a template the record names the look it is built on, which is what a page keeps.
     """
     table = _slide_looks()
-    _one_of(look, list(table["looks"]), "look")
+    templates = table["templates"]
+    _one_of(look, [*templates, *table["looks"]], "look")
     _one_of(slot, list(table["boxes"]["talk"]), "slot")
     base = (Path.cwd() if root is None else Path(root).expanduser()).resolve()
     names = _bounded_list([data] if isinstance(data, (str, Path)) else data, 8, "data")
@@ -330,7 +336,8 @@ def figure_record(data, code=None, *, look, slot, commit=None, tool=None, root=N
     if not 1 <= len(tool) <= 40:
         raise ValueError("tool must be 1 to 40 characters")
     record["tool"] = tool
-    record["look"], record["slot"], record["date"] = look, slot, date.today().isoformat()
+    record["look"] = templates[look]["look"] if look in templates else look
+    record["slot"], record["date"] = slot, date.today().isoformat()
     return record
 
 

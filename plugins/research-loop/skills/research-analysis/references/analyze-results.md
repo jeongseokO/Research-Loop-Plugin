@@ -25,7 +25,7 @@ Example row (invented): cache 4k | 86.0, spread 0.7 over 3 seeds | -6.0 points (
 
 ## In Research Loop
 
-The table and observations on the analysis page under 알게 된 것, open explanations under 남은 의문, record_result_meaning for the question it answers. A follow-up becomes an experiment record with its prediction once the person chooses it.
+The table and observations on the analysis page under 알게 된 것, open explanations under 뜻과 한계, record_result_meaning for the question it answers. A follow-up becomes an experiment record with its prediction once the person chooses it.
 
 ## Limits
 

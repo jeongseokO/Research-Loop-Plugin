@@ -6,10 +6,12 @@
 //   node live.mjs check claude    run each step once and say which one fails
 //   node live.mjs pair            print a link that pairs a passkey of yours with this computer
 //
-// It waits on a long poll at Research Loop. For each request it starts one turn of the CLI you already use (Claude
-// Code hosted as the Agent SDK hosts it, or Codex's app-server), signed in as you are, with the signed chat text or a packet
-// instruction for special requests, in the project's folder on this computer when one is known. The Agent takes the request and
-// answers it through its own Research Loop connection. Up to three turns run at once, thirty an hour at most.
+// It waits on a long poll at Research Loop. A conversation of yours goes on in one CLI kept open between its messages
+// (Claude Code hosted as the Agent SDK hosts it, or Codex's app-server; live-chats.mjs), signed in as you are: your words
+// reach it as you typed them, and its last words are saved as the answer. Any other request starts one turn of the CLI
+// with a packet instruction, and the Agent takes it and answers it through its own Research Loop connection. Both work
+// in the project's folder on this computer when one is known, up to three at once, and at most thirty requests or a
+// hundred and twenty messages an hour.
 //
 // What it does and does not do:
 // - A turn runs with your own CLI's settings, plugins and permissions: what you always allow runs, what you deny stays
@@ -19,6 +21,9 @@
 //   Research Loop which requests its turns are on, with one word of seven for what each is doing, what its CLI asks
 //   (the kind, the tool, and the command or file), and which computer this is. What you asked and what the Agent
 //   reads and writes pass between your CLI and Research Loop, as in any session of yours.
+// - In a conversation your own page shows, while the CLI works, what it says and the name of each step (a file, a
+//   command, a record, a search), without whatever looks like a credential. The steps are kept nowhere. What it said on
+//   the way is kept with the request.
 // - It talks to no address but Research Loop's, opens no port, and runs nothing it is sent. What it keeps (the
 //   passkeys you paired, a pairing secret for a day, which project works in which folder here, and which Claude Code
 //   session each conversation goes on in) is in one folder in your home folder, readable by you alone:
@@ -34,7 +39,7 @@
 //   unless you start it with --allow-api.
 // - Its ticket lives in memory for twelve hours. Ctrl+C stops it and says so to Research Loop.
 import { spawn } from 'node:child_process';
-import { createHash, createHmac, createPublicKey, randomBytes, randomUUID, timingSafeEqual, verify } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { accessSync, closeSync, constants, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, hostname, tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join } from 'node:path';
@@ -57,12 +62,18 @@ const CLIENT_NAME = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI
 
 /** How many turns one listener runs at once. */
 export const SLOTS = 3;
-import { prepareChat, lastLine, learnedRule, explain, finalReply, TICKETS, cut, upTo, claudeTalk, codexTalk, geminiTalk } from './live-turns.mjs';
+import { lastLine, learnedRule, explain, finalReply, TICKETS, cut, upTo, claudeTalk, codexTalk, geminiTalk } from './live-turns.mjs';
 export { learnedRule, explain, claudeQuestion, claudeAnswer, codexQuestion, codexAnswer, geminiQuestion, geminiAnswer, refusal } from './live-turns.mjs';
 import { ACTS, actOf, legacyAct, usageOf } from './live-activity.mjs';
 export { ACTS, actOf, usageOf };
+import { CHAT_ID, Chats, isChat } from './live-chats.mjs';
+export { isChat };
+import { PERMISSION_MODES, SIGN_ORIGIN, SIGN_RP_ID, modeTrouble, pairingHolds, pairingSecret, passkeyKey, proofTrouble, sha256 } from './live-sign.mjs';
+export { PERMISSION_MODES, SIGN_ORIGIN, SIGN_RP_ID, assertionHolds, decisionText, grantText, modeText, modeTrouble, pairingHolds, pairingMac, pairingSecret, proofTrouble, questionDigest } from './live-sign.mjs';
 /** How many turns one listener starts in an hour, at most. */
 export const TURNS_PER_HOUR = 30;
+/** A talk is typed by the person, a message at a time: the limit is only for a loop gone wrong. */
+const TALKS_PER_HOUR = 120;
 /** What a CLI asks about, and how much of a question is sent: the database's own limits. */
 /** A question waits ten minutes at Research Loop, and this much longer here, so an answer given in time is heard. */
 const ASK_FOR_MS = 10 * 60_000, ASK_GRACE_MS = 30_000;
@@ -77,136 +88,9 @@ const POLL_TIMEOUT_MS = 40_000;
 const RENEW_BEFORE_MS = 30 * 60_000;
 const RENEW_AGAIN_MS = 5 * 60_000;
 const MAX_OPEN_TURNS = 4;
+/** How long the first words after a restart wait for their direct way to open, before they go the long way. */
+const CHAT_OPEN_MS = 60_000;
 const MAX_OUTPUT = 1024 * 1024;
-
-// 페어링과 서명 (spec 2026-11-28-agent-as-its-cli-design). This computer trusts a passkey only through a pairing it made
-// itself: a secret shown on its own screen, in the link the person opens, answered with a MAC that Research Loop's
-// server cannot make because it never sees the secret. What the CLI asks about runs only on a 허용 signed by such a
-// passkey, or by a key the passkey granted for eight hours. The website signs these same words.
-
-/** Where a 허용 is signed: the site's origin, and the relying party of its passkeys. */
-export const SIGN_ORIGIN = 'https://airesearchloop.com';
-export const SIGN_RP_ID = 'airesearchloop.com';
-const PAIR_LINK = `${SIGN_ORIGIN}/pair#`;
-const PAIR_FOR_MS = 24 * 3_600_000;
-/** How long a passkey may grant a key the browser made, and how far a browser's clock may run from this one's. */
-const GRANT_MS = 8 * 3_600_000;
-const SKEW_MS = 2 * 60_000;
-/** The kinds of passkey the site makes: ES256, EdDSA and RS256, each with the key type and curve it must have. */
-const PASSKEY_KINDS = { '-7': ['ec', 'prime256v1'], '-8': ['ed25519', undefined], '-257': ['rsa', undefined] };
-const B64URL = /^[A-Za-z0-9_-]+$/;
-
-const sha256 = (data) => createHash('sha256').update(data).digest();
-const bytesOf = (text) => typeof text === 'string' && B64URL.test(text) ? Buffer.from(text, 'base64url') : null;
-/** A public key from its SPKI, if it is of the kind named; otherwise null. */
-function spkiKey(text, [type, curve]) {
-  const der = bytesOf(text);
-  if (!der) return null;
-  try {
-    const key = createPublicKey({ key: der, format: 'der', type: 'spki' });
-    return key.asymmetricKeyType === type && key.asymmetricKeyDetails?.namedCurve === curve ? key : null;
-  } catch {
-    return null;
-  }
-}
-const passkeyKey = (device) => PASSKEY_KINDS[device?.alg] ? spkiKey(device.publicKey, PASSKEY_KINDS[device.alg]) : null;
-
-/** What a question showed, as one digest: its kind, title and detail, as this listener sent them. */
-export const questionDigest = ({ kind, title, detail }) => sha256(`${kind}\n${title}\n${detail}`).toString('hex');
-/** The words a 허용 signs: the question's id, the digest of what it showed, the decision and when it was signed. */
-export const decisionText = (question, decision, signedAt) =>
-  ['research-loop/live/answer/v1', question.id, questionDigest(question), decision, String(signedAt)].join('\n');
-/**
- * The permission modes a person may choose on the website for this computer's Claude Code turns (spec
- * 2026-12-04-ten-of-ten-design §AP): edits allowed without asking, or Claude Code's auto mode. Bypassing every
- * permission, plan and dontAsk are not offered. Nothing chosen is the CLI's own settings.
- */
-export const PERMISSION_MODES = ['acceptEdits', 'auto'];
-/** The words a choice of permission mode signs: this computer's installation, the mode and when it was signed. */
-export const modeText = (installation, mode, signedAt) => ['research-loop/live/mode/v1', installation, mode, String(signedAt)].join('\n');
-/** The words a passkey signs to let a key the browser made sign for it until `expiresAt`. */
-export const grantText = (key, expiresAt) => ['research-loop/live/grant/v1', key, String(expiresAt)].join('\n');
-
-/** A pairing secret: its id names it in polls; its key leaves this computer only in the link the person opens. */
-export function pairingSecret(now = Date.now()) {
-  const id = randomBytes(16).toString('base64url'), key = randomBytes(32).toString('base64url');
-  return { id, key, link: `${PAIR_LINK}${id}.${key}`, expiresAt: now + PAIR_FOR_MS };
-}
-/** The MAC a device answers a pairing secret with: its credential and key, under the secret's key. */
-export const pairingMac = (secret, credentialId, publicKey) => createHmac('sha256', Buffer.from(secret.key, 'base64url'))
-  .update(['research-loop/live/pair/v1', secret.id, credentialId, publicKey].join('\n')).digest('base64url');
-/** Whether a pairing a poll told answers this secret: the MAC is the one only the secret makes, over a passkey's key. */
-export function pairingHolds(secret, pairing) {
-  const mac = bytesOf(pairing?.mac);
-  if (!mac || pairing.pairingId !== secret.id || typeof pairing.credentialId !== 'string') return false;
-  const want = Buffer.from(pairingMac(secret, pairing.credentialId, pairing.publicKey), 'base64url');
-  return mac.length === want.length && timingSafeEqual(mac, want) && Boolean(passkeyKey(pairing));
-}
-
-/** Whether a WebAuthn assertion is the passkey's signature over `text`, made at the site, the person present and verified. */
-export function assertionHolds(assertion, device, text, { origin = SIGN_ORIGIN, rpId = SIGN_RP_ID } = {}) {
-  const key = passkeyKey(device);
-  const data = bytesOf(assertion?.authenticatorData), client = bytesOf(assertion?.clientDataJSON), signature = bytesOf(assertion?.signature);
-  if (!key || !data || !client || !signature || data.length < 37 || assertion.credentialId !== device.credentialId) return false;
-  let said;
-  try {
-    said = JSON.parse(client.toString('utf8'));
-  } catch {
-    return false;
-  }
-  if (said?.type !== 'webauthn.get' || said.challenge !== sha256(text).toString('base64url') || said.origin !== origin || said.crossOrigin === true) return false;
-  // The relying party's digest, then the flags: user present (bit 0) and user verified (bit 2).
-  if (!data.subarray(0, 32).equals(sha256(rpId)) || (data[32] & 0x05) !== 0x05) return false;
-  try {
-    return verify(device.alg === -8 ? null : 'sha256', Buffer.concat([data, sha256(client)]), key, signature);
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Why a proof does not hold, in a word, or null when it holds: signed by a passkey this computer paired and still
- * kept, or by a key such a passkey granted for at most eight hours as of `at`, over `textAt(signedAt)`, and signed
- * not before `notBefore` nor after now.
- */
-function signedTrouble(proof, textAt, { notBefore, at, devices, now, origin, rpId }) {
-  if (!proof || proof.v !== 1 || typeof proof.signedAt !== 'number' || !['passkey', 'session'].includes(proof.by)) return 'shape';
-  if (proof.signedAt < notBefore || proof.signedAt > now + SKEW_MS) return 'time';
-  const text = textAt(proof.signedAt);
-  const signer = proof.by === 'passkey' ? proof : proof.grant;
-  const device = devices.find((paired) => paired.credentialId === signer?.credentialId);
-  if (!device) return 'unpaired';
-  if (proof.by === 'passkey') return assertionHolds(proof, device, text, { origin, rpId }) ? null : 'signature';
-  const grant = proof.grant, granted = at ?? proof.signedAt;
-  if (typeof grant.expiresAt !== 'number' || grant.expiresAt < granted || grant.expiresAt > granted + GRANT_MS + SKEW_MS) return 'time';
-  if (!assertionHolds(grant, device, grantText(grant.key, grant.expiresAt), { origin, rpId })) return 'signature';
-  const key = spkiKey(grant.key, PASSKEY_KINDS['-7']), signature = bytesOf(proof.signature);
-  if (!key || signature?.length !== 64) return 'signature';
-  try {
-    return verify('sha256', Buffer.from(text), { key, dsaEncoding: 'ieee-p1363' }, signature) ? null : 'signature';
-  } catch {
-    return 'signature';
-  }
-}
-
-/**
- * Why a 허용's proof does not hold for the question this listener asked, in a word, or null when it holds: over this
- * question, this decision, not before the question was asked, by a passkey or a key it granted that holds now.
- */
-export function proofTrouble(proof, { question, decision, askedAt, devices, now = Date.now(), origin, rpId }) {
-  return signedTrouble(proof, (signedAt) => decisionText(question, decision, signedAt), { notBefore: askedAt - SKEW_MS, at: now, devices, now, origin, rpId });
-}
-
-/**
- * Why the proof of a permission mode chosen on the website does not hold, in a word, or null when it holds: over this
- * computer's installation and this mode, signed after the last choice this listener took (`after`), so an old choice
- * handed again is not taken, by a passkey or a key it granted that held when it was signed (the listener may hear
- * the choice hours later). Going back to the CLI's own settings needs no proof, and is not checked here.
- */
-export function modeTrouble(proof, { installation, mode, after = 0, devices, now = Date.now(), origin, rpId }) {
-  if (!PERMISSION_MODES.includes(mode) || typeof installation !== 'string' || !installation) return 'shape';
-  return signedTrouble(proof, (signedAt) => modeText(installation, mode, signedAt), { notBefore: after + 1, at: null, devices, now, origin, rpId });
-}
 
 /** Added when the turn works in an empty folder because the project's folder is unknown. */
 export const EMPTY_FOLDER_LINE = ' This folder is empty: no folder of this project is known on this computer yet. If the request needs its code or files, say so once, and that the folder is learned when the person uses Research Loop from Claude Code, Codex or Gemini CLI in the project\'s folder here.';
@@ -367,6 +251,24 @@ export class Shelf {
     return this.write('sessions.json', this.sessions().filter(([name]) => name !== conversation));
   }
 
+  /**
+   * The instructions a CLI session goes by, each told by a short mark of its words: what it began with, which the CLI
+   * keeps for the session's whole life, and what it was told last (live-chats.mjs). Of the last two hundred sessions.
+   */
+  goesBy(session) {
+    const [, began = '', told = ''] = this.marks().find(([id]) => id === session) ?? [];
+    return { began, told };
+  }
+
+  marks() {
+    const kept = this.read('instructions.json', []);
+    return (Array.isArray(kept) ? kept : []).filter((entry) => Array.isArray(entry) && entry.length === 3 && entry.every((word) => typeof word === 'string'));
+  }
+
+  keepGoesBy(session, { began, told }) {
+    return this.write('instructions.json', [...this.marks().filter(([id]) => id !== session), [session, began, told]].slice(-200));
+  }
+
   // Some clients group unassigned chats by directory. Keep the opaque key in the binding.
   workingFolder(conversation, fallback, now = Date.now()) {
     if (!BOUND_CHAT.test(conversation)) return fallback;
@@ -435,20 +337,19 @@ export function conversationOf(requestId) {
 const placeHolds = (projectId, path) => typeof projectId === 'string' && ID.test(projectId) && typeof path === 'string' && isAbsolute(path)
   && path.length <= 1_024 && !/[\u0000-\u001f\u007f-\u009f]/.test(path);
 
-/** The fixed prompt of one request. It holds the request's ids and none of its words. */
-export function requestPrompt(projectId, taskId, followUp = false, freshChat = false, lastAnswered, native = false) {
+/** The fixed prompt of one request. It holds the request's ids and none of its words. In a talk the person reads the answer as it comes. */
+export function requestPrompt(projectId, taskId, followUp = false, freshChat = false, lastAnswered) {
   if (typeof projectId !== 'string' || typeof taskId !== 'string' || !ID.test(projectId) || !ID.test(taskId)) throw new Error('A request is named by its ids.');
   const previous = lastAnswered ? `,"last_answered":"${sha256(lastAnswered).toString('hex').slice(0, 16)}"` : '';
   return [
-    followUp ? 'The person sent a follow-up in your current conversation. Incorporate it into the ongoing work.' : 'Research Loop\n\nNobody is here to answer questions, so do not ask any.',
+    followUp ? 'The person sent a follow-up in your current conversation. Incorporate it into the ongoing work.'
+      : `Research Loop\n\n${CHAT_ID.test(taskId) ? 'The person is talking with you: they read your answer on the website and can reply to it, though not inside this turn. When something is unclear, do what you can and end with a short question.' : 'Nobody is here to answer questions, so do not ask any.'}`,
     `1. Call the Research Loop tool call_tool_write with {"name":"take_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}"${previous}}}.`,
     followUp ? '2. If taken:false, continue your original request. For already_steered after a lost receipt, recover the input with get_ai_task before continuing. Never repeat work.' : '2. If the result says taken:false, reply "skipped" and stop.',
     '3. Only start work after taken:true. On a database error retry that exact take once. If it still fails, stop and report the error. Do not reconstruct the conversation from other project tasks.',
     ...(freshChat ? ['This is a fresh native session. If the packet offers historyStart, read get_ai_task with history_cursor:historyStart.'] : []),
     'Use the chat history and file instructions returned by the take before doing the requested work.',
-    followUp && native
-      ? '4. When steeredInto, reply normally to both. Live saves the combined answer. Otherwise use answer_request for the separate new task.'
-      : followUp
+    followUp
       ? '4. When take_request returns steeredInto, direct all progress and one combined answer_request to that task id only. Otherwise answer the new task separately because the earlier turn could not accept it.'
       : `4. Finish with call_tool_write {"name":"answer_request","arguments":{"project_id":"${projectId}","task_id":"${taskId}","answer":"<your answer>"}}, then reply "done".`,
   ].join('\n');
@@ -592,9 +493,14 @@ export class Listener {
     this.pollTimeoutMs = options.pollTimeoutMs ?? POLL_TIMEOUT_MS;
     this.killGraceMs = options.killGraceMs ?? 5_000;
     this.settleMs = options.settleMs ?? SETTLE_MS;
+    // How often what is watched of an answer goes out, and how long a CLI waits for its conversation to go on.
+    this.previewMs = options.previewMs ?? 650;
+    this.warmMs = options.warmMs ?? 600_000;
+    this.chatOpenMs = options.chatOpenMs ?? CHAT_OPEN_MS;
     this.actGapMs = options.actGapMs ?? ACT_GAP_MS;
     this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     this.now = options.now ?? Date.now;
+    this.newId = randomUUID;
     // Told each time a session is this listener's (opened, opened again, or a kept one taken up): what to keep of it.
     this.onSession = options.onSession ?? null;
     this.onBackground = options.onBackground;
@@ -637,6 +543,8 @@ export class Listener {
     // The requests being answered, by project and id: each with what its turn is on and the way to interrupt it.
     this.turns = new Map();
     this.lastDelivered = new Map();
+    // The person's own talk with this CLI: each conversation in a CLI that stays open between its messages.
+    this.chats = new Chats(this);
     // How much of the plan is used, as the CLI last told, and what was last sent of it.
     this.usage = {};
     this.usageSaid = '';
@@ -663,6 +571,7 @@ export class Listener {
     this.questions = new Map();
     this.heard = new Set();
     this.started = [];
+    this.talked = [];
     this.paused = false;
     this.hourSaid = false;
     this.askGraceMs = options.askGraceMs ?? ASK_GRACE_MS;
@@ -834,7 +743,10 @@ export class Listener {
         const looked = await this.poll(ticket, { look: true });
         if (looked.kind === 'offline' || looked.kind === 'slow') throw problem('offline', this.words.offline);
         if (looked.kind !== 'ok') continue;
+        // The answer to a question comes to the ticket that asked it: no ticket is changed while one waits.
+        while (this.questions.size && !this.stopped && !this.winding) await this.sleep(500);
         this.chatSecret = looked.nativeChat ? secret : null;
+        this.chatWaits = false;
         this.hold(ticket, plan, looked);
         return;
       }
@@ -858,6 +770,7 @@ export class Listener {
 
   /** A ticket that a look just proved is this listener's session from now on. */
   hold(ticket, plan, looked) {
+    const before = this.ticket;
     this.ticket = ticket;
     this.plan = plan;
     this.expiresAt = looked.expiresAt || this.now() + 12 * 3_600_000;
@@ -866,6 +779,12 @@ export class Listener {
     this.over = false;
     this.first = looked;
     this.onSession?.({ ticket, expiresAt: this.expiresAt, way: { mode: plan.mode, name: plan.name ?? null } });
+    // The one before leaves at once. For as long as it seemed to listen it would stand before this one in the line for
+    // what is said next, which would wait until Research Loop missed it.
+    if (before) {
+      this.idle?.abort();
+      void this.request('/close', { method: 'POST', headers: { authorization: `Bearer ${before}`, 'content-type': 'application/json' }, body: '{}' }, 10_000).catch(() => undefined);
+    }
     // A new ticket is a new row on Research Loop's side: it has heard nothing of this computer yet.
     this.said = null;
     void this.hello();
@@ -876,10 +795,11 @@ export class Listener {
 
   /**
    * What this computer says of itself, for the person's eyes only: its name, which project works in which folder here
-   * (the latest twenty), and the credential ids of the passkeys it paired.
+   * (the latest twenty), the credential ids of the passkeys it paired, and how much of a talk it understands (`live`,
+   * as Research Loop says it in turn, live-chats.mjs): a computer that does not say is told on the website to be updated.
    */
   about() {
-    return { name: this.machine, folders: this.shelf.folders().slice(-20).map(([project_id, path]) => ({ project_id, path })), devices: this.devices.map((device) => device.credentialId) };
+    return { name: this.machine, folders: this.shelf.folders().slice(-20).map(([project_id, path]) => ({ project_id, path })), devices: this.devices.map((device) => device.credentialId), ...(this.plain ? {} : { live: 2 }) };
   }
 
   /**
@@ -896,6 +816,9 @@ export class Listener {
       if (response.ok) {
         if (ticket === this.ticket) this.said = said;
         this.helloRefused = null;
+      } else if (response.status === 400 && !this.plain) {
+        // A Research Loop from before refuses a word it does not know: it is said again without, with the next poll.
+        this.plain = true;
       } else if (this.helloRefused !== response.status) {
         this.helloRefused = response.status;
         this.log(this.words.helloFailed(response.status));
@@ -953,8 +876,23 @@ export class Listener {
     if (this.unusable(found) || !found.plans.length) return 'unusable';
     const plan = found.plans.find((candidate) => candidate.mode === kept.way?.mode && (candidate.name ?? null) === (kept.way?.name ?? null)) ?? found.plans[0];
     this.chatSecret = null;
+    this.chatWaits = looked.nativeChat === true && this.client !== 'gemini';
+    this.chatAt = 0;
     this.hold(ticket, plan, looked);
     return 'ok';
+  }
+
+  /**
+   * A kept ticket has no chat secret, since that never leaves the process that made it. It costs no turn until someone
+   * talks: their first words then wait while the next session is opened, and go to the CLI as they were typed. When that
+   * fails, or takes too long, they go the long way. The ticket is as good as before and its own renewal keeps its own
+   * time; the direct way is tried again with what is said some minutes later.
+   */
+  async openChat() {
+    let timer;
+    const opening = this.renew({ chat: true }).then((opened) => { if (!opened) this.chatAt = this.now() + RENEW_AGAIN_MS; });
+    await Promise.race([opening, this.halted, new Promise((resolve) => { timer = setTimeout(resolve, this.chatOpenMs); })]);
+    clearTimeout(timer);
   }
 
   async request(path, init, timeoutMs) {
@@ -1062,7 +1000,9 @@ export class Listener {
 
   async poll(ticket, { busy = [], look = false, signal } = {}) {
     try {
-      const slots = this.upgrading ? Math.max(1, busy.length) : this.slots === 0 ? 0 : Math.max(this.slots, busy.length);
+      // What was said into a running turn is answered in its CLI: it takes no place of its own.
+      const room = this.slots + busy.filter((turn) => turn.into).length;
+      const slots = this.upgrading ? Math.max(1, busy.length) : this.slots === 0 ? 0 : Math.max(room, busy.length);
       const query = new URLSearchParams(look ? { wait: '0' } : { slots: String(slots) });
       if (!look && this.client !== 'gemini') query.set('steer', '1');
       if (this.installation) query.set('installation', this.installation);
@@ -1075,7 +1015,7 @@ export class Listener {
         query.set('ran', this.permissionRan || this.permissionMode() || 'default');
       }
       for (const turn of busy) query.append('busy', `${turn.request.projectId},${turn.request.id},${this.activityDetail ? turn.act : legacyAct(turn.act)}`);
-      for (const turn of busy) if (turn.steer && turn.request.sessionKey) query.append('steerable', turn.request.id);
+      for (const turn of busy) if ((turn.steer || turn.joins) && turn.request.sessionKey) query.append('steerable', turn.request.id);
       // Apart from the act, so that a server that does not know them yet passes over them.
       for (const turn of busy) for (const said of ['compacting', 'compacted']) if (turn[said]) query.append(said, turn.request.id);
       // The answers heard since the poll before: Research Loop forgets them once it is told.
@@ -1113,7 +1053,8 @@ export class Listener {
    * Asks the person on the website what the CLI would ask at the terminal, and waits for the answer: { decision, why }.
    * A 허용 counts only when it is signed by a passkey this computer paired and still keeps (checked in `heed`); no
    * answer by Research Loop's ten minutes, a paused or ending listener, or a computer with no passkey is a refusal.
-   * `onCancel` is handed the way to give the question up (the CLI withdrew it).
+   * `onCancel` is handed the way to give the question up (the CLI withdrew it), or to answer it: a question with
+   * choices is answered by what the person says next, signed as any request of theirs (live-chats.mjs).
    */
   async ask(turn, asked, onCancel) {
     if (this.paused || this.stopped || this.winding || this.over) return { decision: 'decline', why: this.paused ? 'paused' : 'ended' };
@@ -1134,20 +1075,24 @@ export class Listener {
     if (body.paused === true) return { decision: 'decline', why: 'paused' };
     const askedAt = this.now(), until = (Date.parse(String(body.expiresAt ?? '')) || askedAt + ASK_FOR_MS) + this.askGraceMs;
     turn.act = 'asking';
-    this.log(this.words.asking);
+    const choice = sent.kind === 'choice';
+    this.log(choice ? this.words.choosing : this.words.asking);
     this.nudge(true);
     return new Promise((resolve) => {
       const done = (answer) => {
         if (!this.questions.delete(sent.id)) return;
         clearTimeout(timer);
         turn.act = 'thinking';
-        this.log(answer.decision === 'decline' ? this.words.refused(answer.why) : this.words.allowed);
+        const yes = answer.decision !== 'decline';
+        this.log(choice ? (yes ? this.words.chosen : this.words.unchosen) : yes ? this.words.allowed : this.words.refused(answer.why));
+        // However it ended, the website shows it no longer.
+        this.heard.add(sent.id);
         this.nudge(false);
         resolve(answer);
       };
       const timer = setTimeout(() => done({ decision: 'decline', why: 'expired' }), Math.max(0, until - this.now()));
       this.questions.set(sent.id, { question: sent, askedAt, done, turn });
-      onCancel?.(() => done({ decision: 'decline', why: 'ended' }));
+      onCancel?.((answer = { decision: 'decline', why: 'ended' }) => done(answer));
     });
   }
 
@@ -1219,48 +1164,46 @@ export class Listener {
    * in the project's folder here when one is known, asking on the website what the CLI would ask at the terminal.
    * What the turn is on is read from the lines it prints. A turn the person took back (`interrupt`, told by a poll)
    * ends without a report: nothing went wrong. One stopped because every listener was paused is reported as stopped.
+   * Their own talk goes on in its conversation's open CLI (live-chats.mjs); `into` is the turn it was said into.
    */
-  async answer(request) {
+  async answer(request, into = null) {
     const key = `${request.projectId}/${request.id}`;
     const conversation = this.conversationOf(request);
-    const turn = { request, conversation: this.memory ? conversation : null, act: 'starting', interrupt: null, takenBack: false, paused: false, steered: new Map() };
+    const turn = { request, conversation: this.memory ? conversation : null, act: 'starting', interrupt: null, takenBack: false, paused: false, steered: new Map(), ...(into ? { into } : {}) };
     this.turns.set(key, turn);
     this.attempted.set(key, '');
-    this.started.push(this.now());
-    this.log(this.words.received);
     const started = this.now();
+    (isChat(request) ? this.talked : this.started).push(started);
+    this.log(this.words.received);
+    if (this.chatWaits && isChat(request) && this.now() >= this.chatAt) await this.openChat();
     let cwd = this.folderFor(request.projectId);
     const unmapped = cwd === this.folder();
-
     if (unmapped && turn.conversation) cwd = this.shelf.workingFolder(turn.conversation, cwd, started);
-    let resume = turn.conversation ? this.shelf.session(turn.conversation, cwd) : null;
+    const session = () => turn.conversation ? this.shelf.session(turn.conversation, cwd) : null;
+    const lastIn = (session) => { const last = session && this.lastDelivered.get(turn.conversation); return last && last.session === session && last.project === request.projectId ? last.task : undefined; };
+    if (this.chatSecret && this.client !== 'gemini' && isChat(request)) {
+      const last = lastIn(session());
+      const ended = await this.chats.answer(turn, { cwd, line: unmapped ? EMPTY_FOLDER_LINE : '', last: last && sha256(last).toString('hex').slice(0, 16) });
+      if (ended) { await this.settle(turn, ended, started); return; }
+    }
+    // Any other request opens the conversation's session itself, so the CLI that holds it lets go of it first.
+    await this.chats.release(turn.conversation);
+    if (turn.takenBack || turn.paused || this.stopped) { await this.settle(turn, {}, started); return; }
+    let resume = session();
     // The CLI that answered before may still work in that session: Claude Code goes on in a copy of it, Codex says
     // itself when a thread is taken, and Gemini CLI starts anew (the request's packet holds the talk so far).
     const fork = Boolean(resume) && [...this.left.values()].includes(turn.conversation);
     if (fork && this.client === 'gemini') resume = null;
-    const last = resume && this.lastDelivered.get(turn.conversation);
-    const priorId = last && last.session === resume && last.project === request.projectId ? last.task : null;
-    const native = await prepareChat(this, turn, randomUUID(), priorId && sha256(priorId).toString('hex').slice(0, 16));
-    if (native?.skip || turn.takenBack || turn.paused || this.stopped) {
-      this.turns.delete(key);
-      if (turn.paused) this.attempted.delete(key);
-      if (native?.failed && !this.stopped && !turn.takenBack && !turn.paused) await this.report(request, 'error');
-      this.nudge(true);
-      return;
-    }
-    turn.native = native;
-    const line = (native?.line || TURN_LINE) + (unmapped ? EMPTY_FOLDER_LINE : '');
+    const line = TURN_LINE + (unmapped ? EMPTY_FOLDER_LINE : '');
     let talk, ended;
     for (;;) {
-      const prior = resume && this.lastDelivered.get(turn.conversation);
-      const promptFor = resumed => native?.words ?? requestPrompt(request.projectId, request.id, false, Boolean(request.sessionKey) && !resumed,
-        resumed && prior && prior.session === resume && prior.project === request.projectId ? prior.task : undefined);
+      const promptFor = resumed => requestPrompt(request.projectId, request.id, false, Boolean(request.sessionKey) && !resumed, resumed ? lastIn(resume) : undefined);
       talk = this.client === 'claude'
         ? claudeTalk(this, turn, promptFor(resume), resume)
         : this.client === 'gemini'
           ? geminiTalk(this, turn, promptFor, { cwd, line, serverName: this.plan?.name, resume })
           : codexTalk(this, turn, promptFor, { cwd, model: this.turnModel().model, line, resume });
-      ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), partial: !!native, mode: this.permissionMode(), line, ...(turn.conversation ? { session: { resume, fork } } : {}) }), null, this.turnTimeoutMs, {
+      ended = await this.cli(requestArgs(this.client, this.plan, { ...this.turnModel(), mode: this.permissionMode(), line, ...(turn.conversation ? { session: { resume, fork } } : {}) }), null, this.turnTimeoutMs, {
         cwd, talk,
         // Claude Code stays until the commands it left in the background end, for hours if they run for hours. Once the
         // answer is on Research Loop the turn is over: the CLI goes on by itself, and the conversation goes on too.
@@ -1293,38 +1236,50 @@ export class Listener {
       turn.sessionId = undefined;
     }
     turn.steer = null;
-    if (turn.delivery) await turn.delivery;
-    native?.stop();
-    const undelivered = native && !turn.answered;
-    if (!undelivered && turn.conversation && turn.sessionId && ended.code === 0 && !ended.timedOut && !talk.failed && !turn.takenBack && !turn.paused && !this.stopped) {
+    if (turn.conversation && turn.sessionId && ended.code === 0 && !ended.timedOut && !talk.failed && !turn.takenBack && !turn.paused && !this.stopped) {
       const kept = this.shelf.keepSession(turn.conversation, turn.sessionId, cwd, this.now());
       // Only the session ID persists. A restart or an ambiguous delivery requires a fresh history check.
       this.lastDelivered.delete(turn.conversation);
       // Nor after the CLI shortened its session: the next turn is handed the recent talk again, in its own words.
-      if (kept && request.sessionKey && (native || turn.sessionId === resume) && turn.answered && !turn.steered.size && !turn.compacted) {
-        this.lastDelivered.set(turn.conversation, { session: turn.sessionId, project: request.projectId, task: request.id });
-        if (this.lastDelivered.size > 200) this.lastDelivered.delete(this.lastDelivered.keys().next().value);
-      }
+      if (kept && request.sessionKey && turn.sessionId === resume && turn.answered && !turn.steered.size && !turn.compacted) this.delivered(turn.conversation, turn.sessionId, request);
     }
+    const failed = ended.code !== 0 || ((this.client === 'codex' || this.client === 'gemini') && talk.failed);
+    const reply = this.client === 'claude' ? finalReply('claude', ended.stdout) : talk.reply;
+    await this.settle(turn, {
+      reason: ended.timedOut ? 'timeout' : failed ? 'error' : 'ended', code: ended.code, skipped: /^\W*skipped\W*$/i.test(reply),
+      trouble: !failed ? '' : this.client === 'claude' ? explain('claude', ended) : talk.trouble || explain(this.client, ended),
+    }, started);
+  }
+
+  /** The CLI's own session holds the talk up to this answer, so its next message needs no history. */
+  delivered(conversation, session, request) {
+    this.lastDelivered.delete(conversation);
+    this.lastDelivered.set(conversation, { session, project: request.projectId, task: request.id });
+    if (this.lastDelivered.size > 200) this.lastDelivered.delete(this.lastDelivered.keys().next().value);
+  }
+
+  /** A turn is over: what it still asks is refused, its request is let go, and Research Loop is told how it ended. */
+  async settle(turn, { reason = 'ended', trouble = '', code = 1, skipped = false }, started) {
+    const { request } = turn, key = `${request.projectId}/${request.id}`;
     for (const waiting of [...this.questions.values()]) if (waiting.turn === turn) waiting.done({ decision: 'decline', why: 'ended' });
     // A follow-up the agent never claimed remains queued. A claimed one left without an answer gets a receipt.
-    for (const child of turn.steered.values()) await this.post('/report', { project_id: child.projectId, task_id: child.id, reason: 'stopped' });
+    if (!turn.post) for (const child of turn.steered.values()) await this.post('/report', { project_id: child.projectId, task_id: child.id, reason: 'stopped' });
     this.turns.delete(key);
     // Stopped in the middle of the turn: `stop` already said which requests were left.
     if (this.stopped) return;
+    // What was said into a turn that no longer takes it waits for its own.
+    if (reason === 'queued') { this.attempted.delete(key); return; }
     if (turn.takenBack) this.log(this.words.takenBack);
     else {
-      const failed = undelivered || ended.code !== 0 || ((this.client === 'codex' || this.client === 'gemini') && talk.failed);
-      const reason = turn.paused ? 'stopped' : ended.timedOut ? 'timeout' : failed ? 'error' : 'ended';
-      const reply = this.client === 'claude' ? finalReply('claude', ended.stdout) : talk.reply;
-      if (reason === 'stopped') this.log(this.words.stopped);
-      else if (reason === 'timeout') this.log(this.words.turnTimeout);
-      else if (reason === 'error') this.log(`${this.words.turnFailed(ended.code)} ${this.client === 'claude' ? explain('claude', ended) : talk.trouble || explain(this.client, ended)}`.trim());
-      else if (!native && /^\W*skipped\W*$/i.test(reply)) this.log(this.words.skipped);
+      const how = turn.paused ? 'stopped' : reason;
+      if (how === 'stopped') this.log(this.words.stopped);
+      else if (how === 'timeout') this.log(this.words.turnTimeout);
+      else if (how === 'error') this.log(`${this.words.turnFailed(code)} ${trouble}`.trim());
+      else if (skipped) this.log(this.words.skipped);
       else this.log(this.words.finished(Math.max(1, Math.round((this.now() - started) / 1_000))));
       // One cut short by a pause and never taken is started again when the pause ends. Any other is not tried twice.
       if (turn.paused) this.attempted.delete(key);
-      await this.report(request, reason);
+      await this.report(request, how);
     }
     this.nudge(true);
   }
@@ -1337,11 +1292,12 @@ export class Listener {
     if (tried && heard === false) this.attempted.set(key, reason);
   }
 
-  /** Whether another turn may start within the hour: thirty at most. */
-  mayStart() {
-    this.started = this.started.filter((at) => this.now() - at < 3_600_000);
-    if (this.started.length < TURNS_PER_HOUR) { this.hourSaid = false; return true; }
-    if (!this.hourSaid) { this.hourSaid = true; this.log(this.words.hourFull(TURNS_PER_HOUR)); }
+  /** Whether another turn may start within the hour: thirty at most, and of the person's own talk a hundred and twenty. */
+  mayStart(talk = false) {
+    const kind = talk ? 'talked' : 'started', most = talk ? TALKS_PER_HOUR : TURNS_PER_HOUR;
+    this[kind] = this[kind].filter((at) => this.now() - at < 3_600_000);
+    if (this[kind].length < most) { this.hourSaid = false; return true; }
+    if (!this.hourSaid) { this.hourSaid = true; this.log(this.words.hourFull(most)); }
     return false;
   }
 
@@ -1364,19 +1320,21 @@ export class Listener {
 
   /**
    * Opens a new session the way that worked, one at a time: asked again while it does, it answers with the one
-   * under way. False when it could not, and then it is tried again in five minutes.
+   * under way. False when it could not, and then it is tried again in five minutes. One opened early for a `chat`
+   * is not: the ticket it would have replaced still holds.
    */
-  renew() {
+  renew({ chat = false } = {}) {
     return this.renewing ??= (async () => {
-      this.log(this.words.renewing);
+      const due = this.renewAt;
+      this.log(chat ? this.words.chatOpening : this.words.renewing);
       try {
         await this.open({ pinned: true });
         return true;
       } catch {
         if (this.stopped || this.winding) return false;
         this.renewFailed = true;
-        this.renewAt = this.now() + RENEW_AGAIN_MS;
-        this.log(this.words.renewFailed);
+        this.renewAt = chat ? due : this.now() + RENEW_AGAIN_MS;
+        this.log(chat ? this.words.chatFailed : this.words.renewFailed);
         return false;
       } finally {
         this.renewing = null;
@@ -1409,6 +1367,13 @@ export class Listener {
   async run() {
     let backoff = 1_000;
     const answers = new Set();
+    const start = (request, into) => {
+      const answer = this.answer(request, into).catch(() => undefined).finally(() => {
+        answers.delete(answer);
+        if (this.upgrading && answers.size === 0) this.wind();
+      });
+      answers.add(answer);
+    };
     while (!this.stopped && !this.winding && !this.over) {
       // The next session is opened beside the poll: the turns in flight keep being said to be alive meanwhile.
       if (this.now() >= this.renewAt) void this.renew();
@@ -1464,16 +1429,17 @@ export class Listener {
       const before = this.turns.size;
       for (const request of polled.steers ?? []) {
         const active = this.turns.get(`${request.intoProjectId}/${request.into}`);
-        if (this.paused || !active?.steer || active.takenBack || active.paused || !request.sessionKey
+        if (this.paused || !(active?.steer || active?.joins) || active.takenBack || active.paused || !request.sessionKey
             || request.sessionKey !== active.request.sessionKey || active.steered.has(request.id)) continue;
         active.steered.set(request.id, request);
-        const instruction = requestPrompt(request.projectId, request.id, true, false, undefined, !!active.native);
+        if (active.joins) { if (!this.turns.has(`${request.projectId}/${request.id}`)) start(request, active); continue; }
+        const instruction = requestPrompt(request.projectId, request.id, true);
         // The regular queue still owns this request until take_request succeeds.
         void Promise.resolve(active.steer(instruction)).catch(() => undefined);
       }
       let full = false;
       for (const request of polled.requests) {
-        if (this.upgrading || this.paused || (this.slots > 0 && this.turns.size >= this.slots)) break;
+        if (this.upgrading || this.paused || (this.slots > 0 && [...this.turns.values()].filter((turn) => !turn.into).length >= this.slots)) break;
         const tried = this.attempted.get(`${request.projectId}/${request.id}`);
         if (tried !== undefined) {
           // Its turn ended without taking it, and Research Loop was not reached then: it is told now, or the person
@@ -1484,12 +1450,8 @@ export class Listener {
         // A conversation is one line of talk: its next request waits for the turn it follows.
         const conversation = this.conversationOf(request);
         if (conversation && [...this.turns.values()].some((turn) => this.conversationOf(turn.request) === conversation)) continue;
-        if (!this.mayStart()) { full = true; break; }
-        const answer = this.answer(request).catch(() => undefined).finally(() => {
-          answers.delete(answer);
-          if (this.upgrading && answers.size === 0) this.wind();
-        });
-        answers.add(answer);
+        if (!this.mayStart(isChat(request))) { full = true; break; }
+        start(request);
       }
       // What waits could not be started: this session tried it already or it cannot be started at all (Research Loop
       // leaves it out once it knows), a turn that was taken back has not ended yet and still holds its place, or this
@@ -1517,6 +1479,7 @@ export class Listener {
     this.refuseAll('ended');
     clearTimeout(this.nudging);
     for (const controller of this.aborts) controller.abort();
+    this.chats.close(rest || handover);
     for (const child of this.children) child.kill('SIGINT');
     // What an answered turn left at work ends only when the person stops this computer, not when its CLI is closed.
     if (!rest && !handover) for (const child of this.left.keys()) child.kill('SIGINT');

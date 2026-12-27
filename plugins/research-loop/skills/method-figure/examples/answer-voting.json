@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "title": "Voting over answers",
+  "caption": "The question is made up.",
+  "panels": [
+    {
+      "kind": "flow",
+      "row": [
+        {
+          "title": "Question",
+          "text": "3 boxes of 5 apples, 2 eaten. How many are left?"
+        },
+        "→",
+        {
+          "box": "LLM",
+          "sub": "temperature 0.7",
+          "tone": "blue"
+        },
+        "→ $n=3$",
+        {
+          "col": [
+            {
+              "text": "15 − 2 = **13**",
+              "mark": "green"
+            },
+            {
+              "text": "8 − 2 = **6**",
+              "mark": "red"
+            },
+            {
+              "text": "15 − 2 = **13**",
+              "mark": "green"
+            }
+          ]
+        },
+        "→",
+        {
+          "bars": [
+            [
+              "13",
+              2
+            ],
+            [
+              "6",
+              1
+            ]
+          ],
+          "name": "Votes"
+        },
+        "→",
+        "13"
+      ]
+    }
+  ]
+}

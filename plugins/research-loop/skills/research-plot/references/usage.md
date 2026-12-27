@@ -60,28 +60,28 @@ The style applies to ordinary Matplotlib plots too: call `style_axes(ax, grid="y
 
 ## A figure for a Research Loop slide
 
-Draw a deck's figure inside `slide_context` with the deck's look, the layout slot it goes in, the deck's purpose and accent (the request names all four). The canvas is that slot's picture box at 96 px an inch, so the type in the figure is the type on the slide; do not change the figure size. Plot the series the slide's claim is about first: it takes `style.focus` (the accent), and each other series a hue of its own from `style.series`, none close to the accent. Never draw several series in shades of grey or of one colour: a legend and a print cannot tell them apart. Then record how it was made.
+Draw a deck's figure inside `slide_context` with the deck's template (its `preset`: `ledger` when none was named, `proof` for a paper talk), the layout slot it goes in and the deck's purpose. A deck without a template names a look and an accent instead. The canvas is that slot's picture box at 96 px an inch, so the type in the figure is the type on the slide; do not change the figure size. Plot the series the slide's claim is about first: it takes `style.focus` (the accent), and each other series a hue of its own from `style.series`, none close to the accent. Never draw several series in shades of grey or of one colour: a legend and a print cannot tell them apart. Then record how it was made.
 
 ```python
-with slide_context("vivid", slot="claim-figure", purpose="talk", accent="A25319") as style:
+with slide_context("ledger", slot="claim-figure", purpose="talk") as style:
     fig, ax = plt.subplots(layout="constrained")
     ax.plot(layers, per_layer, label="Per-layer budget")    # the claim's series: style.focus
     ax.plot(layers, uniform, label="Uniform budget")        # the next hue of style.series, not grey
     ax.set(xlabel="Layer", ylabel="Loss")
-    ax.grid(axis="y")                                       # in the look's rule colour
+    ax.grid(axis="y")                                       # in the template's rule colour
     ax.legend(loc="upper left")
     manifest = save_figure(fig, Path(sys.argv[2]) / "kv-loss", background=style.background)
 commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-made = figure_record(["results/kv.csv"], "figures/kv_loss.py", look="vivid", slot="claim-figure", commit=commit)
+made = figure_record(["results/kv.csv"], "figures/kv_loss.py", look="ledger", slot="claim-figure", commit=commit)
 ```
 
-Upload the PNG, then save it as a `plot` block with `made` (and a caption and alt text). If the deck's look changes later, the app says the figure was drawn for another look; draw it again rather than restyling the image.
+Upload the PNG, then save it as a `plot` block with `made` (and a caption and alt text). If the deck moves to another template, draw the figure again rather than restyling the image; the app says so when the look under it changed.
 
 ## Helper API
 
-- `slide_context(look, slot="claim-figure", purpose="talk", accent=None, font_paths=(), portable=True)`: a deck's look for one slide figure; yields a `SlideStyle`. `look` is notebook, lab, vivid, paper, stage or report; `slot` claim-figure, points-figure, figure, comparison or big-number; `purpose` talk, progress, memo or journal; `accent` one of the look's four (its first when omitted). Unknown names raise `ValueError` listing the possible ones. Axis names take the purpose's caption size and ticks and legends 2 pt less (never under 12). Faces are the plugin's Research Loop Sans or Serif (Latin) with an installed Korean face for Hangul; a warning says when none is installed. Settings and font registrations are restored on exit.
+- `slide_context(look, slot="claim-figure", purpose="talk", accent=None, font_paths=(), portable=True)`: a deck's style for one slide figure; yields a `SlideStyle`. `look` is the deck's template (folio, signal, margin, phase, ledger, field, vector, proof, atlas or focus) or, without one, its look (notebook, lab, vivid, paper, stage or report); `slot` claim-figure, points-figure, figure, comparison or big-number; `purpose` talk, progress, memo or journal; `accent` one of the look's four (its first when omitted). Unknown names raise `ValueError` listing the possible ones. Axis names take the purpose's caption size and ticks and legends 2 pt less (never under 12). Faces are the plugin's Research Loop Sans or Serif (Latin) with an installed Korean face for Hangul; a warning says when none is installed. Settings and font registrations are restored on exit.
 - `SlideStyle`: `background`, `strong`, `body`, `muted`, `axis`, `rule`, `focus` and `ramp` (colours as `#RRGGBB`; `ramp` only for ordered levels such as budgets), `series` (the colour cycle: the accent, then distinct hues), `categories` (the look's four accents, the chosen first: only for categories that are each worth stressing), `sequential` (a colour map from the ground to the accent, for heatmaps), `family`, `label_size`, `tick_size`, `figsize`.
-- `figure_record(data, code=None, *, look, slot, commit=None, tool=None, root=None)`: the plot block's `made`: 1–8 data files and the code, named relative to the repository (`root`, the working directory by default), each with its SHA-256; the commit (7–40 hex digits), the tool (this Matplotlib by default), look, slot and today's date. Absolute paths and paths that leave the repository raise `ValueError`; a missing file raises `FileNotFoundError`.
+- `figure_record(data, code=None, *, look, slot, commit=None, tool=None, root=None)`: the plot block's `made`: 1–8 data files and the code, named relative to the repository (`root`, the working directory by default), each with its SHA-256; the commit (7–40 hex digits), the tool (this Matplotlib by default), look, slot and today's date. For a template the record names the look it is built on. Absolute paths and paths that leave the repository raise `ValueError`; a missing file raises `FileNotFoundError`.
 
 - `style_context(font_paths=(), portable=True, profile="paper")`: temporary plotting defaults; yields the selected font family. `presentation` uses a 10.5 × 5.6 inch default canvas, 18 pt labels, 16 pt ticks/legends and stronger lines/markers. `paper` preserves existing defaults. Both restore settings on exit and keep the same data, axis and export limits. Prefer NanumSquare, otherwise an installed fallback. Optional local font paths are explicit inputs; no font download. Inspect Korean/math glyphs even if a fallback was selected. Custom font files should be trusted local assets.
 - `style_axes(ax, grid="y")`: quiet grid and axes, without altering values or scale limits. `grid` accepts `"x"`, `"y"`, or `None`.

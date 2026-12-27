@@ -416,8 +416,22 @@ class SlideTests(unittest.TestCase):
         with plot.slide_context("notebook", accent="A84B4B") as style:
             self.assertEqual(style.focus, "#A84B4B")
 
+    def test_a_template_dresses_the_figure_in_its_own_colours_and_box(self):
+        templates = self.looks["templates"]
+        self.assertEqual(list(templates), ["folio", "signal", "margin", "phase", "ledger", "field", "vector", "proof", "atlas", "focus"])
+        for name, colors in templates.items():
+            for purpose in ("talk", "progress", "memo", "journal"):
+                with self.subTest(template=name, purpose=purpose), plot.slide_context(name, slot="claim-figure", purpose=purpose) as style:
+                    box = colors["boxes"][purpose]["claim-figure"]
+                    self.assertEqual(style.figsize, (box["w"] / 96, box["h"] / 96))
+                    self.assertEqual((style.look, style.background, style.focus), (name, f"#{colors['background']}", f"#{colors['accents'][0]}"))
+                    self.assertEqual(style.series, tuple(f"#{color}" for color in colors["series"][colors["accents"][0]]))
+                    self.assertEqual(to_rgba(matplotlib.rcParams["axes.facecolor"]), to_rgba(style.background))
+        with plot.slide_context("ledger") as style:
+            self.assertEqual((style.background, style.focus, style.family), ("#FFFFFF", "#28594D", "Research Loop Sans"))
+
     def test_unknown_names_say_what_is_possible(self):
-        cases = [({"look": "neon"}, "notebook, lab, vivid, paper, stage, report"), ({"look": "vivid", "slot": "hero"}, "claim-figure, points-figure, figure, comparison, big-number"),
+        cases = [({"look": "neon"}, "folio, signal, margin, phase, ledger, field, vector, proof, atlas, focus, notebook, lab, vivid, paper, stage, report"), ({"look": "vivid", "slot": "hero"}, "claim-figure, points-figure, figure, comparison, big-number"),
                  ({"look": "vivid", "purpose": "keynote"}, "talk, progress, memo, journal"), ({"look": "vivid", "accent": "FFFFFF"}, "#2457D6")]
         for arguments, possible in cases:
             with self.subTest(arguments=arguments), self.assertRaisesRegex(ValueError, possible):
@@ -455,6 +469,8 @@ class SlideTests(unittest.TestCase):
             (root / "figures" / "kv.py").write_text("print('plot')\n", encoding="utf-8")
             (Path(temporary) / "secret.csv").write_text("x\n", encoding="utf-8")
             self.assertEqual(plot.figure_record(["results/kv.csv"], look="notebook", slot="figure", root=root)["look"], "notebook")
+            # A page keeps the look a template is built on.
+            self.assertEqual([plot.figure_record(["results/kv.csv"], look=name, slot="figure", root=root)["look"] for name in ("ledger", "signal", "proof")], ["report", "stage", "paper"])
             record = plot.figure_record(["results/kv.csv"], "figures/kv.py", look="vivid", slot="claim-figure", commit="ABC1234", root=root)
             self.assertEqual(list(record), ["data", "code", "commit", "tool", "look", "slot", "date"])
             self.assertEqual(record["data"], [{"name": "results/kv.csv", "sha256": hashlib.sha256(b"budget,loss\n10,4.2\n").hexdigest()}])

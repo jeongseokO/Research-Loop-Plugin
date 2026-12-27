@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "title": "Answering from an index",
+  "panels": [
+    {
+      "kind": "flow",
+      "col": [
+        {
+          "box": "Offline",
+          "dash": true,
+          "row": [
+            {
+              "docs": "Papers"
+            },
+            "→ split",
+            {
+              "box": "Encoder",
+              "id": "enc"
+            },
+            "→",
+            {
+              "store": "Index",
+              "id": "idx"
+            }
+          ]
+        },
+        {
+          "box": "Per question",
+          "dash": true,
+          "row": [
+            {
+              "text": "Which drug inhibits BRAF?"
+            },
+            "→",
+            {
+              "box": "Search",
+              "id": "s"
+            },
+            "→ top 2",
+            {
+              "col": [
+                {
+                  "text": "Vemurafenib binds …"
+                },
+                {
+                  "text": "BRAF V600E is …"
+                }
+              ]
+            },
+            "→",
+            {
+              "box": "LLM",
+              "tone": "blue"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "idx",
+          "to": "s"
+        }
+      ]
+    }
+  ]
+}

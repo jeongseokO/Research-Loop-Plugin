@@ -25,10 +25,10 @@ Either way, open `/mcp` once, choose `plugin:research-loop:research` and sign in
 | --- | --- |
 | `/research-loop:brief` | Where a project stands: its current answer, your work, reviews and questions waiting for you. Reads only. |
 | `/research-loop:record` | Records the experiment you just ran in this repository: runs, settings, results table and bottom line, with the values from your result files. |
-| `/research-loop:explain` | Reads a method in your code and draws it step by step on its method page. |
+| `/research-loop:explain` | Reads a method in your code and draws it as a paper figure on its method page. |
 | `/research-loop:task` | Takes one AI request your team queued for this connection and carries it to review. |
 
-The `research-plot` and `method-figure` skills draw charts and method diagrams as image files on your computer, in Python, when a page's own table chart or diagram is not enough.
+The `research-plot` and `method-figure` skills make charts and method figures as image files on your computer when a page's own table chart or figure is not enough.
 
 Use [Research Loop](skills/research-loop/SKILL.md) for project records, [method figures](skills/method-figure/SKILL.md) for mechanisms and [plots](skills/research-plot/SKILL.md) for measured data. The skills below cover research decisions, writing, talks, boards and schedules.
 

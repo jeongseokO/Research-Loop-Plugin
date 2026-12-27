@@ -25,7 +25,7 @@ Example row (invented): "B beats A on recall" | recall@10, 3 seeds each | +2.3 p
 
 ## In Research Loop
 
-record_result_meaning for the question the result answers. On the analysis page the verdict goes under 알게 된 것 and the threats under 남은 의문. A claim's status changes only when the person decides.
+record_result_meaning for the question the result answers. On the analysis page the verdict goes under 알게 된 것 and the threats under 뜻과 한계. A claim's status changes only when the person decides.
 
 ## Limits
 

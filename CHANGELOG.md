@@ -2,6 +2,25 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.13.0 — 2026-12-27
+
+Check whether Live is connected, open a step-by-step guide for your computer, and copy a prompt that checks the installed plugin and running listener separately. Drag sidebar items to either side of the workspace. Review pending decisions together without approving changes, select a single listener for model settings, and export editable charts to PowerPoint.
+
+- AI 연결에서 Live 상태와 다음 조치를 확인합니다. 같은 이름의 수신기는 구분하고 같은 수신기는 한 번만 표시합니다.
+- 주제별 연결 안내에서 오래된 Node 환경을 점검하고 실제 작업 서버에 보낼 요청을 복사합니다.
+- 사이드바 자료를 왼쪽이나 오른쪽에 끌어 엽니다. 알림에서 미확인 항목을 한 번에 읽음으로 표시해도 개별 결정은 남습니다.
+- 발표의 차트와 수식을 고치고 편집 가능한 차트를 PPTX로 내보냅니다. 도해의 일부를 선택하고, 제안의 원문이 바뀌면 다시 요청합니다.
+
+## 2.12.0 — 2026-12-27
+
+Find answers across pages and past conversations, follow an AI's progress as it works, and respond to questions from the notifications tab. Research reports open with their findings and link back to evidence. Browse folders in the library, explore figures one step at a time, and pick up unsent text when you reopen a conversation.
+
+- 홈과 일지에서 달라진 답을 확인하고, 알림 탭에서 팀원과 AI의 질문에 답할 수 있습니다.
+- 라이브러리의 폴더를 펼쳐 자료를 찾거나 본문과 지난 대화를 함께 검색합니다. AI가 찾은 자료의 폴더도 확인할 수 있습니다.
+- 보고서의 근거와 용어 풀이를 열고 본문 옆에서 메모를 주고받습니다. 도해의 세부 구조를 살펴보고 원래 층으로 돌아갈 수 있습니다.
+- AI 답변과 작업 과정을 실시간으로 읽고, 보내지 않은 질문은 같은 기기에서 다시 이어 씁니다. 첨부 파일은 초안에 저장하지 않습니다.
+- 옆 창에서 문서를 저장해도 설정에 입력한 내용이 남습니다. 발표 자료는 선택한 양식으로 시작합니다.
+
 ## 2.11.0 — 2026-12-25
 
 Explore large Spaces by topic, compare two excerpts side by side, and open their sources. Presentation mode centers each item as you advance. Draw arrows, rectangles and ellipses, then attach visible pen strokes to a chat for an AI sketch proposal. Agents now receive guidance to include a preview of the Space they saved.
