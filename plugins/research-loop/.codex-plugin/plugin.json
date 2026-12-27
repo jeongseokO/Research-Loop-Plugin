@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.13.0",
+  "version": "2.13.1",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Check whether Live is connected, open a step-by-step guide for your computer, and copy a prompt that checks the installed plugin and running listener separately. Drag sidebar items to either side of the workspace. Review pending decisions together without approving changes, select a single listener for model settings, and export editable charts to PowerPoint.",
+        "release_notes": "Choose from 128 project icons in eight categories, each available in hand-drawn or clean lines. Reading notifications or project replies updates the app badge when the unread count reaches your device. Live uses polite Korean without guessing your title. The workspace loads editing tools and calendar views on demand, reuses one read of your projects for notifications and checks model, effort and permission changes consistently in both layouts.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

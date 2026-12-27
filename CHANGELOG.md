@@ -2,6 +2,17 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.13.1 — 2026-12-28
+
+Choose from 128 project icons in eight categories, each available in hand-drawn or clean lines. Reading notifications or project replies updates the app badge when the unread count reaches your device. Live uses polite Korean without guessing your title. The workspace loads editing tools and calendar views on demand, reuses one read of your projects for notifications and checks model, effort and permission changes consistently in both layouts.
+
+- 프로젝트 아이콘을 30개에서 128개로 늘렸습니다. 여덟 가지 주제별로 고르고 설정 → 테마 → 아이콘 스타일에서 손그림과 깔끔한 선을 바꿀 수 있습니다. 색상, 두 글자와 이모지도 그대로 씁니다.
+- 알림이나 프로젝트 대화의 답변을 읽으면 읽지 않은 알림 수를 받아 기기 아이콘에 바로 반영합니다.
+- Live가 존댓말로 답할 때 사용자의 직함을 짐작하지 않도록 안내합니다.
+- 프로젝트 홈에서는 일정과 연구 일지, 문서 편집 도구를 처음 열 때 불러옵니다. 새 노트의 제목은 바로 쓸 수 있습니다.
+- 알림의 정할 것과 소식, 토론을 같은 자료 목록에서 만들고 대화별 AI 이름 조회를 줄였습니다.
+- 프로젝트 탭과 기존 화면에서 AI 모델과 추론 강도, 작업 권한을 저장할 때 현재 연결에서 지원하는지 다시 확인합니다.
+
 ## 2.13.0 — 2026-12-27
 
 Check whether Live is connected, open a step-by-step guide for your computer, and copy a prompt that checks the installed plugin and running listener separately. Drag sidebar items to either side of the workspace. Review pending decisions together without approving changes, select a single listener for model settings, and export editable charts to PowerPoint.
