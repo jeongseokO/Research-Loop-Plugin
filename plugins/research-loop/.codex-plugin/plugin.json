@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.14.0",
+  "version": "2.15.0",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Review research choices beside the original AI reply or in Notifications. See the reason, pick an alternative or write your own, then send changes to the original agent. Experiments, analyses and tasks now link to code, runs and verification details. Routine test changes no longer ask for a decision on their own. Live shows a continuous four-line animation while it summarizes earlier messages.",
+        "release_notes": "Choose a previous chat from the same project and attach its saved questions and completed replies as a text file. The copy excludes drafts and original attachments. Follow-up questions now send correctly below research decisions. Open evidence beside a conclusion, restore a source from the trash, and review related page changes together while deciding each one separately. Create tables from existing pages or custom columns, resume reading a paper, and open recent evidence from Reports.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

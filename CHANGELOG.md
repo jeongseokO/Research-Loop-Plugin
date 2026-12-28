@@ -2,6 +2,17 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.15.0 — 2026-12-28
+
+Choose a previous chat from the same project and attach its saved questions and completed replies as a text file. The copy excludes drafts and original attachments. Follow-up questions now send correctly below research decisions. Open evidence beside a conclusion, restore a source from the trash, and review related page changes together while deciding each one separately. Create tables from existing pages or custom columns, resume reading a paper, and open recent evidence from Reports.
+
+- 대화 입력창의 클립에서 ‘다른 대화 첨부’를 누르고 같은 프로젝트의 내 대화를 고릅니다. 불러온 질문과 완료된 답변을 텍스트 파일로 보냅니다. 초안과 원래 첨부 파일은 제외합니다.
+- 연구 판단 아래에서 Enter로 후속 질문을 보내면 질문 입력칸만 비워집니다. 직접 쓰던 변경 요청은 남습니다.
+- ‘원본과 대조’에서 근거를 옆에 열거나 연결하고 휴지통에 있는 원본을 복원합니다. 리포트에서는 접힌 연구 질문에서도 최근 근거를 바로 엽니다.
+- 같은 페이지에 대한 관련 변경 요청은 알림 한 줄에 모아 보고, 승인과 거절은 요청마다 따로 합니다.
+- ‘표 만들기’에서 기존 페이지를 모으거나 직접 열을 정합니다. 기존 페이지의 위치는 그대로입니다.
+- 논문을 읽던 자리에서 이어 읽습니다. 원문 메모는 문헌 페이지 메모와 구분하고 알림에서 해당 구절로 돌아갑니다.
+
 ## 2.14.0 — 2026-12-28
 
 Review research choices beside the original AI reply or in Notifications. See the reason, pick an alternative or write your own, then send changes to the original agent. Experiments, analyses and tasks now link to code, runs and verification details. Routine test changes no longer ask for a decision on their own. Live shows a continuous four-line animation while it summarizes earlier messages.
