@@ -274,65 +274,90 @@ If a key was exposed or you no longer use a connection, select the AI’s name i
 
 ## 8. Updates and staying signed in
 
-**Update through the app where you installed the plugin.** Research Loop lets the AI client read your research. On a computer that receives requests from the website, check Research Loop Live too. The website and plugins may ship at different times. Updating a plugin leaves the server’s Node version unchanged.
+**Check just the client that receives website requests on your work computer.** Over SSH, use the same server and account. Research Loop reads your projects. Research Loop Live receives requests from the website. Check both installed versions and the version of Live actually running.
+
+**Find the public versions.** All three clients use the `codex/public-release` branch of the [public repository](https://github.com/jeongseokO/Research-Loop-Plugin/tree/codex/public-release). Read `version` in both files for your client at the latest commit. The website version and local cache can differ.
+
+- **Codex** · `plugins/research-loop/.codex-plugin/plugin.json`, `plugins/research-loop-live/.codex-plugin/plugin.json`
+- **Claude Code** · `plugins/research-loop/.claude-plugin/plugin.json`, `plugins/research-loop-live/.claude-plugin/plugin.json`
+- **Gemini CLI** · `gemini-extension.json`, `plugins/research-loop-live/gemini/gemini-extension.json`
+
+**Check the installed versions.** Start with the list for your client below. Update an installed item only when its public version is newer. Keep the client and listener running during active work. The `env` prefix skips shell aliases. In Windows PowerShell, omit `env` and use the actual executable.
 
 ### Codex
 
-1. On the computer running Codex, check the installed plugins. This command only lists plugins.
-
 ```sh
-codex plugin list
+env codex --version
+env codex plugin list
 ```
 
-2. Finish your work, quit Codex completely and reopen it. Codex checks the marketplace on startup. In VS Code, reload the window.
-3. Check Research Loop in `/plugins`. If you use Live, review and approve changed hooks in `/hooks`.
-
-> **Check** In `/plugins`, check the installed versions of Research Loop and Research Loop Live separately. Both may already be the latest public releases even if the website has a higher version number.
-
-Checking the connection or running `live.mjs` manually from the website leaves the listener that Codex starts automatically unchanged. **Listening** means a listener recently checked for requests. It doesn’t tell you which version is running. In section 9, send a short question and check for a reply.
+1. In `/plugins`, check the installed versions of Research Loop and Research Loop Live. For a Git marketplace installation, finish your work, quit Codex completely and reopen it. Codex checks for updates on startup. In VS Code, reload the window.
+2. Verify the versions in `/plugins`, review and approve changed Live hooks in `/hooks` and start a new conversation.
 
 ### Claude Code
 
-**If you installed from the terminal**, enable automatic updates once in a conversation under `/plugin` → Marketplaces → research-loop → Enable auto-update. To update now, run both lines in order in your terminal.
-
 ```sh
-claude plugin marketplace update research-loop
-claude plugin update research-loop@research-loop
+env claude --version
+env claude plugin list
+env claude plugin marketplace list
 ```
 
-If you also installed Live, run this next.
+**If you installed through your Claude account**, update in the Claude app below and reopen Claude Code. Avoid installing another copy from the terminal.
+
+**If you installed from the terminal**, check both plugin versions and installation scopes in `/plugin`. When a newer release is available, refresh this marketplace first.
 
 ```sh
-claude plugin update research-loop-live@research-loop
+env claude plugin marketplace update research-loop
 ```
 
-**If you installed through your Claude account**, follow the Claude app steps below and reopen Claude Code. You can skip installing a second copy from the terminal.
+Check the installed list again. Run only the command for each outdated plugin in its existing scope.
 
-> **Check** Reopen Claude Code and look for the installed version in `/plugin`. You can also check in the terminal with this command.
+**Research Loop**
 
 ```sh
-claude plugin list
+env claude plugin update research-loop@research-loop
 ```
+
+**Research Loop Live**
+
+```sh
+env claude plugin update research-loop-live@research-loop
+```
+
+> **Check** Verify both versions in `/plugin`. The existing listener may still be running after `/reload-plugins`. Once work finishes, start a new interactive Claude Code session on the same server to trigger the Live startup hook.
+
+For future automatic updates, turn on `/plugin` → Marketplaces → research-loop → Enable auto-update. [Claude Code update instructions](https://code.claude.com/docs/en/plugins/install#update-plugins-now)
 
 ### Claude apps
 
-Under **Customize → Plugins**, open the marketplace where you installed Research Loop and press **Update**. An open conversation may retain the previous guidance.
+Under **Customize → Plugins**, open the marketplace where you installed Research Loop and press **Update**. Updates in a web or mobile app leave a separately installed Claude Code listener on an SSH server unchanged.
 
 > **Check** Ask about your Research Loop projects in a new conversation and look for the project you were using.
 
 ### Gemini CLI
 
-Run this on the computer where you installed the extension, then reopen Gemini CLI.
-
 ```sh
-gemini extensions update research-loop
+env gemini --version
+env gemini extensions list
 ```
 
-> **Check** In a new conversation, ask which Research Loop account is connected and which projects you can access.
+**Check the base extension first.** Research Loop from section 4 contains the Live scripts and the source for the Live extension. If the base extension is outdated, update it first.
+
+```sh
+env gemini extensions update research-loop
+```
+
+**Check Live separately.** Section 9 installs a copy from a folder inside the base extension. If the source is current but the installed copy is older, update the copy below. Skip this step for an `extensions link` installation, which follows its source directly.
+
+```sh
+env gemini extensions update research-loop-live
+```
+
+> **Check** Run `env gemini extensions list` again to verify both installed versions. Review any hook or permission changes yourself. If a version stays behind, check the source path and whether your CLI supports updating it. Reopen Gemini CLI when work finishes. [Gemini CLI extension instructions](https://geminicli.com/docs/extensions/reference/)
 
 ### Stay signed in
 
-- Keep the plugin installed during updates. Reinstalling may require signing in again. A local installation of `research-loop@personal` does not update automatically. Move it to a marketplace installation once.
+- Keep the plugin installed during updates. Reinstalling may require signing in again. A local installation of `research-loop@personal` does not update automatically. Check its original source.
 - Signing out of the website keeps AI connections active. If you changed your password or deleted a connection, sign in again on the affected computer.
 - When approving access again, choose the existing AI under **Connect as** to keep its name and project permissions. **New AI** creates another connection.
 
@@ -340,11 +365,11 @@ gemini extensions update research-loop
 
 **Start on the computer with your research files.** If you work over SSH, sign in to that server under your usual account. First check that Claude Code, Codex or Gemini CLI can see your project. If you work only in the AI client, you can stop here.
 
-**To ask Codex to check your setup**, choose **Settings → AI connections → Update Live and check the connection → Copy request for AI** on the website. Paste the request into a conversation in Codex on the computer or server where you work.
+**To ask an AI to check your setup**, open **Settings → AI connections → Update Live and check the connection**, choose your client and press **Copy request for AI**. Paste it into that CLI on your work computer. With automatic detection, the request asks the AI to check only the current CLI and to ask first if the host is unclear.
 
 ### Install the listener
 
-Run `node -v` in your terminal. Live requires Node 18 or later. For an older version, skip to **Diagnose in the terminal** below. If Live is already installed, go to **Reopen your AI client**.
+Run `node -v` in your terminal. Live requires Node 18 or later. [Gemini CLI](https://geminicli.com/docs/get-started/installation/) requires Node 20 or later. For an older version, skip to **Diagnose in the terminal** below. If Live is already installed, check versions in section 8 and go to **Reopen your AI client**.
 
 **Codex** users can install Research Loop Live from `/plugins` in a conversation or run these commands in the terminal.
 
@@ -407,22 +432,16 @@ To keep receiving requests after closing your terminal, open **Settings → AI c
 
 ### Diagnose in the terminal
 
-**For Codex on a Linux server**, run both lines in Bash on the server where you work. `type -P codex` skips shell aliases and looks for the executable on `PATH`. If it prints nothing or shows the wrong file, see **Can’t find Codex?** in section 10.
+**In Bash on your Linux server**, check `node -v`. Run one of `type -P codex`, `type -P claude` or `type -P gemini` for your client to bypass aliases and find its executable on `PATH`. If it prints nothing or shows the wrong file, check again in a terminal where you can run that client.
 
-```sh
-node -v
-type -P codex
-```
-
-**For an older Node version**, run `command -v nvm` and `command -v npx` to see which tools you have. If nvm is available, switch versions below and reopen Codex from the same terminal. If you have only npx, go to **Listen temporarily with npx**.
+**For an older Node version**, run `command -v nvm` and `command -v npx` to see which tools you have. If nvm is available, switch versions below and reopen your AI client from the same terminal. If you have only npx, go to **Listen temporarily with npx**.
 
 ```sh
 nvm install 22 && nvm use 22
 node -v
-type -P codex
 ```
 
-**For Node 18 or later**, choose one diagnostic command. `check` verifies CLI sign-in, the Research Loop connection, opening a session and waiting for a request, then exits. In Windows PowerShell, use `curl.exe` in place of `curl`.
+**Once your Node version meets the requirements**, choose one diagnostic command. `check` verifies CLI sign-in, the Research Loop connection, opening a session and waiting for a request, then exits. In Windows PowerShell, use `curl.exe` in place of `curl`.
 
 **Codex**
 
@@ -430,10 +449,16 @@ type -P codex
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check codex
 ```
 
-**Claude Code** users can run this as shown. For **Gemini CLI**, replace the last word `claude` with `gemini`.
+**Claude Code**
 
 ```sh
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check claude
+```
+
+**Gemini CLI**
+
+```sh
+curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check gemini
 ```
 
 > **Check** Look for `Everything works. Run it without check to listen.` If a step failed, start with the first failure in section 10.
@@ -446,47 +471,91 @@ curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - chec
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - codex
 ```
 
-**Claude Code** users can run this as shown. For **Gemini CLI**, change the last word.
+**Claude Code**
 
 ```sh
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - claude
+```
+
+**Gemini CLI**
+
+```sh
+curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - gemini
 ```
 
 If your CLI uses an API key, listening is disabled by default. To run it manually and accept API charges, add `--allow-api` after the AI name in both the diagnostic and listener commands.
 
 ### Listen temporarily with npx
 
-Use this exercise to test Codex on a server with **an older Node, npx and no nvm**. Each command uses Node 22 for its own duration. The first run may download a package.
+On a server with **an older Node, npx and no nvm**, test the client you use. Each command uses Node 22 for its own duration. The first run may download a package.
 
-**First, check the executable path.**
+**First, check the temporary Node version.**
 
 ```sh
-npx -p node@22 -c 'node -v && command -v codex'
+npx -p node@22 -c 'node -v'
 ```
 
-If the version begins with `v22` and the path points to your usual Codex executable, **run the diagnostic**.
+If the version begins with `v22`, **run only your client’s diagnostic**.
+
+**Codex**
 
 ```sh
 npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check codex'
 ```
 
+**Claude Code**
+
+```sh
+npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check claude'
+```
+
+**Gemini CLI**
+
+```sh
+npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check gemini'
+```
+
 > **Check** When you see `Everything works. Run it without check to listen.` and the prompt returns, the diagnostic has finished. This command does not keep listening.
 
-**Now start the listener.** Skip this command if the same AI on this computer is already listening.
+**Start a temporary listener only if needed.** Skip this command if the same AI on this computer is already listening.
+
+**Codex**
 
 ```sh
 npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - codex'
 ```
 
+**Claude Code**
+
+```sh
+npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - claude'
+```
+
+**Gemini CLI**
+
+```sh
+npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - gemini'
+```
+
 > **Check** When you see `Listening.` leave this terminal open. Follow **Select the listening AI** on the website to verify a reply. Press Ctrl+C to stop.
 
-**To switch to automatic listening**, see **Getting a Node error?** in section 10. npx leaves the environment that starts Codex unchanged.
+**To switch to automatic listening**, see **Getting a Node error?** in section 10. npx leaves the environment that starts your AI client unchanged.
 
 ### Check listener activity
 
 The website conversation shows recent activity. A percentage appears only when the AI reports progress. With default settings, work continues past 30 minutes. Cancelling a request on the website stops its answer within a few seconds.
 
 The listener keeps messages out of open CLI conversations. Check `live-codex.log`, `live-claude.log` or `live-gemini.log` in the plugin data folder. For Claude Code, look in `~/.claude/plugins/data/research-loop-live-research-loop/`. For Gemini CLI, look in `~/.research-loop/live/`.
+
+**Check the running version.** Diagnosing or manually listening with the website’s `live.mjs` leaves the automatic listener unchanged. **Listening** means a listener recently checked for requests. Verify the version on the computer running it.
+
+| Client | Automatic listener under your account | Lock in its data folder |
+| --- | --- | --- |
+| Codex | `live-auto.mjs run codex` | `live-codex.lock` |
+| Claude Code | `live-auto.mjs run claude` | `live-claude.lock` |
+| Gemini CLI | `live-auto.mjs run gemini` | `live-gemini.lock` |
+
+Read `version` only if the process and lock agree on the PID and, on Linux, the PID namespace, and the lock was refreshed within 90 seconds. Otherwise report **unverified**. Keep raw lock contents, paths and credentials private. Let the current listener finish any work in progress before checking again.
 
 ## 10. When it doesn't connect
 
@@ -544,19 +613,14 @@ When the default Node is too old, the startup hook checks for compatible version
 
 ### Can’t find Codex?
 
-The listener does not inherit shell aliases or functions. In Bash on the Linux server, check the path with `type -P codex`. If it shows nothing or picks another file, put the directory containing the intended executable first on `PATH` and check in the same terminal.
+The listener does not inherit shell aliases or functions. Check your client’s path with the Bash command in section 9. If it shows nothing or picks another file, put the directory containing the intended executable first on `PATH` and check that client’s version and installed list in section 8.
 
-```sh
-env codex --version
-env codex plugin list
-```
-
-> **Check** When the Codex version and plugin list appear without an alias, repeat the diagnostic in section 9.
+> **Check** Once you can see the client version and installed list without an alias, repeat the diagnostic in section 9.
 
 ### Did the check pass but no reply arrive?
 
 - **The command exited after the diagnostic** · That’s expected. Reopen the AI client or run one manual listener command in section 9. Avoid starting duplicate listeners.
-- **No Listening status** · Check approvals in Codex `/hooks` and inspect the listener log. For an MCP authentication error, sign back in to Research Loop in the AI client on the same computer.
+- **No Listening status** · Check your client’s Live installation in section 8. Check `/hooks` in Codex, `/plugin` in Claude Code or `env gemini extensions list` in Gemini CLI to verify it’s enabled. Compare against the listener log in section 9. For an MCP authentication error, sign back in to Research Loop in the AI client on the same computer.
 - **Not connected under a request** · Press the name in the composer and choose a listening AI. To keep the original AI, press ⓘ and install Live where that AI runs.
 
 > **Check** Send a short question in a new conversation on the website and look for the reply there.

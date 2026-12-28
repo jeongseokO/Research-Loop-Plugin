@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.15.0",
+  "version": "2.16.0",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Choose a previous chat from the same project and attach its saved questions and completed replies as a text file. The copy excludes drafts and original attachments. Follow-up questions now send correctly below research decisions. Open evidence beside a conclusion, restore a source from the trash, and review related page changes together while deciding each one separately. Create tables from existing pages or custom columns, resume reading a paper, and open recent evidence from Reports.",
+        "release_notes": "Build a presentation in Space or open a saved deck. Each slide appears on the board in order. Teammates can follow the presenter, leave notes on individual slides, and link or create research pages alongside them. While an agent is answering in the web app, Enter queues a follow-up. Use Ctrl+Enter or Command+Enter to steer the current answer when supported. Live now resumes long Codex conversations without requesting a full transcript and recovers from a stalled reopen before sending the next question. Copy update steps for your own CLI. Gemini Live hooks now have ten seconds to run.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

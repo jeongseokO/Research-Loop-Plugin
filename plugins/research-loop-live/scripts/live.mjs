@@ -614,7 +614,7 @@ export class Listener {
     return new Promise((resolve) => {
       const all = [...this.binArgs, ...args];
       const launch = (viaShell) => {
-        let stdout = '', stderr = '', line = '', timedOut = false, settled = false, heard = 0, hard, harder, last;
+        let stdout = '', stderr = '', line = '', timedOut = false, settled = false, heard = 0, hard, harder, last, opening;
         let child;
         const options = { cwd: cwd ?? this.folder(), env: this.env, windowsHide: true };
         try {
@@ -627,7 +627,7 @@ export class Listener {
         const finish = (result) => {
           if (settled) return;
           settled = true;
-          clearTimeout(timer); clearTimeout(hard); clearTimeout(harder); clearTimeout(last);
+          clearTimeout(timer); clearTimeout(opening); clearTimeout(hard); clearTimeout(harder); clearTimeout(last);
           this.children.delete(child);
           resolve(result);
         };
@@ -638,7 +638,13 @@ export class Listener {
           hard = setTimeout(() => child.kill('SIGTERM'), this.killGraceMs);
           harder = setTimeout(() => child.kill('SIGKILL'), this.killGraceMs * 3);
         };
-        const timer = timeoutMs > 0 ? setTimeout(() => { timedOut = true; interrupt(); }, timeoutMs) : undefined;
+        const expire = () => { timedOut = true; interrupt(); };
+        const timer = timeoutMs > 0 ? setTimeout(expire, timeoutMs) : undefined;
+        // Bound only the Codex handshake. Once the thread is ready a turn may run for hours.
+        const waitForThread = () => {
+          opening = setTimeout(expire, Math.min(this.chatOpenMs, 30_000));
+          return () => { clearTimeout(opening); return !timedOut && !settled; };
+        };
         onStart?.(interrupt);
         const keep = (text, chunk) => { const next = text + chunk; return next.length > 2 * MAX_OUTPUT ? next.slice(-MAX_OUTPUT) : next; };
         child.stdout?.setEncoding('utf8');
@@ -647,15 +653,19 @@ export class Listener {
           heard++;
           stdout = keep(stdout, chunk);
           if (!onLine && !talk) return;
-          const lines = (line + chunk).split('\n');
-          // A line too long to be a step is let go: what is left of it reads as nothing.
-          line = lines.pop().slice(0, MAX_OUTPUT);
-          for (const whole of lines) { onLine?.(whole); void talk?.line(whole); }
+          // Never splice the beginning and end of an oversized JSON message into a new one.
+          const parts = chunk.split('\n');
+          for (const [index, part] of parts.entries()) {
+            if (line !== null) line = line.length + part.length <= MAX_OUTPUT ? line + part : null;
+            if (index === parts.length - 1) break;
+            if (line !== null) { onLine?.(line); void talk?.line(line); }
+            line = '';
+          }
         });
         child.stderr?.on('data', (chunk) => { heard++; stderr = keep(stderr, chunk); });
         child.on('error', (error) => {
           // On Windows a CLI installed by npm is a .cmd shim, which only a shell starts.
-          if (error?.code === 'ENOENT' && process.platform === 'win32' && !viaShell && !settled) { settled = true; clearTimeout(timer); this.children.delete(child); launch(true); return; }
+          if (error?.code === 'ENOENT' && process.platform === 'win32' && !viaShell && !settled) { settled = true; clearTimeout(timer); clearTimeout(opening); this.children.delete(child); launch(true); return; }
           finish({ code: 127, stdout, stderr: String(error?.message ?? error), timedOut, missing: error?.code === 'ENOENT' });
         });
         // What is left goes on: its output is still taken, and thrown away, so it never blocks.
@@ -688,7 +698,7 @@ export class Listener {
         });
         child.stdin?.on('error', () => undefined);
         // A turn that talks keeps its input open until it is done; anything else is handed its input and the end of it.
-        if (talk) void talk.start({ write: (text) => { if (!settled && child.stdin?.writable) child.stdin.write(text); }, end: () => { child.stdin?.end(); onDone?.(leave); } });
+        if (talk) void talk.start({ waitForThread, write: (text) => { if (!settled && !timedOut && child.stdin?.writable) child.stdin.write(text); }, end: () => { child.stdin?.end(); onDone?.(leave); } });
         else child.stdin?.end(input ?? '');
       };
       launch(false);

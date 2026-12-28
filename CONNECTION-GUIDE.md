@@ -274,65 +274,90 @@ AI 앱에서 새 대화를 여세요. “논문 읽기 프로젝트의 최근 �
 
 ## 8. 업데이트와 로그인 유지
 
-**설치한 앱에서 업데이트하세요.** AI 앱에서 연구 자료를 읽는 데는 Research Loop가 필요합니다. 웹에서 보낸 요청을 받는 컴퓨터에서는 Research Loop Live도 확인하세요. 웹과 플러그인의 공개 시점은 다를 수 있습니다. 플러그인을 갱신해도 서버의 Node 버전은 그대로입니다.
+**웹 요청을 받을 컴퓨터에서, 평소 쓰는 AI 한 곳만 확인하세요.** SSH로 작업하면 같은 서버와 계정에서 진행하세요. Research Loop는 프로젝트를 읽고, Research Loop Live는 웹에서 보낸 요청을 받습니다. 두 설치 버전과 실제로 실행 중인 Live 버전을 따로 확인하세요.
+
+**공개 버전 확인** · [공개 저장소](https://github.com/jeongseokO/Research-Loop-Plugin/tree/codex/public-release)의 `codex/public-release`는 세 앱이 함께 쓰는 브랜치입니다. 최신 커밋에서 사용할 앱의 아래 두 파일을 열고 `version`을 확인하세요. 웹 버전이나 로컬 캐시로 추정하지 마세요.
+
+- **Codex** · `plugins/research-loop/.codex-plugin/plugin.json`, `plugins/research-loop-live/.codex-plugin/plugin.json`
+- **Claude Code** · `plugins/research-loop/.claude-plugin/plugin.json`, `plugins/research-loop-live/.claude-plugin/plugin.json`
+- **Gemini CLI** · `gemini-extension.json`, `plugins/research-loop-live/gemini/gemini-extension.json`
+
+**설치 버전 확인** · 아래에서 해당 앱의 목록을 먼저 보세요. 공개 버전이 더 높은 설치본만 갱신하세요. 작업 중에는 앱이나 수신기를 종료하지 마세요. 아래 명령의 `env`는 셸 별칭을 건너뜁니다. Windows PowerShell에서는 `env`를 빼고 실제 실행 파일을 쓰세요.
 
 ### Codex
 
-1. Codex를 쓰는 컴퓨터에서 설치된 플러그인을 확인하세요. 아래 명령은 목록만 보여 줍니다.
-
 ```sh
-codex plugin list
+env codex --version
+env codex plugin list
 ```
 
-2. 작업을 마치면 Codex를 완전히 닫았다가 다시 여세요. 시작할 때 마켓플레이스를 확인합니다. VS Code에서는 창을 새로고침하세요.
-3. `/plugins`에서 Research Loop를 확인하세요. Live도 쓴다면 `/hooks`에서 바뀐 훅을 검토하고 허용하세요.
-
-> **확인** `/plugins`에서 Research Loop와 Research Loop Live의 설치 버전을 각각 확인하세요. 웹 버전이 더 높아도 두 플러그인은 이미 공개된 최신 버전일 수 있습니다.
-
-웹의 `live.mjs`로 연결을 검사하거나 수동으로 실행해도 Codex가 자동으로 시작하는 수신기는 바뀌지 않습니다. **듣는 중**은 수신기가 최근에 새 요청이 있는지 확인했다는 뜻입니다. 실행 버전은 이 표시만으로 알 수 없습니다. 9장에서 짧은 질문을 보내 답이 오는지 확인하세요.
+1. `/plugins`에서 Research Loop와 Research Loop Live의 설치 버전을 확인하세요. Git 마켓플레이스에서 설치했다면 작업을 마친 뒤 Codex를 완전히 닫았다가 다시 여세요. 시작할 때 업데이트를 확인합니다. VS Code에서는 창을 새로고침하세요.
+2. `/plugins`에서 바뀐 버전을 확인하고 `/hooks`에서 변경된 Live 훅을 검토하고 허용하세요. 새 대화를 시작하세요.
 
 ### Claude Code
 
-**터미널에서 설치했다면** 대화창의 `/plugin` → Marketplaces → research-loop → Enable auto-update를 한 번 켜세요. 지금 갱신하려면 터미널에서 다음 두 줄을 차례로 실행하세요.
-
 ```sh
-claude plugin marketplace update research-loop
-claude plugin update research-loop@research-loop
+env claude --version
+env claude plugin list
+env claude plugin marketplace list
 ```
 
-Live도 설치했다면 이어서 실행하세요.
+**Claude 계정으로 설치했다면** 아래 Claude 앱에서 갱신한 뒤 Claude Code를 다시 여세요. 터미널에 같은 플러그인을 중복 설치하지 마세요.
+
+**터미널에서 설치했다면** `/plugin`에서 두 플러그인의 버전과 설치 범위를 확인하세요. 새 공개 버전이 있으면 먼저 해당 마켓플레이스를 갱신하세요.
 
 ```sh
-claude plugin update research-loop-live@research-loop
+env claude plugin marketplace update research-loop
 ```
 
-**Claude 계정으로 설치했다면** 아래 Claude 앱에서 업데이트한 뒤 Claude Code를 다시 여세요. 터미널에 같은 플러그인을 추가할 필요가 없습니다.
+설치 목록을 다시 확인하세요. 아직 이전 버전인 항목만 기존 범위에서 한 줄씩 갱신하세요.
 
-> **확인** Claude Code를 다시 열고 `/plugin`에서 설치된 버전을 보세요. 터미널에서는 아래 명령으로 확인할 수 있습니다.
+**Research Loop**
 
 ```sh
-claude plugin list
+env claude plugin update research-loop@research-loop
 ```
+
+**Research Loop Live**
+
+```sh
+env claude plugin update research-loop-live@research-loop
+```
+
+> **확인** `/plugin`에서 두 버전을 확인하세요. `/reload-plugins`로 플러그인을 다시 불러와도 수신기는 이미 실행 중일 수 있습니다. 작업을 마치면 같은 서버에서 새 Claude Code 대화형 세션을 열어 Live 시작 훅을 실행하세요.
+
+다음부터 자동으로 받으려면 `/plugin` → Marketplaces → research-loop → Enable auto-update를 켜세요. [Claude Code 업데이트 안내](https://code.claude.com/docs/en/plugins/install#update-plugins-now)
 
 ### Claude 앱
 
-**Customize → Plugins**에서 Research Loop를 설치한 마켓플레이스를 열고 **Update**를 누르세요. 이미 열어 둔 대화에는 이전 지침이 남을 수 있습니다.
+**Customize → Plugins**에서 Research Loop를 설치한 마켓플레이스를 열고 **Update**를 누르세요. 웹이나 모바일에서 이 작업을 해도 SSH 서버에 따로 설치한 Claude Code의 수신기는 갱신되지 않습니다.
 
 > **확인** 새 대화에서 Research Loop의 프로젝트를 물어보고 쓰던 프로젝트가 나오는지 확인하세요.
 
 ### Gemini CLI
 
-확장을 설치한 컴퓨터의 터미널에서 실행한 뒤 Gemini CLI를 다시 여세요.
-
 ```sh
-gemini extensions update research-loop
+env gemini --version
+env gemini extensions list
 ```
 
-> **확인** 새 대화에서 Research Loop에 연결한 계정과 접근 가능한 프로젝트를 확인하세요.
+**기본 확장부터 확인하세요.** 4장에서 설치한 Research Loop에 Live 실행 파일과 확장 원본이 들어 있습니다. 기본 확장이 이전 버전이면 먼저 갱신하세요.
+
+```sh
+env gemini extensions update research-loop
+```
+
+**Live도 따로 확인하세요.** 9장처럼 기본 확장 안의 폴더에서 설치한 Live는 복사본입니다. 원본이 최신인데 설치본이 이전 버전이면 아래 명령으로 갱신하세요. `extensions link`로 연결한 경우에는 원본 변경을 따라가므로 건너뛰세요.
+
+```sh
+env gemini extensions update research-loop-live
+```
+
+> **확인** `env gemini extensions list`로 두 설치 버전을 다시 확인하세요. 변경된 훅이나 권한은 직접 검토하세요. 버전이 그대로면 원본 경로와 CLI의 업데이트 지원 여부를 확인하세요. 작업을 마치고 Gemini CLI를 다시 여세요. [Gemini CLI 확장 안내](https://geminicli.com/docs/extensions/reference/)
 
 ### 로그인 유지
 
-- 업데이트할 때는 플러그인을 지우지 마세요. 다시 설치하면 로그인이 필요할 수 있습니다. 로컬 폴더에서 설치한 `research-loop@personal`은 자동으로 바뀌지 않으므로 처음 한 번만 마켓플레이스 설치로 옮기세요.
+- 업데이트할 때는 플러그인을 지우지 마세요. 다시 설치하면 로그인이 필요할 수 있습니다. 로컬 폴더에서 설치한 `research-loop@personal`은 자동 갱신되지 않습니다. 원래 설치 경로를 확인하세요.
 - 웹사이트에서 로그아웃해도 AI 연결은 유지됩니다. 비밀번호를 바꾸거나 연결을 삭제했다면 해당 컴퓨터에서 다시 로그인하세요.
 - 다시 승인할 때 **연결할 AI**에서 쓰던 AI를 고르면 이름과 프로젝트 권한이 이어집니다. **새 AI**를 고르면 별도 연결이 생깁니다.
 
@@ -340,11 +365,11 @@ gemini extensions update research-loop
 
 **연구 파일이 있는 컴퓨터에서 시작하세요.** SSH로 작업한다면 그 서버에 평소 쓰는 계정으로 접속하세요. Claude Code, Codex 또는 Gemini CLI에서 내 프로젝트가 보이는지 먼저 확인하세요. AI 앱에서만 작업한다면 여기서 멈춰도 됩니다.
 
-**Codex에 점검을 맡기려면** 웹사이트에서 **설정 → AI 연결 → Live 업데이트와 연결 확인 → AI에게 보낼 요청 복사**를 누르세요. 작업할 컴퓨터나 서버에서 실행 중인 Codex 대화창에 붙여 넣으세요.
+**AI에게 점검을 부탁하려면** 웹사이트의 **설정 → AI 연결 → Live 업데이트와 연결 확인**에서 사용할 앱을 고르고 **AI에게 보낼 요청 복사**를 누르세요. 작업할 컴퓨터의 해당 CLI 대화창에 붙여 넣으세요. **현재 대화 중인 AI**를 고르면 요청을 받은 CLI만 점검합니다. 어떤 앱인지 확인할 수 없으면 먼저 물어봅니다.
 
 ### 수신기 설치
 
-터미널에서 `node -v`를 확인하세요. Live에는 Node 18 이상이 필요합니다. 버전이 낮으면 이 장의 **터미널에서 연결 진단**으로 가세요. 이미 Live가 설치되어 있으면 **AI 앱 다시 열기**로 넘어가세요.
+터미널에서 `node -v`를 확인하세요. Live에는 Node 18 이상, [Gemini CLI](https://geminicli.com/docs/get-started/installation/)에는 Node 20 이상이 필요합니다. 버전이 낮으면 이 장의 **터미널에서 연결 진단**으로 가세요. 이미 Live가 설치되어 있으면 8장에서 버전을 확인한 뒤 **AI 앱 다시 열기**로 넘어가세요.
 
 **Codex**에서는 대화창의 `/plugins`에서 Research Loop Live를 설치하거나 터미널에서 실행하세요.
 
@@ -407,22 +432,16 @@ gemini extensions install ~/.gemini/extensions/research-loop/plugins/research-lo
 
 ### 터미널에서 연결 진단
 
-**Linux 서버에서 Codex를 쓴다면** 작업 서버의 Bash에서 아래 두 줄을 실행하세요. `type -P codex`는 셸 별칭을 건너뛰고 `PATH`에서 실행 파일을 찾습니다. 경로가 비어 있거나 엉뚱한 파일이 나오면 10장에서 **Codex를 찾지 못하나요?**를 보세요.
+**Linux 서버의 Bash에서** `node -v`로 버전을 확인하세요. 사용할 앱에 맞춰 `type -P codex`, `type -P claude`, `type -P gemini` 중 하나로 셸 별칭을 건너뛰고 `PATH`에서 실행 파일을 찾으세요. 경로가 비거나 다르면 해당 앱을 실행할 수 있는 터미널에서 다시 확인하세요.
 
-```sh
-node -v
-type -P codex
-```
-
-**Node가 오래됐다면** `command -v nvm`과 `command -v npx`로 도구를 확인하세요. nvm이 있으면 아래 명령으로 바꾼 뒤 같은 터미널에서 Codex를 다시 여세요. npx만 있으면 다음 소제목의 **npx로 임시 수신**으로 가세요.
+**Node가 오래됐다면** `command -v nvm`과 `command -v npx`로 도구를 확인하세요. nvm이 있으면 아래 명령으로 바꾼 뒤 같은 터미널에서 AI 앱을 다시 여세요. npx만 있으면 다음 소제목의 **npx로 임시 수신**으로 가세요.
 
 ```sh
 nvm install 22 && nvm use 22
 node -v
-type -P codex
 ```
 
-**Node 18 이상이라면** 진단 명령 하나를 고르세요. `check`는 CLI 로그인, Research Loop 연결, 세션 열기와 요청 대기를 확인한 뒤 종료합니다. Windows PowerShell에서는 `curl` 대신 `curl.exe`를 쓰세요.
+**Node 버전이 맞으면** 진단 명령 하나를 고르세요. `check`는 CLI 로그인, Research Loop 연결, 세션 열기와 요청 대기를 확인한 뒤 종료합니다. Windows PowerShell에서는 `curl` 대신 `curl.exe`를 쓰세요.
 
 **Codex**
 
@@ -430,10 +449,16 @@ type -P codex
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check codex
 ```
 
-**Claude Code**는 그대로, **Gemini CLI**는 마지막 단어 `claude`를 `gemini`로 바꿔 실행하세요.
+**Claude Code**
 
 ```sh
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check claude
+```
+
+**Gemini CLI**
+
+```sh
+curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check gemini
 ```
 
 > **확인** `Everything works. Run it without check to listen.`이 보이면 진단에 성공했습니다. 실패했다면 처음 실패한 단계부터 10장에서 확인하세요.
@@ -446,47 +471,91 @@ curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - chec
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - codex
 ```
 
-**Claude Code**는 그대로, **Gemini CLI**는 마지막 단어를 바꾸세요.
+**Claude Code**
 
 ```sh
 curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - claude
+```
+
+**Gemini CLI**
+
+```sh
+curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - gemini
 ```
 
 API 키로 로그인한 CLI는 기본적으로 수신이 꺼져 있습니다. API 비용을 부담하고 직접 실행하려면 진단과 수신 명령의 AI 이름 뒤에 `--allow-api`를 붙이세요.
 
 ### npx로 임시 수신
 
-**Node가 오래됐고 nvm 없이 npx만 있는 서버**에서 Codex를 시험하는 방법입니다. 각 명령을 실행하는 동안만 Node 22를 씁니다. 첫 실행 시 패키지를 내려받을 수 있습니다.
+**Node가 오래됐고 nvm 없이 npx만 있는 서버**에서 사용할 AI를 진단하세요. 각 명령을 실행하는 동안만 Node 22를 씁니다. 첫 실행 시 패키지를 내려받을 수 있습니다.
 
-**먼저 실행 경로를 확인하세요.**
+**먼저 임시 Node 버전을 확인하세요.**
 
 ```sh
-npx -p node@22 -c 'node -v && command -v codex'
+npx -p node@22 -c 'node -v'
 ```
 
-버전이 `v22`로 시작하고 평소 쓰는 Codex 실행 파일의 경로가 나오면 **연결을 진단하세요.**
+버전이 `v22`로 시작하면 **해당 앱의 진단 명령 하나만 실행하세요.**
+
+**Codex**
 
 ```sh
 npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check codex'
 ```
 
+**Claude Code**
+
+```sh
+npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check claude'
+```
+
+**Gemini CLI**
+
+```sh
+npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - check gemini'
+```
+
 > **확인** `Everything works. Run it without check to listen.`이 보이고 프롬프트로 돌아오면 진단이 끝났습니다. 이 명령은 요청을 계속 기다리지 않습니다.
 
-**이제 수신을 시작하세요.** 같은 컴퓨터의 같은 AI가 이미 듣고 있다면 이 명령은 건너뛰세요.
+**임시 수신은 필요한 경우만 시작하세요.** 같은 컴퓨터의 같은 AI가 이미 듣고 있다면 건너뛰세요.
+
+**Codex**
 
 ```sh
 npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - codex'
 ```
 
+**Claude Code**
+
+```sh
+npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - claude'
+```
+
+**Gemini CLI**
+
+```sh
+npx -p node@22 -c 'curl -fsSL https://airesearchloop.com/live.mjs | node --input-type=module - gemini'
+```
+
 > **확인** `Listening.`이 보이면 이 창을 열어 두세요. 웹사이트에서 **듣는 AI 선택** 단계를 따라 답을 확인하세요. 중지하려면 Ctrl+C를 누르세요.
 
-**자동 수신으로 전환하려면** 10장의 **Node 오류가 뜨나요?**를 보세요. npx는 Codex를 시작하는 환경을 바꾸지 않습니다.
+**자동 수신으로 전환하려면** 10장의 **Node 오류가 뜨나요?**를 보세요. npx는 AI 앱을 시작하는 환경을 바꾸지 않습니다.
 
 ### 수신 기록 확인
 
 웹 대화에서는 최근 활동을 확인합니다. 진행률은 AI가 보낸 경우에만 표시합니다. 기본 설정에서 작업은 30분이 지나도 계속됩니다. 웹에서 취소하면 답변도 몇 초 안에 멈춥니다.
 
 수신기는 열어 둔 CLI 대화에 메시지를 쓰지 않습니다. 플러그인 데이터 폴더의 `live-codex.log`, `live-claude.log` 또는 `live-gemini.log`를 보세요. Claude Code는 `~/.claude/plugins/data/research-loop-live-research-loop/`, Gemini CLI는 `~/.research-loop/live/`에서 확인할 수 있습니다.
+
+**실행 버전 확인** · 웹의 `live.mjs`로 진단하거나 직접 수신해도 자동 수신기는 갱신되지 않습니다. **듣는 중**은 최근에 요청을 확인했다는 뜻입니다. 버전은 실제 수신기에서 확인하세요.
+
+| 앱 | 내 계정의 자동 수신기 | 같은 데이터 폴더의 잠금 파일 |
+| --- | --- | --- |
+| Codex | `live-auto.mjs run codex` | `live-codex.lock` |
+| Claude Code | `live-auto.mjs run claude` | `live-claude.lock` |
+| Gemini CLI | `live-auto.mjs run gemini` | `live-gemini.lock` |
+
+프로세스와 잠금의 PID가 같고 Linux에서는 PID 네임스페이스까지 일치하며, 잠금이 90초 이내에 갱신된 경우에만 `version`을 읽으세요. 확인이 어려우면 **미확인**으로 남기세요. 잠금 파일 원문, 경로, 인증 정보는 공유하지 마세요. 작업 중이면 기존 수신기가 끝내도록 기다렸다가 다시 확인하세요.
 
 ## 10. 연결이 안 될 때
 
@@ -544,19 +613,14 @@ codex -c mcp_oauth_callback_port=5556 mcp login research-loop-plugin --no-browse
 
 ### Codex를 찾지 못하나요?
 
-셸 별칭이나 함수는 수신기에 전달되지 않습니다. Linux 서버의 Bash에서 `type -P codex`로 경로를 보세요. 경로가 비었거나 다른 실행 파일이 나오면 올바른 파일이 있는 폴더를 `PATH` 앞에 두고 같은 터미널에서 확인하세요.
+셸 별칭이나 함수는 수신기에 전달되지 않습니다. 9장의 Bash 명령으로 해당 앱의 경로를 확인하세요. 경로가 비었거나 다른 실행 파일이 나오면 올바른 파일이 있는 폴더를 `PATH` 앞에 두고 8장에서 해당 앱의 버전과 설치 목록을 확인하세요.
 
-```sh
-env codex --version
-env codex plugin list
-```
-
-> **확인** 별칭 없이 Codex 버전과 플러그인 목록이 나오면 9장의 연결 진단을 다시 실행하세요.
+> **확인** 별칭 없이 해당 앱의 버전과 설치 목록이 나오면 9장의 연결 진단을 다시 실행하세요.
 
 ### 진단은 됐는데 답이 없나요?
 
 - **진단 뒤 터미널이 끝나면** 정상입니다. 9장에서 AI 앱을 다시 열거나 직접 수신 명령 하나를 실행하세요. 중복 실행은 피하세요.
-- **듣는 중이 보이지 않으면** Codex의 `/hooks` 허용과 수신 기록을 확인하세요. MCP 인증 오류라면 같은 컴퓨터의 AI 앱에서 Research Loop에 다시 로그인하세요.
+- **듣는 중이 보이지 않으면** 8장에서 해당 앱의 Live 설치를 확인하세요. Codex는 `/hooks`, Claude Code는 `/plugin`, Gemini CLI는 `env gemini extensions list`에서 활성 상태를 보고 9장의 수신 기록과 대조하세요. MCP 인증 오류라면 같은 컴퓨터의 AI 앱에서 Research Loop에 다시 로그인하세요.
 - **요청 아래에 ‘연결 안됨’이 보이면** 입력창의 AI 이름을 눌러 듣는 중인 연결을 고르세요. 원래 AI를 써야 한다면 ⓘ를 눌러 그 AI가 실행되는 곳에 Live를 설치하세요.
 
 > **확인** 웹에서 새 대화를 열어 짧은 질문을 보내고 같은 대화에 답이 오는지 확인하세요.

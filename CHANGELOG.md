@@ -2,6 +2,17 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.16.0 — 2026-12-28
+
+Build a presentation in Space or open a saved deck. Each slide appears on the board in order. Teammates can follow the presenter, leave notes on individual slides, and link or create research pages alongside them. While an agent is answering in the web app, Enter queues a follow-up. Use Ctrl+Enter or Command+Enter to steer the current answer when supported. Live now resumes long Codex conversations without requesting a full transcript and recovers from a stalled reopen before sending the next question. Copy update steps for your own CLI. Gemini Live hooks now have ten seconds to run.
+
+- 스페이스의 ‘발표 자료’에서 새 발표를 만들거나 기존 발표를 불러옵니다. 작업대에 슬라이드가 순서대로 연결됩니다.
+- ‘발표자 따라가기’를 켜도 메모를 쓰는 동안은 화면이 넘어가지 않습니다. 메모를 남기면 발표자가 보고 있는 장으로 이동합니다.
+- 슬라이드에 기존 페이지를 연결하거나 새 페이지를 만들어 옆에서 작성합니다.
+- 웹에서 답변 중 Enter를 누르면 다음 작업으로 대기합니다. 현재 답변에 추가하려면 ‘지금 반영’을 누르거나 Ctrl+Enter 또는 ⌘+Enter를 사용합니다.
+- 긴 대화를 다시 열 때 Live가 Codex에 전체 대화 내역을 요청하지 않습니다. 세션을 여는 단계에서 멈추면 새 질문을 전달하기 전에 한 번만 복구합니다. 이미 수신한 요청은 웹에서 준비 상태로 표시합니다.
+- 설정과 연결 안내에서 Claude Code, Codex, Gemini CLI에 맞는 업데이트 요청을 복사합니다. Gemini Live 훅은 실행을 마칠 때까지 최대 10초 기다립니다.
+
 ## 2.15.0 — 2026-12-28
 
 Choose a previous chat from the same project and attach its saved questions and completed replies as a text file. The copy excludes drafts and original attachments. Follow-up questions now send correctly below research decisions. Open evidence beside a conclusion, restore a source from the trash, and review related page changes together while deciding each one separately. Create tables from existing pages or custom columns, resume reading a paper, and open recent evidence from Reports.

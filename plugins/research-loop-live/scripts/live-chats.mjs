@@ -414,8 +414,8 @@ class Chat {
     clearTimeout(this.grace);
     if (this.chats.open.get(this.key) === this) this.chats.open.delete(this.key);
     // A kept session that cannot be opened is let go: the same words go to a new one.
-    const unopened = Boolean(this.resume) && !this.spoke && ended.code !== 0;
-    if (unopened) listener.shelf.dropSession(this.conversation);
+    const unopened = Boolean(this.resume) && !this.spoke && (ended.code !== 0 || ended.timedOut);
+    if (unopened && this.waiting.size) listener.shelf.dropSession(this.conversation);
     else this.keep();
     const left = [this.current, ...this.waiting.values()].filter((turn) => turn && !turn.self);
     this.current = null;
@@ -626,7 +626,8 @@ class CodexChat extends Chat {
     });
   }
 
-  async start({ write, end }) {
+  async start({ write, end, waitForThread }) {
+    const readyToSend = waitForThread?.();
     const { listener } = this;
     this.end = end;
     this.said = 0;
@@ -637,7 +638,7 @@ class CodexChat extends Chat {
     this.write({ method: 'initialized' });
     const { model } = listener.turnModel();
     const options = { cwd: this.cwd, developerInstructions: this.instructions, ...(model ? { model } : {}) };
-    const reopen = () => this.call('thread/resume', { ...options, threadId: this.resume });
+    const reopen = () => this.call('thread/resume', { ...options, threadId: this.resume, excludeTurns: true });
     const locked = (error) => error?.message === `thread ${this.resume} already has an active writer`;
     let thread = this.resume ? await reopen() : null;
     // A departing writer may still hold this thread. Only a refused resume is tried again, never a turn.
@@ -647,6 +648,7 @@ class CodexChat extends Chat {
     if (!thread || thread.error) thread = await this.call('thread/start', { ...options, ephemeral: !this.conversation });
     listener.noteModel(thread.result?.model, thread.result?.reasoningEffort);
     const id = thread.result?.thread?.id;
+    if (readyToSend && !readyToSend()) return;
     if (thread.error || typeof id !== 'string') return this.unready(thread.error);
     this.spoke = true;
     this.nameless = Boolean(this.conversation) && id !== this.resume && !thread.result.thread.name;
@@ -712,7 +714,8 @@ class CodexChat extends Chat {
   withdraw(turn) {
     if (!this.waiting.delete(turn)) return;
     turn.end({});
-    this.settled();
+    if (!this.spoke && !this.waiting.size) void this.chats.release(this.key);
+    else this.settled();
   }
 
   async line(text) {
@@ -813,7 +816,7 @@ export class Chats {
     const open = this.open.get(key);
     if (open && (open.made === made || open.current || open.waiting.size)) { open.instructions = line; return open; }
     await this.release(key);
-    const resume = conversation ? listener.shelf.session(conversation, cwd) : null;
+    const resume = conversation && !anew ? listener.shelf.session(conversation, cwd) : null;
     // A CLI still at work in the background holds that session: Claude Code goes on in a copy of it.
     const fork = Boolean(resume) && [...listener.left.values()].includes(conversation);
     const chat = new (listener.client === 'claude' ? ClaudeChat : CodexChat)(this, { key, conversation, cwd, made, line, resume, fork, anew });

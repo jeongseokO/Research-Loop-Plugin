@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "command -v node >/dev/null 2>&1 && { S=\"${extensionPath}/../scripts/live-node.cjs\"; [ -f \"$S\" ] || S=\"$HOME/.gemini/extensions/research-loop/plugins/research-loop-live/scripts/live-node.cjs\"; [ -f \"$S\" ] && node \"$S\" enter gemini --data \"$HOME/.research-loop/live\" >/dev/null 2>&1 || true; }; printf '{}\\n'",
-            "timeout": 10
+            "timeout": 10000
           }
         ]
       }
@@ -18,7 +18,7 @@
           {
             "type": "command",
             "command": "command -v node >/dev/null 2>&1 && { S=\"${extensionPath}/../scripts/live-node.cjs\"; [ -f \"$S\" ] || S=\"$HOME/.gemini/extensions/research-loop/plugins/research-loop-live/scripts/live-node.cjs\"; [ -f \"$S\" ] && node \"$S\" saw gemini --data \"$HOME/.research-loop/live\" >/dev/null 2>&1 || true; }; printf '{}\\n'",
-            "timeout": 10
+            "timeout": 10000
           }
         ]
       }
@@ -29,7 +29,7 @@
           {
             "type": "command",
             "command": "command -v node >/dev/null 2>&1 && { S=\"${extensionPath}/../scripts/live-node.cjs\"; [ -f \"$S\" ] || S=\"$HOME/.gemini/extensions/research-loop/plugins/research-loop-live/scripts/live-node.cjs\"; [ -f \"$S\" ] && node \"$S\" leave gemini --data \"$HOME/.research-loop/live\" >/dev/null 2>&1 || true; }; printf '{}\\n'",
-            "timeout": 10
+            "timeout": 10000
           }
         ]
       }

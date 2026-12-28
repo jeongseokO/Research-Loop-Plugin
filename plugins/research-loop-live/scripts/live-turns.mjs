@@ -235,12 +235,13 @@ export function codexTalk(listener, turn, promptFor, { cwd, model, line, resume 
     reply: '', trouble: '', failed: false,
     async start(io) {
       ({ write, end } = io);
+      const readyToSend = io.waitForThread?.();
       const ready = await call('initialize', { clientInfo: { name: 'research-loop-live', title: 'Research Loop Live', version: '1.1.0' }, capabilities: null });
       if (ready.error) return talk.fail(ready.error);
       send({ method: 'initialized' });
       const options = { cwd, developerInstructions: line, ...(model ? { model } : {}) };
       const stopped = () => turn.takenBack || turn.paused || listener.stopped;
-      const reopen = () => call('thread/resume', { ...options, threadId: resume });
+      const reopen = () => call('thread/resume', { ...options, threadId: resume, excludeTurns: true });
       const locked = error => resume && error?.message === `thread ${resume} already has an active writer`;
       let thread = resume ? await reopen() : null;
       // A departing writer may still hold this thread. Only retry a rejected resume, never a turn.
@@ -253,6 +254,7 @@ export function codexTalk(listener, turn, promptFor, { cwd, model, line, resume 
       if (stopped()) return end();
       if (!thread || thread.error) thread = await call('thread/start', { ...options, ephemeral: !turn.conversation });
       listener.noteModel(thread.result?.model, thread.result?.reasoningEffort);
+      if (readyToSend && !readyToSend()) return;
       threadId = thread.result?.thread?.id;
       if (thread.error || typeof threadId !== 'string') return talk.fail(thread.error);
       if (stopped()) return end();
