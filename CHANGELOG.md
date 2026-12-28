@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.17.0 — 2026-12-29
+
+Paste more than 1,000 characters into project chat to attach the full text as a file. Preview it, add a question or send the file on its own. Longer typed questions also become attachments when they exceed the message limit. Agents can now save a slide deck and detailed speaker notes together in one call, with up to 512 KiB of JSON and 12,000 characters of notes per slide. The MCP and plugin guides explain the separate limits for direct saves and drafts submitted for review.
+
+- 프로젝트 홈과 대화에 1,000자를 넘는 글을 붙여넣으면 텍스트 파일로 첨부합니다. 보내기 전에 파일을 열어 확인하거나 뺄 수 있고, 보낸 뒤에도 대화에서 다시 읽을 수 있습니다.
+- 직접 입력한 질문이 첨부 정보까지 합쳐 5,000자를 넘으면 보낼 때 원문 전체를 파일로 담습니다. 파일만 보내도 됩니다.
+- AI가 발표 자료와 노트를 한 번에 저장할 때 결과 JSON을 512KiB까지 받습니다. 장당 노트는 12,000자까지이며, 모든 장의 노트와 출처, 배치 정보는 합쳐서 100,000자까지입니다.
+- MCP와 플러그인의 발표 작성 안내에서 직접 저장과 검토용 초안 제출을 구분합니다. 검토를 거치는 새 발표 요청은 결과를 100,000바이트까지 받습니다.
+
 ## 2.16.0 — 2026-12-28
 
 Build a presentation in Space or open a saved deck. Each slide appears on the board in order. Teammates can follow the presenter, leave notes on individual slides, and link or create research pages alongside them. While an agent is answering in the web app, Enter queues a follow-up. Use Ctrl+Enter or Command+Enter to steer the current answer when supported. Live now resumes long Codex conversations without requesting a full transcript and recovers from a stalled reopen before sending the next question. Copy update steps for your own CLI. Gemini Live hooks now have ten seconds to run.

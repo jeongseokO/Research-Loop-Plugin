@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.16.0",
+  "version": "2.17.0",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Build a presentation in Space or open a saved deck. Each slide appears on the board in order. Teammates can follow the presenter, leave notes on individual slides, and link or create research pages alongside them. While an agent is answering in the web app, Enter queues a follow-up. Use Ctrl+Enter or Command+Enter to steer the current answer when supported. Live now resumes long Codex conversations without requesting a full transcript and recovers from a stalled reopen before sending the next question. Copy update steps for your own CLI. Gemini Live hooks now have ten seconds to run.",
+        "release_notes": "Paste more than 1,000 characters into project chat to attach the full text as a file. Preview it, add a question or send the file on its own. Longer typed questions also become attachments when they exceed the message limit. Agents can now save a slide deck and detailed speaker notes together in one call, with up to 512 KiB of JSON and 12,000 characters of notes per slide. The MCP and plugin guides explain the separate limits for direct saves and drafts submitted for review.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

@@ -66,6 +66,7 @@ Read the draft once as its audience.
 ## Saving
 
 - Read `get_guide(topic:writing, section:presentation)` for the layouts. A new deck is `create_presentation`, with the project revision in `expected_revision` and an `idempotency_key`. The app places the blocks, so never write coordinates.
+- Include each slide’s complete `notes` with the deck in the same call. For a direct save, `result` is limited to 512 KiB of UTF-8 JSON. Each slide holds up to 12,000 characters of notes. For an assigned task, follow its own output budget and review process.
 - A malformed block can prevent the entire save. Use strings for column names and table cells, as in `{"id":"b1","type":"table","columns":["X","Y"],"rows":[["a","1"],["b","2"]],"chart":{"kind":"bar"}}`. Omit `chart` for a plain table. An `explainer` needs `spec.parts`. Its `spec.steps` are optional. A slide that fills the takeaway slot carries `takeaway: true`.
 - A figure file: make the note with that slot empty, [upload it under the note](../research-loop/references/media.md), reread, then send the result again with `object_id` and the note's revision.
 - One slide: `get_slide`, then `revise_slide` for words or `replace_slide` for a new layout. Leave the others alone.
