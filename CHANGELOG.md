@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.14.0 — 2026-12-28
+
+Review research choices beside the original AI reply or in Notifications. See the reason, pick an alternative or write your own, then send changes to the original agent. Experiments, analyses and tasks now link to code, runs and verification details. Routine test changes no longer ask for a decision on their own. Live shows a continuous four-line animation while it summarizes earlier messages.
+
+- 원래 대화와 알림에서 AI가 선택한 연구 조건과 이유를 보고, 제안된 대안을 고르거나 직접 답합니다. 변경 요청은 보내기를 누르면 담당 AI에 전달됩니다.
+- 실험, 분석, 할 일의 ‘AI가 남긴 구현 및 재현 정보’에서 실행 명령, 환경, 로그, 코드와 검증 내역을 확인합니다.
+- 단순 테스트 변경과 진행 중인 실행에 연결된 미완료 항목은 판단 목록에서 뺍니다. 플러그인과 MCP 안내도 연구 조건과 구현 근거를 구별합니다.
+- 앞 대화를 간추릴 때 네 줄이 한 줄로 모여 다음 묶음으로 이어집니다. 동작 줄이기 설정을 따릅니다.
+
 ## 2.13.1 — 2026-12-28
 
 Choose from 128 project icons in eight categories, each available in hand-drawn or clean lines. Reading notifications or project replies updates the app badge when the unread count reaches your device. Live uses polite Korean without guessing your title. The workspace loads editing tools and calendar views on demand, reuses one read of your projects for notifications and checks model, effort and permission changes consistently in both layouts.

@@ -31,3 +31,11 @@ Experiment, result and claim pages also carry a bottom line, `fields.summary`, w
 Then read only the relevant record/task/literature/meeting template. It supplies required content and storage semantics; it does not replace the writing guide. Existing project preferences, source preservation, author permissions, version checks, bounded computation and Main/Sub completion rules still apply.
 
 Use the existing report request and page workflow. Do not rewrite old research records merely because the guide changed (a page in one layer becomes two layers only when the user asks), claim that reading guidance proves writing quality, or hide material caveats in notes.
+
+## Reporting code and runs
+
+Read `get_guide(topic:writing, section:implementation)` before `report_implementation`. Quote each requirement. Record ordinary implementation in `does` and `location`, and the tests you ran in `evidence`.
+
+- Reserve `ai_decided` for research judgments left open, such as the evaluation metric, baseline fairness, leakage controls or resource budget. A substitution is `differs`, an omission is `missing` and incomplete work is `partial`. Give the choice, alternatives and reason for both `ai_decided` and `differs`.
+- Disclose every `unrequested` change and all its `touches`. Include new tests under `evaluation` unless requested. If an evaluation change could affect scores, include both `evaluation` and `results`.
+- For three requested results with one seed still running, mark the requirement `partial` and link all three IDs in `intent.runs`. Set `runs.page` to the experiment or analysis page ID. Report again when the run ends, keeping item IDs.

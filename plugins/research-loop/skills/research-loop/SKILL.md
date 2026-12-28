@@ -32,7 +32,8 @@ Start with the requested outcome, audience, format, language and evidence. Prese
 | Diagrams, math or plots | [Visual quality](references/visual-quality.md), [interactive blocks](references/visual-explanations.md), [method figures](../method-figure/SKILL.md), [plots](../research-plot/SKILL.md) or [media](references/media.md). Fetch the matching section. Inspect labels, values and final placement. |
 | Repair old AI-written records | [Repair](../research-repair/SKILL.md). Facts, verdicts and a person's words stay. Show what you would change before several edits. |
 | Task or schedule | [Assignments](references/tasks.md), [brief](../task-brief/SKILL.md) or [planning](references/scheduling.md). Check related work for missed completion. People accept assignments. Get explicit authorization for Main completion, reassignment, calendar changes and costly runs. |
-| Queued request | [AI work](references/ai-work.md). `list_ai_tasks` once, then `take_request` and `answer_request`. Preserve scope. For code work use `report_implementation` and the [excerpt helper](../../scripts/code-excerpt.mjs). |
+| Code changes or runs | Before finishing, file an [implementation report](references/writing.md#reporting-code-and-runs) with `report_implementation`. Use the [excerpt helper](../../scripts/code-excerpt.mjs) for code. |
+| Queued request | [AI work](references/ai-work.md). `list_ai_tasks` once, then `take_request` and `answer_request`. Preserve scope. |
 | Discussion | `get_project_discussion` with evidence. For addressed questions use `list_project_discussions(for_me:true)`. |
 | Review | `list_change_requests` then `get_change_request`. After relevant changes use `get_research_impacts` and verify dependencies individually. |
 | Interactive panel | [Panel](references/panel.md) when requested or helpful in a supported host. |
