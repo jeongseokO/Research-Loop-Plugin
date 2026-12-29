@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.17.0",
+  "version": "2.17.1",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Paste more than 1,000 characters into project chat to attach the full text as a file. Preview it, add a question or send the file on its own. Longer typed questions also become attachments when they exceed the message limit. Agents can now save a slide deck and detailed speaker notes together in one call, with up to 512 KiB of JSON and 12,000 characters of notes per slide. The MCP and plugin guides explain the separate limits for direct saves and drafts submitted for review.",
+        "release_notes": "Live reduces repeated checks while an update waits for active tasks to finish. The server also helps existing listeners when their temporary task limit differs from your settings. The updated plugin waits longer between checks if it keeps getting quick replies with nothing to do. You can keep working without signing in again or changing your settings.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

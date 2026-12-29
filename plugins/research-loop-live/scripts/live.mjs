@@ -1375,7 +1375,7 @@ export class Listener {
    * have ended, with why it ended: 'stopped' or 'ended'.
    */
   async run() {
-    let backoff = 1_000;
+    let backoff = 1_000, earlyDelay = 0, lastAbout = this.said;
     const answers = new Set();
     const start = (request, into) => {
       const answer = this.answer(request, into).catch(() => undefined).finally(() => {
@@ -1391,10 +1391,11 @@ export class Listener {
       const idle = this.idle = new AbortController();
       this.polledAt = this.now();
       // A turn that is being stopped is no longer said to be on its request: what is left of it is only its ending.
-      const ticket = this.ticket;
-      const polled = this.first ?? await this.poll(ticket, { busy: [...this.turns.values()].filter((turn) => !turn.takenBack), signal: idle.signal });
+      const { ticket, first, slots, choice, permissionHeard } = this;
+      const polled = first ?? await this.poll(ticket, { busy: [...this.turns.values()].filter((turn) => !turn.takenBack), signal: idle.signal });
       this.first = null;
       if (this.stopped || this.winding) break;
+      if (polled.kind !== 'ok') earlyDelay = 0;
       if (polled.kind === 'again') continue;
       if (polled.kind === 'unauthorized') {
         // The ticket ran out (the computer slept), or a renewal of ours went wrong half-way: open again. Otherwise
@@ -1411,15 +1412,21 @@ export class Listener {
         backoff = Math.min(backoff * 2, 30_000);
         continue;
       }
-      if (this.offline) { this.offline = false; this.log(this.words.online); }
+      const reconnected = this.offline;
+      if (reconnected) { this.offline = false; this.log(this.words.online); }
       backoff = 1_000;
       // A poll held with the ticket a renewal replaced meanwhile tells that ticket's end, not this one's.
       if (polled.expiresAt && ticket === this.ticket && polled.expiresAt !== this.expiresAt) { this.expiresAt = polled.expiresAt; if (!this.renewFailed) this.renewAt = this.expiresAt - RENEW_BEFORE_MS; }
+      let changed = first || reconnected || slots !== this.slots || choice !== this.choice || permissionHeard !== this.permissionHeard
+        || polled.paused !== this.paused || polled.answers.some(({ id }) => this.questions.has(id));
       this.pair(polled.pairings, polled.devices);
       if (polled.devices) this.keepDevices(polled.devices);
       this.heed(polled.answers);
       // A folder was learned, or a passkey paired or forgotten, since this computer last said what it is: it says it again.
-      if (JSON.stringify(this.about()) !== this.said) void this.hello();
+      const about = JSON.stringify(this.about());
+      changed ||= about !== lastAbout;
+      lastAbout = about;
+      if (about !== this.said) void this.hello();
       if (this.client === 'codex' && this.now() >= this.modelsRetryAt) void this.tellModels();
       // The person stopped this computer: its turns stop, what they wait on is refused, and the session ends.
       if (polled.end) { this.log(this.words.halted); await this.stop(); break; }
@@ -1434,13 +1441,14 @@ export class Listener {
       }
       for (const request of polled.stop) {
         const turn = this.turns.get(`${request.projectId}/${request.id}`);
-        if (turn && !turn.takenBack) { turn.takenBack = true; turn.interrupt?.(); }
+        if (turn && !turn.takenBack) { changed = true; turn.takenBack = true; turn.interrupt?.(); }
       }
       const before = this.turns.size;
       for (const request of polled.steers ?? []) {
         const active = this.turns.get(`${request.intoProjectId}/${request.into}`);
         if (this.paused || !(active?.steer || active?.joins) || active.takenBack || active.paused || !request.sessionKey
             || request.sessionKey !== active.request.sessionKey || active.steered.has(request.id)) continue;
+        changed = true;
         active.steered.set(request.id, request);
         if (active.joins) { if (!this.turns.has(`${request.projectId}/${request.id}`)) start(request, active); continue; }
         const instruction = requestPrompt(request.projectId, request.id, true);
@@ -1466,7 +1474,17 @@ export class Listener {
       // What waits could not be started: this session tried it already or it cannot be started at all (Research Loop
       // leaves it out once it knows), a turn that was taken back has not ended yet and still holds its place, or this
       // hour's turns are spent (then it waits a minute).
-      if (this.turns.size === before && polled.waiting) await this.rest(full ? 60_000 : 2_000, idle.signal);
+      const started = this.turns.size !== before;
+      let wait = !started && polled.waiting ? (full ? 60_000 : 2_000) : 0;
+      // A long poll can return immediately on the same unconsumable instruction, even with no requests.
+      // Give a single early reply a free retry. Keep busy listeners responsive to approvals and stops.
+      if (!changed && !started && !idle.signal.aborted && this.now() - this.polledAt < 5_000) {
+        const limit = this.turns.size || this.questions.size ? 2_000 : 15_000;
+        wait = Math.max(wait, Math.min(limit, earlyDelay));
+        earlyDelay = Math.min(limit, earlyDelay * 2 || 1_000);
+      } else earlyDelay = 0;
+      if (wait) await this.rest(wait, idle.signal);
+      if (idle.signal.aborted) earlyDelay = 0;
     }
     await Promise.all([...answers, this.renewing]);
     if (this.stopped || this.winding) return 'stopped';

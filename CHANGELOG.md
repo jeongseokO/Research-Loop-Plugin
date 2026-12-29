@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.17.1 — 2026-12-29
+
+Live reduces repeated checks while an update waits for active tasks to finish. The server also helps existing listeners when their temporary task limit differs from your settings. The updated plugin waits longer between checks if it keeps getting quick replies with nothing to do. You can keep working without signing in again or changing your settings.
+
+- Live 업데이트 중 기존 수신기가 새 작업을 받지 않을 때, 동시 작업 한도가 설정과 다르다는 이유만으로 조회가 빠르게 반복되는 문제를 줄였습니다. 서버의 변경은 기존 수신기에도 적용됩니다.
+- 새 플러그인은 처리할 일이 없는 응답이 빠르게 반복되면 다음 조회까지 더 기다립니다.
+- 진행 중인 작업을 중단하거나 다시 로그인할 필요가 없습니다. 동시 작업 설정도 그대로 유지합니다.
+
 ## 2.17.0 — 2026-12-29
 
 Paste more than 1,000 characters into project chat to attach the full text as a file. Preview it, add a question or send the file on its own. Longer typed questions also become attachments when they exceed the message limit. Agents can now save a slide deck and detailed speaker notes together in one call, with up to 512 KiB of JSON and 12,000 characters of notes per slide. The MCP and plugin guides explain the separate limits for direct saves and drafts submitted for review.
