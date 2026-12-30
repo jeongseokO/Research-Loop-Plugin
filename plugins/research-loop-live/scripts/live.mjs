@@ -561,6 +561,8 @@ export class Listener {
     this.halted = new Promise((resolve) => { this.halt = resolve; });
     // What this computer keeps of its own: the passkeys it paired, its pairing secrets, which project works in which folder.
     this.shelf = options.shelf ?? new Shelf();
+    this.codexWorkspace = this.client === 'codex' && this.shelf.dir &&
+      Boolean(lstatSync(join(this.shelf.dir, 'codex-workspace'), { throwIfNoEntry: false }));
     // What it last said of itself to Research Loop (hello), and this computer's name.
     this.said = null;
     this.machine = upTo(options.machine ?? hostname(), 64).replace(/\s+/g, ' ').trim() || 'computer';

@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.17.2",
+  "version": "2.17.3",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Live checks that an idle Codex session can respond before handing it your next question. The web app can nudge a listener that missed a signed request without sending a second question. The activity list now checks completion records so an old listener cannot keep a finished answer on the list.",
+        "release_notes": "You can now limit Codex file writes and request approvals for Research Loop Live while keeping your regular Codex settings. The next listener applies your choice to new and resumed conversations. Live keeps read-only access intact and checks the permissions before sending your question. Work already in progress keeps its current settings.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

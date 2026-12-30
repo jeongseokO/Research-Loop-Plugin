@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.17.3 — 2026-12-30
+
+You can now limit Codex file writes and request approvals for Research Loop Live while keeping your regular Codex settings. The next listener applies your choice to new and resumed conversations. Live keeps read-only access intact and checks the permissions before sending your question. Work already in progress keeps its current settings.
+
+- Live에서만 Codex의 쓰기 범위를 작업 공간으로 제한하고 필요한 작업에 승인을 요청하도록 설정할 수 있습니다. 일반 Codex 설정은 그대로 유지됩니다.
+- 새 수신기가 대화를 시작하거나 이어갈 때 권한을 확인합니다. 읽기 전용 설정은 유지하며, 권한을 확인할 수 없으면 질문을 보내기 전에 멈춥니다.
+- 실행 중인 수신기는 기존 설정으로 작업을 마칩니다. 설정 방법은 Research Loop Live 안내에 있습니다.
+
 ## 2.17.2 — 2026-12-30
 
 Live checks that an idle Codex session can respond before handing it your next question. The web app can nudge a listener that missed a signed request without sending a second question. The activity list now checks completion records so an old listener cannot keep a finished answer on the list.

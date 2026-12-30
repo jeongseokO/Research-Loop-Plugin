@@ -1,7 +1,7 @@
 import { actOf, answerDelivery, nativeChatName, remarkParts, stepOf, usageOf, watched } from './live-activity.mjs';
 import { CODEX_PLUGIN_SERVER, json, requestArgs } from './live-connections.mjs';
 import { sha256 } from './live-sign.mjs';
-import { claudeAnswer, claudeQuestion, claudeTrouble, codexAnswer, codexQuestion, cut, deliveryReminder, explain, missingNativeSession, noteCompaction, refusal, unusableResume, upTo } from './live-turns.mjs';
+import { claudeAnswer, claudeQuestion, claudeTrouble, codexAnswer, codexPolicyMatches, codexQuestion, codexThreadOptions, cut, deliveryReminder, explain, missingNativeSession, noteCompaction, refusal, unusableResume, upTo } from './live-turns.mjs';
 
 // A person's own talk with their AI goes on in one open CLI, as it does in the CLI's own app: their words reach it as
 // they were typed, what they add while it works reaches it at once, stopping it keeps the talk, and it can come back
@@ -649,7 +649,8 @@ class CodexChat extends Chat {
     if (ready.error) return this.unready(ready.error);
     this.write({ method: 'initialized' });
     const { model } = listener.turnModel();
-    const options = { cwd: this.cwd, developerInstructions: this.instructions, ...(model ? { model } : {}) };
+    const options = await codexThreadOptions(listener, this.call.bind(this), this.cwd, this.instructions, model);
+    if (!options) return this.unready({ message: 'Live could not confirm the Codex workspace policy.' });
     const reopen = () => this.call('thread/resume', { ...options, threadId: this.resume, excludeTurns: true });
     const locked = (error) => error?.message === `thread ${this.resume} already has an active writer`;
     let thread = this.resume ? await reopen() : null;
@@ -663,6 +664,7 @@ class CodexChat extends Chat {
     listener.noteModel(thread.result?.model, thread.result?.reasoningEffort);
     const id = thread.result?.thread?.id;
     if (thread.error || typeof id !== 'string' || !id) return this.unready(thread.error);
+    if (!codexPolicyMatches(options, thread.result)) return this.unready({ message: 'Codex did not apply the Live workspace policy.' });
     if (readyToSend && !readyToSend()) return;
     this.spoke = true;
     this.nameless = Boolean(this.conversation) && id !== this.resume && !thread.result.thread.name;
