@@ -219,6 +219,13 @@ export function claudeTalk(listener, turn, prompt, resume) {
   };
 }
 
+// An app-server can rejoin a thread that is still answering an earlier message.
+// Its output belongs to that turn. Start the new question separately with a history hint.
+export function unusableResume(reply) {
+  const thread = reply?.result?.thread;
+  return !thread?.id || thread.status?.type === 'active' || thread.status?.type === 'systemError';
+}
+
 /**
  * How the listener talks with Codex's app-server in a request's turn (JSON-RPC, one message a line): it starts a
  * new or resumed thread in the turn's folder, with Research Loop's line as its instructions, and the turn with the
@@ -252,11 +259,11 @@ export function codexTalk(listener, turn, promptFor, { cwd, model, line, resume 
       }
       if (thread?.error && !locked(thread.error) && !missingNativeSession(thread.error)) return talk.fail(thread.error);
       if (stopped()) return end();
-      if (!thread || thread.error) thread = await call('thread/start', { ...options, ephemeral: !turn.conversation });
+      if (unusableResume(thread)) thread = await call('thread/start', { ...options, ephemeral: !turn.conversation });
       listener.noteModel(thread.result?.model, thread.result?.reasoningEffort);
-      if (readyToSend && !readyToSend()) return;
       threadId = thread.result?.thread?.id;
-      if (thread.error || typeof threadId !== 'string') return talk.fail(thread.error);
+      if (thread.error || typeof threadId !== 'string' || !threadId) return talk.fail(thread.error);
+      if (readyToSend && !readyToSend()) return;
       if (stopped()) return end();
       // Only a fresh, durable thread. Naming is advisory and must never hold up a turn on older hosts.
       if (turn.conversation && threadId !== resume && !thread.result.thread.name) {

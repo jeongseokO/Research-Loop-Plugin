@@ -914,7 +914,11 @@ export class Listener {
     if (outer?.aborted) controller.abort();
     else outer?.addEventListener('abort', relay, { once: true });
     try {
-      return await this.fetch(`${this.liveUrl}${path}`, { ...init, signal: controller.signal });
+      const response = await this.fetch(`${this.liveUrl}${path}`, { ...init, signal: controller.signal });
+      // Fetch resolves at the headers. Keep cancellation and the same deadline through a JSON reply.
+      if (response.status === 200 && response.body && (path.startsWith('?') || path === '/ask' || path === '/turn'))
+        return new Response(await response.arrayBuffer(), response);
+      return response;
     } finally {
       clearTimeout(timer);
       outer?.removeEventListener('abort', relay);
@@ -1184,6 +1188,18 @@ export class Listener {
     this.attempted.set(key, '');
     const started = this.now();
     (isChat(request) ? this.talked : this.started).push(started);
+    let ended;
+    try {
+      ended = await this.runTurn(turn, started);
+    } catch {
+      // A local failure must not leave a phantom turn blocking the next message or an upgrade.
+      ended = { reason: turn.answered ? 'ended' : 'error' };
+    }
+    await this.settle(turn, ended, started);
+  }
+
+  async runTurn(turn, started) {
+    const { request } = turn;
     this.log(this.words.received);
     if (this.chatWaits && isChat(request) && this.now() >= this.chatAt) await this.openChat();
     let cwd = this.folderFor(request.projectId);
@@ -1194,11 +1210,11 @@ export class Listener {
     if (this.chatSecret && this.client !== 'gemini' && isChat(request)) {
       const last = lastIn(session());
       const ended = await this.chats.answer(turn, { cwd, line: unmapped ? EMPTY_FOLDER_LINE : '', last: last && sha256(last).toString('hex').slice(0, 16) });
-      if (ended) { await this.settle(turn, ended, started); return; }
+      if (ended) return ended;
     }
     // Any other request opens the conversation's session itself, so the CLI that holds it lets go of it first.
     await this.chats.release(turn.conversation);
-    if (turn.takenBack || turn.paused || this.stopped) { await this.settle(turn, {}, started); return; }
+    if (turn.takenBack || turn.paused || this.stopped) return {};
     let resume = session();
     // The CLI that answered before may still work in that session: Claude Code goes on in a copy of it, Codex says
     // itself when a thread is taken, and Gemini CLI starts anew (the request's packet holds the talk so far).
@@ -1255,10 +1271,10 @@ export class Listener {
     }
     const failed = ended.code !== 0 || ((this.client === 'codex' || this.client === 'gemini') && talk.failed);
     const reply = this.client === 'claude' ? finalReply('claude', ended.stdout) : talk.reply;
-    await this.settle(turn, {
+    return {
       reason: ended.timedOut ? 'timeout' : failed ? 'error' : 'ended', code: ended.code, skipped: /^\W*skipped\W*$/i.test(reply),
       trouble: !failed ? '' : this.client === 'claude' ? explain('claude', ended) : talk.trouble || explain(this.client, ended),
-    }, started);
+    };
   }
 
   /** The CLI's own session holds the talk up to this answer, so its next message needs no history. */

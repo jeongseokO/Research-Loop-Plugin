@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.17.2 — 2026-12-30
+
+Live checks that an idle Codex session can respond before handing it your next question. The web app can nudge a listener that missed a signed request without sending a second question. The activity list now checks completion records so an old listener cannot keep a finished answer on the list.
+
+- 대화를 한동안 쉬었다가 이어갈 때 Codex가 응답하는지 확인합니다. 기존 세션을 쓸 수 없으면 앞 대화를 참고할 수 있는 새 세션에서 질문을 시작합니다.
+- 수신기가 아직 가져가지 않은 질문은 웹에서 기존 서명으로 한 번 더 알립니다. 수신한 질문을 다시 보내거나 새로 승인을 요청하지 않습니다.
+- 답변이 끝난 뒤 수신기가 계속 작업 중으로 보고해도 완료 기록을 확인해 진행 목록에서 제외합니다. 별도로 실행 중인 작업은 그대로 둡니다.
+
 ## 2.17.1 — 2026-12-29
 
 Live reduces repeated checks while an update waits for active tasks to finish. The server also helps existing listeners when their temporary task limit differs from your settings. The updated plugin waits longer between checks if it keeps getting quick replies with nothing to do. You can keep working without signing in again or changing your settings.

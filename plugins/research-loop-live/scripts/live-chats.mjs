@@ -1,7 +1,7 @@
 import { actOf, answerDelivery, nativeChatName, remarkParts, stepOf, usageOf, watched } from './live-activity.mjs';
 import { CODEX_PLUGIN_SERVER, json, requestArgs } from './live-connections.mjs';
 import { sha256 } from './live-sign.mjs';
-import { claudeAnswer, claudeQuestion, claudeTrouble, codexAnswer, codexQuestion, cut, deliveryReminder, explain, missingNativeSession, noteCompaction, refusal, upTo } from './live-turns.mjs';
+import { claudeAnswer, claudeQuestion, claudeTrouble, codexAnswer, codexQuestion, cut, deliveryReminder, explain, missingNativeSession, noteCompaction, refusal, unusableResume, upTo } from './live-turns.mjs';
 
 // A person's own talk with their AI goes on in one open CLI, as it does in the CLI's own app: their words reach it as
 // they were typed, what they add while it works reaches it at once, stopping it keeps the talk, and it can come back
@@ -626,6 +626,18 @@ class CodexChat extends Chat {
     });
   }
 
+  // Check only an idle app-server, before giving it the next message. Even an unsupported-method
+  // reply proves the process can hear us. Never retry a turn/start that may already be running.
+  async responsive() {
+    let timer;
+    try {
+      return await Promise.race([
+        this.call('thread/loaded/list', { limit: 1 }).then(() => !this.over),
+        new Promise(resolve => { timer = setTimeout(() => resolve(false), Math.min(3_000, this.listener.chatOpenMs)); }),
+      ]);
+    } finally { clearTimeout(timer); }
+  }
+
   async start({ write, end, waitForThread }) {
     const readyToSend = waitForThread?.();
     const { listener } = this;
@@ -644,12 +656,14 @@ class CodexChat extends Chat {
     // A departing writer may still hold this thread. Only a refused resume is tried again, never a turn.
     if (locked(thread?.error)) { await new Promise((resolve) => setTimeout(resolve, 350)); thread = await reopen(); }
     if (thread?.error && !locked(thread.error) && !missingNativeSession(thread.error)) return this.unready(thread.error);
-    if (thread?.error) { this.anew = true; this.goesBy = this.begun(); }
-    if (!thread || thread.error) thread = await this.call('thread/start', { ...options, ephemeral: !this.conversation });
+    if (unusableResume(thread)) {
+      if (this.resume) { this.anew = true; this.goesBy = this.begun(); }
+      thread = await this.call('thread/start', { ...options, ephemeral: !this.conversation });
+    }
     listener.noteModel(thread.result?.model, thread.result?.reasoningEffort);
     const id = thread.result?.thread?.id;
+    if (thread.error || typeof id !== 'string' || !id) return this.unready(thread.error);
     if (readyToSend && !readyToSend()) return;
-    if (thread.error || typeof id !== 'string') return this.unready(thread.error);
     this.spoke = true;
     this.nameless = Boolean(this.conversation) && id !== this.resume && !thread.result.thread.name;
     this.session = id;
@@ -814,8 +828,12 @@ export class Chats {
     const { listener } = this, { conversation } = turn, key = conversation ?? turn;
     const made = JSON.stringify([cwd, listener.plan, listener.turnModel(), listener.permissionMode()]);
     const open = this.open.get(key);
-    if (open && (open.made === made || open.current || open.waiting.size)) { open.instructions = line; return open; }
+    if (open && (open.made === made || open.current || open.waiting.size)) {
+      const idle = !open.current && !open.waiting.size && open instanceof CodexChat && listener.now() - open.restedAt >= 30_000;
+      if (!idle || await open.responsive() || open.current || open.waiting.size) { open.instructions = line; return open; }
+    }
     await this.release(key);
+    if (gone(turn, listener)) return;
     const resume = conversation && !anew ? listener.shelf.session(conversation, cwd) : null;
     // A CLI still at work in the background holds that session: Claude Code goes on in a copy of it.
     const fork = Boolean(resume) && [...listener.left.values()].includes(conversation);
@@ -832,6 +850,7 @@ export class Chats {
     this.open.delete(chat.key);
     this.open.set(chat.key, chat);
     if (chat.background) return;
+    chat.restedAt = this.listener.now();
     chat.clock = setTimeout(() => void this.release(chat.key), this.listener.warmMs);
     const idle = [...this.open.values()].filter((each) => !each.current && !each.waiting.size && !each.background);
     for (const each of idle.slice(0, -WARM)) void this.release(each.key);
