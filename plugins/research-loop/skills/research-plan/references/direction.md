@@ -11,11 +11,11 @@ The project question in its own words, the claim the work needs, the runs so far
 ## Steps
 
 1. State the question the project exists to answer and the observation that would answer it. If no run has looked there yet, that is the finding.
-2. Sort the runs so far: changed the answer, ruled something out, or only moved a number. Hold each gain against the spread. Several changes inside it are a plateau, and another setting of the same kind will not end it.
+2. Which runs changed a decision, ruled out a rival or only moved a score? Compare the gap to the target with recent gains, paired uncertainty and added complexity. Small changes alone prove neither a plateau nor equivalence.
 3. Take the run being considered and ask what would be done differently after each outcome. When nothing would, advise against it plainly.
 4. Look for the run that could rule out an explanation or sink the plan early and cheaply. Prefer it to one that can only confirm. A big question with no way to attack it yet is not next either: name the piece that can be attacked.
 5. Set the care by the decision: one run for a pipeline or a pilot; matched baselines, several seeds and a prediction written first for what will be claimed.
-6. Recommend one step, with its cost and what each outcome would lead to.
+6. Compare learning per cost with reanalysis, switching questions and stopping. If no decision justifies more runs, allocate none. Say what evidence would reopen the question. Otherwise recommend one step with cost and consequences.
 
 ## Answer
 

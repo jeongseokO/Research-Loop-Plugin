@@ -13,7 +13,7 @@ Choose the outcome the person wants. Read only the matching guide. If a request 
 - [Design, review and revise an experiment](references/experiment-design.md) · “이 실험 설계로 두 가설을 구분할 수 있는지 점검하고 부족하면 다시 설계해줘.”
 - [Give a partner's view](references/partner.md) · “지금이라면 무엇부터 하겠어?”
 
-For a new or existing experiment plan, use `get_guide(topic:research, section:experiment-design)` online or the linked guide offline. For completed results, use research-analysis.
+For a new or existing experiment plan, use `get_guide(topic:research, section:experiment-design)` online or the linked guide offline. First ask what existing evidence settles and what merits a run. For a scientific claim, show which explanation could survive success and what new prediction would distinguish it. For surprises, revise one explanation to account for both the original finding and the exception. For operational decisions, keep the stated scope. For completed results, use research-analysis.
 
 ## Working with the evidence
 

@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.18.2 — 2027-01-01
+
+Ask your AI which experiment would change a decision. It checks existing evidence before proposing runs, looks for explanations that could survive a positive result, and uses unexpected results to suggest a testable prediction. When more tuning is unlikely to help, it explains when to stop and what evidence would justify trying again.
+
+- 추가 실험 전에 기존 기록에서 답할 수 있는 질문과 목표까지 남은 차이를 살핍니다. 작은 차이라도 실제 선택에 중요하면 검증 방법을 제안합니다.
+- 기대한 결과가 나와도 남는 다른 설명을 찾고, 두 설명을 구분할 대조 실험을 설계합니다.
+- 예상과 어긋난 결과가 있으면 기존 관찰과 예외를 함께 설명하는 가설을 제안하고 새로운 조건에서 확인할 예측을 정합니다.
+
 ## 2.18.1 — 2026-12-31
 
 Ask your AI to design an experiment or review an existing plan. It checks what the experiment can decide, how the groups compare, which observations are independent, what fits the budget and how to interpret the results. When you request a redesign, it revises the plan and checks it again, flagging any assumptions that still need evidence.
