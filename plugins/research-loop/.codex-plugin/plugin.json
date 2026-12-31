@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.18.0",
+  "version": "2.18.1",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Bring schedules, finished tasks and selected parts of a page onto one Space board. Zoom out to follow connections and open a card to return to its source. You can also ask your AI to assign a task to a named teammate, preview a local PowerPoint file, and export slides with improved Korean text support on Mac.",
+        "release_notes": "Ask your AI to design an experiment or review an existing plan. It checks what the experiment can decide, how the groups compare, which observations are independent, what fits the budget and how to interpret the results. When you request a redesign, it revises the plan and checks it again, flagging any assumptions that still need evidence.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

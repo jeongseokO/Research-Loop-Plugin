@@ -47,7 +47,7 @@ Claude Code를 다시 시작하고 대화창에서 `/mcp` → Research Loop → 
 
 | 메뉴 | 이런 일을 할 때 | 질문 예시 |
 | --- | --- | --- |
-| [연구 방향과 실험 설계](plugins/research-loop/skills/research-plan/SKILL.md) | 방향 점검, 새 아이디어, 실험 설계, 우선순위 제안 | 두 가설 중 어느 쪽이 맞는지 어떻게 확인할까? |
+| [연구 방향과 실험 설계](plugins/research-loop/skills/research-plan/SKILL.md) | 방향 점검, 새 아이디어, 우선순위 제안, [실험 설계와 검토](plugins/research-loop/skills/research-plan/references/experiment-design.md) | 이 계획으로 두 가설을 구분할 수 있을까? 어렵다면 다시 설계하고 점검해 줘. |
 | [결과 분석과 검증](plugins/research-loop/skills/research-analysis/SKILL.md) | 실험값 비교, 증거 평가, 주장 검토 | 비용까지 비교해도 이 결과를 믿을 수 있을까? |
 | [증명과 개념 설명](plugins/research-loop/skills/research-theory/SKILL.md) | 증명 쓰기와 검토, 어려운 개념을 쉬운 예로 설명 | 이 보조정리를 증명해 줘. 틀렸으면 반례를 보여 줘. |
 | [문헌 조사와 논문 구성](plugins/research-loop/skills/research-paper/SKILL.md) | 문헌 찾기, 기여와 독창성 점검, 논문 구성과 본문 쓰기 | 가장 가까운 선행 연구와 어떤 차이가 있지? |
@@ -73,7 +73,7 @@ Claude Code를 다시 시작하고 대화창에서 `/mcp` → Research Loop → 
 
 Claude 앱은 플러그인을 가져온 마켓플레이스에서 새 버전을 확인합니다(바로 받으려면 Customize → Plugins에서 마켓플레이스의 Update). Codex는 시작할 때 새 버전을 받습니다. Claude Code는 대화창의 `/plugin` → Marketplaces → research-loop에서 자동 업데이트(Enable auto-update)를 한 번 켜 둡니다. 새 버전은 다시 연 뒤 새 대화부터 적용됩니다. 업데이트하려고 다시 설치하지 마세요. VS Code나 앱에서 설치하면 로그인을 새로 하게 되고 'AI 연결'에 연결이 하나 더 생깁니다.
 
-현재 패키지: **2.18.0** — 웹사이트·MCP 서버·패널과 같은 번호입니다. 무엇이 바뀌었는지는 [변경 내역](CHANGELOG.md)에 있습니다.
+현재 패키지: **2.18.1** — 웹사이트·MCP 서버·패널과 같은 번호입니다. 무엇이 바뀌었는지는 [변경 내역](CHANGELOG.md)에 있습니다.
 
 ## 공유 서버에서 사용
 

@@ -34,7 +34,7 @@ Use [Research Loop](skills/research-loop/SKILL.md) for project records, [method 
 
 | Menu | What it helps with | Try asking |
 | --- | --- | --- |
-| [research-plan](skills/research-plan/SKILL.md) | Direction, new ideas, experiment design and priorities | What should I run next, and is this line worth continuing? |
+| [research-plan](skills/research-plan/SKILL.md) | Direction, new ideas, priorities and [experiment design](skills/research-plan/references/experiment-design.md) | Can this plan distinguish the two hypotheses? If needed, revise it and check again. |
 | [research-analysis](skills/research-analysis/SKILL.md) | Results, evidence and critique | Does the gain hold at the same cost? |
 | [research-theory](skills/research-theory/SKILL.md) | Proofs, and hard concepts explained simply | Prove this lemma, or show me where it fails. |
 | [research-paper](skills/research-paper/SKILL.md) | Related work, novelty, framing and writing the sections | Which prior paper is closest, and what did we add? |

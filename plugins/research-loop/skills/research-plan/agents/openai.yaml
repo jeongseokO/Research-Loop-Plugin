@@ -1,3 +1,3 @@
 interface:
   display_name: "연구 방향과 실험 설계"
-  short_description: "대안을 비교하고 다음 실험에서 바꿀 조건과 판정 기준을 정합니다."
+  short_description: "연구 방향을 비교하고 실험을 설계한 뒤, 부족한 점을 고쳐 다시 점검합니다."

@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.18.1 — 2026-12-31
+
+Ask your AI to design an experiment or review an existing plan. It checks what the experiment can decide, how the groups compare, which observations are independent, what fits the budget and how to interpret the results. When you request a redesign, it revises the plan and checks it again, flagging any assumptions that still need evidence.
+
+- 실험 계획의 가설과 비교 조건, 독립 반복, 표본 수와 예산, 분석 기준을 원문에 비추어 검토합니다.
+- 재설계를 요청하면 수정 전후를 같은 기준으로 검토합니다. 근거가 부족하면 필요한 정보를 알려 줍니다.
+- 연구 방향과 실험 설계 메뉴에서 검토 예시와 근거 문헌을 볼 수 있습니다. 설계 요청만으로 실험을 실행하거나 기록을 변경하지 않습니다.
+
 ## 2.18.0 — 2026-12-31
 
 Bring schedules, finished tasks and selected parts of a page onto one Space board. Zoom out to follow connections and open a card to return to its source. You can also ask your AI to assign a task to a named teammate, preview a local PowerPoint file, and export slides with improved Korean text support on Mac.

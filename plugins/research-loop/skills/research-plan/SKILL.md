@@ -1,6 +1,6 @@
 ---
 name: research-plan
-description: Decide what to do next in the research, find new ideas, design an experiment or rethink a stalled method. “다음에 뭐 돌릴까?”처럼 방향을 정할 때 씁니다.
+description: Choose a research direction, find ideas or rethink a method. Design, review and revise experiment plans. “다음에 뭐 돌릴까?”부터 실험 설계·평가·재설계까지.
 ---
 
 # 연구 방향과 실험 설계
@@ -10,10 +10,10 @@ Choose the outcome the person wants. Read only the matching guide. If a request 
 - [Check the direction](references/direction.md) · “다음에 뭐 돌릴까? 이거 계속해도 될까?”
 - [Find other approaches](references/ideate.md) · “다른 접근법도 있을까?”
 - [Rethink the method](references/rethink-method.md) · “이 방법이 막힌 이유를 다시 짚어줘.”
-- [Design an experiment](references/experiment-design.md) · “두 가설을 구분하는 실험을 설계해줘.”
+- [Design, review and revise an experiment](references/experiment-design.md) · “이 실험 설계로 두 가설을 구분할 수 있는지 점검하고 부족하면 다시 설계해줘.”
 - [Give a partner's view](references/partner.md) · “지금이라면 무엇부터 하겠어?”
 
-For results already measured, use research-analysis. For a choice about the next experiment, start here.
+For a new or existing experiment plan, use `get_guide(topic:research, section:experiment-design)` online or the linked guide offline. For completed results, use research-analysis.
 
 ## Working with the evidence
 

@@ -1,32 +1,34 @@
-# Design an experiment
+# Design, review and revise an experiment
 
-Plan an experiment, or check a plan before compute is spent. Asked as "design an experiment for this", "what should we run", "실험 설계해줘", "이 계획 점검해줘".
+Design or audit a protocol, including retrospective reviews. Asked as "design an experiment", "review the plan", "실험 설계해줘", "이 실험 설계를 점검해 주세요", "다시 설계해줘".
 
-Not for reading results that are already in (analyze-results, evaluate) or recording a finished run (the experiment record's own template).
+Not for choosing a direction (direction) or judging measured effects (analyze-results, evaluate).
 
 ## Read first
 
-The question the experiment serves, its hypothesis, earlier experiments and their settings, the dataset pages, and the budget and deadline in the plan.
+Use the actual draft or get_research_page for a saved plan. If unavailable, request it. Identify its version and outcomes seen. Check the question, prior runs, settings, data, units, budget and deadline.
 
 ## Steps
 
-1. Decision first: what will be done differently for each outcome. When every outcome leads to the same next step, the experiment is not needed.
-2. Write the hypothesis and the prediction before running: the expected direction and rough size, and the result that would count against it. With none given, propose one from the numbers at hand, mark it as yours and ask.
-3. Variables: what is changed (one thing per comparison), what is measured (the metric and why it measures the claim, with time and memory beside quality), and what is held fixed (data, budget, tuning effort, evaluation code, seeds).
-4. Comparisons: the strongest fair baseline and a simple one, one ablation for each component that is credited, and a control that should show no effect, to catch a broken pipeline.
-5. Enough runs to see the predicted size over the spread, with seeds and splits fixed in advance, not chosen afterwards. With no spread known, ask for the runs' values or measure it in the pilot.
-6. Order by cost: a pilot that can fail in minutes, then the smallest run that can decide, then the full grid only if still needed. State the stop rule and the compute estimate.
+1. Decision. Define the target population, primary outcome, contrast, units and smallest meaningful difference, with reasons. State the hypothesis, a plausible rival, their different predictions and what would refute each. Quantify if supported. If no outcome changes a decision, recommend stopping.
+2. Comparison. Specify each arm and what stays fixed. Use a strong fair baseline, a simple control and targeted ablations where informative. Cross factors to test interactions. In ML match starting model, exposure, tuning budget and scoring unless varied by design. Separate selection from testing and check group or time leakage. Compare latency and memory alongside quality for efficiency claims.
+3. Replication. Identify assignment, observation and analysis units and which are independent. Randomize within relevant blocks, pair or blind where feasible. Explain residual confounding. Account for clustering and repeated measures. Items from one run cannot establish training stability.
+4. Feasibility. Justify coverage or independent sample size by precision, power or budget sensitivity. Check access, consent and approvals as needed. Show assumptions and arithmetic, including attrition, time and compute. If unknown variability prevents planning, propose a capped pilot with a decision rule. Defer confirmation.
+5. Analysis. Prespecify the estimator and uncertainty at the right unit, exclusions, missing or failed runs, multiple comparisons and stopping. Map favorable, contrary and inconclusive outcomes to different actions. A nonsignificant result alone cannot establish equivalence.
+6. Audit the plan as written, including your own draft. For each check cite a passage or gap, explain its impact and mark pass, revise or blocked. Justify exceptions. Missing critical input blocks readiness. Otherwise any defect requires revision. All five must pass for the stated scope to be ready. For design or redesign, fix what you can, then reread and recheck all five. Never weaken criteria to pass. Stop when ready or stuck. Show open issues and ask only for decisive inputs. For review alone, offer fixes only.
 
 ## Answer
 
-Table: condition | what changes | what is fixed | metric | predicted. Then the run order with costs, the stop rule, and what each outcome leads to.
+Table: check | plan evidence | verdict | risk | smallest fix. Give the verdict per version, changes, residual limits and, when designing, the revised protocol by arm. Label self-review.
 
-Example row (invented): control without rescoring | rescoring off | data, budget, seeds 0 to 4 | recall@10 | drops 3 to 5 points; no drop means rescoring is not the cause.
+Example row (invented): comparison | B trains twice as long | revise | extra training explains gain | match tokens.
 
 ## In Research Loop
 
-An experiment record per get_guide(topic:record, type:experiment), with the prediction in fields.prediction before any run and the model it starts from in fields.startModel, linked to its question and method. Running it is a separate decision by the person.
+Save only when asked. Use get_guide(topic:record, type:experiment). Link question and method. Put protocol under 실험 설계, model in fields.startModel if relevant and prior forecast in fields.prediction. Verify the saved revision.
 
 ## Limits
 
-A design is not permission to run. Do not add a condition that cannot change the decision. When the metric, split or seeds change after results are seen, say so on the page.
+A design is not permission to run. Never backfill predictions or invent thresholds. Preserve the original after outcomes. Label post hoc changes exploratory and confirm on fresh evidence.
+
+See the [worked review and sources](../examples/experiment-design.md) for a redesign with paired runs.
