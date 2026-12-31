@@ -14,8 +14,10 @@ const KO = {
   choosing: '웹사이트에서 고르기를 기다립니다.',
   chosen: '고른 대로 이어 갑니다.',
   unchosen: '고르지 않아 AI가 정해서 이어 갑니다.',
-  modeChosen: (mode) => ({ acceptEdits: '웹사이트에서 고른 대로 파일 편집은 묻지 않고 합니다.', auto: '웹사이트에서 고른 대로 자동 모드로 답합니다.' })[mode] ?? 'Claude Code 설정대로 권한을 묻습니다.',
-  modeRefused: (why) => `웹사이트에서 고른 권한 모드는 ${why === 'unpaired' ? '페어링한 기기가 서명하지 않아' : '서명을 확인할 수 없어'} 쓰지 않습니다. Claude Code 설정대로 묻습니다.`,
+  modeChosen: (mode, client) => client === 'codex' ? '다음 요청에서 Codex의 권한 설정을 확인합니다.' :
+    ({ acceptEdits: '웹사이트에서 고른 대로 파일 편집은 묻지 않고 합니다.', auto: '웹사이트에서 고른 대로 자동 모드로 답합니다.' })[mode] ?? 'Claude Code 설정대로 권한을 묻습니다.',
+  modeRefused: (why, client) => client === 'codex' ? '권한 설정을 확인할 수 없습니다. 페어링한 기기에서 Codex 권한을 다시 선택해 주세요.' :
+    `웹사이트에서 고른 권한 모드는 ${why === 'unpaired' ? '페어링한 기기가 서명하지 않아' : '서명을 확인할 수 없어'} 쓰지 않습니다. Claude Code 설정대로 묻습니다.`,
   refused: (why) => ({ expired: '10분 동안 답이 없어 거절했습니다.', unverified: '서명을 확인할 수 없어 거절했습니다.', unpaired: '페어링한 기기가 없어서 거절했습니다.', paused: '모든 연결이 잠시 멈춰 거절했습니다.' })[why] ?? '거절했습니다.',
   unpaired: '이 컴퓨터와 페어링한 기기가 없어서 웹사이트에서는 허용할 수 없습니다. Claude Code나 Gemini CLI에서는 /research-loop-live:pair, Codex에서는 $research-loop-live:pair 를 입력하세요.',
   paused: 'Research Loop이 모든 연결을 잠시 멈췄습니다. 하던 일을 멈추고 기다립니다.',
@@ -77,8 +79,10 @@ const EN = {
   choosing: 'A question with choices waits on the website.',
   chosen: 'Going on as chosen.',
   unchosen: 'Nothing was chosen. The AI decides and goes on.',
-  modeChosen: (mode) => ({ acceptEdits: 'As chosen on the website, file edits go ahead without asking.', auto: 'As chosen on the website, turns run in auto mode.' })[mode] ?? 'Permissions are asked as Claude Code is set.',
-  modeRefused: (why) => `The permission mode chosen on the website is not used: ${why === 'unpaired' ? 'no paired device signed it' : 'its signature could not be verified'}. Permissions are asked as Claude Code is set.`,
+  modeChosen: (mode, client) => client === 'codex' ? 'Live will check the Codex permission setting on the next request.' :
+    ({ acceptEdits: 'As chosen on the website, file edits go ahead without asking.', auto: 'As chosen on the website, turns run in auto mode.' })[mode] ?? 'Permissions are asked as Claude Code is set.',
+  modeRefused: (why, client) => client === 'codex' ? 'Live could not verify the Codex permission setting. Choose it again on a paired device.' :
+    `The permission mode chosen on the website is not used: ${why === 'unpaired' ? 'no paired device signed it' : 'its signature could not be verified'}. Permissions are asked as Claude Code is set.`,
   refused: (why) => ({ expired: 'Refused: no answer within ten minutes.', unverified: 'Refused: the signature could not be verified.', unpaired: 'Refused: no device is paired.', paused: 'Refused: every listener is paused.' })[why] ?? 'Refused.',
   unpaired: 'No device is paired with this computer, so nothing can be allowed from the website. Run /research-loop-live:pair in Claude Code or Gemini CLI, or $research-loop-live:pair in Codex.',
   paused: 'Research Loop paused every listener. The turns stopped; it waits.',

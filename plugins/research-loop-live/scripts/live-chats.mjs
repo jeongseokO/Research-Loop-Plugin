@@ -175,6 +175,7 @@ export const answerTo = ({ question }, words) => words.split('\n').find((line) =
 class Chat {
   constructor(chats, { key, conversation, cwd, made, line, resume, fork, anew }) {
     Object.assign(this, { chats, listener: chats.listener, key, conversation, cwd, made, instructions: line, resume, fork, anew });
+    this.permission = this.listener.permission;
     // The turn the CLI is on, what was handed to it and not yet taken up, and how much it left running.
     this.current = null;
     this.waiting = new Map();
@@ -649,7 +650,7 @@ class CodexChat extends Chat {
     if (ready.error) return this.unready(ready.error);
     this.write({ method: 'initialized' });
     const { model } = listener.turnModel();
-    const options = await codexThreadOptions(listener, this.call.bind(this), this.cwd, this.instructions, model);
+    const options = await codexThreadOptions(listener, this.call.bind(this), this.cwd, this.instructions, model, this.permission);
     if (!options) return this.unready({ message: 'Live could not confirm the Codex workspace policy.' });
     const reopen = () => this.call('thread/resume', { ...options, threadId: this.resume, excludeTurns: true });
     const locked = (error) => error?.message === `thread ${this.resume} already has an active writer`;
@@ -665,6 +666,7 @@ class CodexChat extends Chat {
     const id = thread.result?.thread?.id;
     if (thread.error || typeof id !== 'string' || !id) return this.unready(thread.error);
     if (!codexPolicyMatches(options, thread.result)) return this.unready({ message: 'Codex did not apply the Live workspace policy.' });
+    listener.noteCodexMode(this.permission, true);
     if (readyToSend && !readyToSend()) return;
     this.spoke = true;
     this.nameless = Boolean(this.conversation) && id !== this.resume && !thread.result.thread.name;
@@ -673,6 +675,7 @@ class CodexChat extends Chat {
   }
 
   unready(error) {
+    this.listener.noteCodexMode(this.permission, false);
     this.trouble = cut(error?.message ?? 'Codex could not start the turn.');
     this.end();
   }
@@ -828,7 +831,7 @@ export class Chats {
    */
   async chatFor(turn, cwd, line, anew) {
     const { listener } = this, { conversation } = turn, key = conversation ?? turn;
-    const made = JSON.stringify([cwd, listener.plan, listener.turnModel(), listener.permissionMode()]);
+    const made = JSON.stringify([cwd, listener.plan, listener.turnModel(), listener.client === 'codex' ? listener.permission : listener.permissionMode()]);
     const open = this.open.get(key);
     if (open && (open.made === made || open.current || open.waiting.size)) {
       const idle = !open.current && !open.waiting.size && open instanceof CodexChat && listener.now() - open.restedAt >= 30_000;

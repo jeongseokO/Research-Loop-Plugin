@@ -32,15 +32,25 @@ Reopen the AI client once after installing: a session that was already open does
 
 To approve actions from the website, pair the device you will approve from. Enter `/research-loop-live:pair` in Claude Code or Gemini CLI, or `$research-loop-live:pair` in Codex, and open the link on that laptop or phone within a day. Pairing finishes when the listener on this computer takes it, usually within a minute. In Claude Code and Gemini CLI the pair command starts the listener first if it is not running, so you can pair without reopening.
 
+## Choose how Live requests approval
+
+In **Settings → AI connections**, expand the AI you connected. Under **My computer**, choose **Run permissions** for the computer that runs the CLI and press **Apply**. You can also select the model name or the lock in the conversation composer. If the control is missing, update the Live listener on the work computer. Let current work finish before restarting a client.
+
+A device paired with that computer signs any choice other than the default. The listener verifies the signature for its installation and uses the mode for the next request. Check the reported mode there. Existing turns keep their permissions, and the CLI settings you use outside Live stay unchanged.
+
+- **Codex** offers **Live default**, **Manual approval**, **Auto-review** and **Read-only**. Manual approval routes additional permission requests to you. Auto-review uses Codex’s own `auto_review` to approve or decline eligible requests. Some requests may still need your decision. Read-only prevents local file edits. Research Loop MCP permissions are managed separately.
+- **Claude Code** offers **As the CLI is set**, **Accept edits** and **Auto mode**. Accept edits can still ask before running a command. In Auto mode, Claude reviews the action and asks when needed.
+
+The browser can reuse passkey verification for up to eight hours. Each action that needs your approval still appears in the conversation. **Allow once** applies to one request. **Allow for this task**, when offered, applies within the scope the CLI supports for that session. Live declines a request left unanswered for ten minutes.
+
+**Local Codex limits.** To limit Codex just for Live, create an empty file named `~/.research-loop/live/codex-workspace` before the next listener starts. With **Live default** selected, this limits unrestricted access with no prompts to workspace writes with on-request approvals. Remove the file to restore the CLI defaults at the next listener start. Active listeners keep their current settings. Live preserves local read-only restrictions. Codex’s configured writable roots and network rules still apply. If Live cannot confirm the requested Codex policy, it stops before sending the question.
+
 ## What it runs
 
 The plugin starts a listener on that computer and learns the project folder when you use Research Loop there. In **Settings → AI connections**, choose the computer and enable background listening to keep answering after the last terminal closes. A remote server must stay awake and online. After the server restarts, open the AI client once to start listening again.
 
 - Each request runs as a turn in the selected CLI. Use the computer’s session setting to run 1, 2, 3, 5, 8 or unlimited turns at once. The default is three. A long turn can continue beyond 30 minutes.
-- A turn works in its project's folder, with the permissions you set in the CLI. What the CLI would ask you at the terminal is asked on the website; with no answer in ten minutes, it declines. When Claude Code asks you to choose, your next message in the conversation is the answer.
-- For Claude Code you can choose, in the website's AI menu, the permission mode its turns start in: as the CLI is set, accept edits, or auto mode. Accept edits and auto mode are signed by a device paired to that computer, as an approval is; the listener checks the signature and keeps the choice in `~/.research-loop/live`.
-- Approval on the website requires a device paired to that computer.
-- To limit Codex just for Live, create an empty file named `~/.research-loop/live/codex-workspace` before the next listener starts. Remove it to return to CLI defaults on the next start. Active listeners keep their current settings. Live asks Codex to use workspace writes and on-request approvals in place of unrestricted access with no prompts. Read-only stays read-only. For custom profiles or unconfirmed settings, Live stops before sending the question. Codex's configured writable roots and network rules still apply.
+- A turn works in its project’s folder. When Claude Code asks you to choose, your next message in the conversation is the answer.
 - Diagnostic logs are named `live-claude.log`, `live-codex.log` or `live-gemini.log` in the plugin’s data folder.
 - The plugin keeps its installation ID, settings, locks, session markers and a 12-hour listening ticket in its private data folder. The ticket lets the listener learn that a request is waiting and report whether its turn ended.
 - In Codex and Claude Code, a conversation on the website goes on in one open CLI. Your words reach it as you typed them, a message you add while it runs a step joins the answer, and stopping an answer keeps the conversation. The CLI closes after ten minutes without a message, and your next message opens the same session again. Live uses a separate in-memory secret for this and saves the final reply through the existing task checks. Questions with attached records and older connections use the original tool flow, as does the first message after a restart.

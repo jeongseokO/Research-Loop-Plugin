@@ -227,21 +227,40 @@ export function unusableResume(reply) {
   return !thread?.id || thread.status?.type === 'active' || thread.status?.type === 'systemError';
 }
 
-// This restriction belongs to the local listener. A request cannot supply a permission policy.
-export async function codexThreadOptions(listener, call, cwd, line, model) {
+// Only the listener's local restriction and a verified per-computer choice can affect a thread.
+export async function codexThreadOptions(listener, call, cwd, line, model, permission) {
   const options = { cwd, developerInstructions: line, ...(model ? { model } : {}) };
-  if (!listener.codexWorkspace) return options;
+  if (permission?.blocked) return null;
+  const mode = permission?.mode;
+  const reset = !mode && permission?.signedAt > 0;
+  if (!listener.codexWorkspace && !mode && !reset) return options;
   const { result } = await call('config/read', { cwd, includeLayers: false, excludeOrigins: true });
   const config = result?.config;
+  // A resumed thread may remember an earlier review override. Restore the local reviewer explicitly.
+  if (reset) {
+    if (!config) return null;
+    options.approvalsReviewer = config.approvals_reviewer ?? 'user';
+    if (!listener.codexWorkspace) return options;
+  }
   // Never replace a custom permission profile or an unknown policy with a broader one.
   if (!config?.approval_policy || config.default_permissions || !['read-only', 'workspace-write', 'danger-full-access'].includes(config.sandbox_mode)) return null;
   options.sandbox = config.sandbox_mode === 'read-only' ? 'read-only' : 'workspace-write';
   options.approvalPolicy = config.sandbox_mode === 'danger-full-access' && config.approval_policy === 'never'
     ? 'on-request' : config.approval_policy;
+  if (mode === 'codexRead') {
+    options.sandbox = 'read-only';
+    options.approvalPolicy = 'never';
+  } else if (mode === 'codexAsk' || mode === 'codexReview') {
+    // A local ban on escalation or a more restrictive policy must survive a choice on the website.
+    if (options.approvalPolicy === 'never' || (mode === 'codexReview' &&
+        (options.approvalPolicy !== 'on-request' || options.sandbox === 'read-only'))) return null;
+    options.approvalsReviewer = mode === 'codexReview' ? 'auto_review' : 'user';
+  }
   return options;
 }
 
 export function codexPolicyMatches(options, result) {
+  if (options.approvalsReviewer && options.approvalsReviewer !== result?.approvalsReviewer) return false;
   if (!options.sandbox) return true;
   const expected = options.sandbox === 'read-only' ? 'readOnly' : 'workspaceWrite';
   return result?.sandbox?.type === expected && isDeepStrictEqual(result.approvalPolicy, options.approvalPolicy);
@@ -254,6 +273,7 @@ export function codexPolicyMatches(options, result) {
  * answer; it keeps the Agent's last words and how the turn ended, and ends the server's input once it has.
  */
 export function codexTalk(listener, turn, promptFor, { cwd, model, line, resume }) {
+  const { permission } = listener;
   let write = () => undefined, end = () => undefined, next = 0, threadId = '';
   const calls = new Map(), files = new Map(), waiting = new Map();
   const send = (message) => write(`${JSON.stringify(message)}\n`);
@@ -267,8 +287,11 @@ export function codexTalk(listener, turn, promptFor, { cwd, model, line, resume 
       const ready = await call('initialize', { clientInfo: { name: 'research-loop-live', title: 'Research Loop Live', version: '1.1.0' }, capabilities: null });
       if (ready.error) return talk.fail(ready.error);
       send({ method: 'initialized' });
-      const options = await codexThreadOptions(listener, call, cwd, line, model);
-      if (!options) return talk.fail({ message: 'Live could not confirm the Codex workspace policy.' });
+      const options = await codexThreadOptions(listener, call, cwd, line, model, permission);
+      if (!options) {
+        listener.noteCodexMode(permission, false);
+        return talk.fail({ message: 'Live could not confirm the Codex workspace policy.' });
+      }
       const stopped = () => turn.takenBack || turn.paused || listener.stopped;
       const reopen = () => call('thread/resume', { ...options, threadId: resume, excludeTurns: true });
       const locked = error => resume && error?.message === `thread ${resume} already has an active writer`;
@@ -279,13 +302,17 @@ export function codexTalk(listener, turn, promptFor, { cwd, model, line, resume 
         if (stopped()) return end();
         thread = await reopen();
       }
-      if (thread?.error && !locked(thread.error) && !missingNativeSession(thread.error)) return talk.fail(thread.error);
+      if (thread?.error && !locked(thread.error) && !missingNativeSession(thread.error)) {
+        listener.noteCodexMode(permission, false);
+        return talk.fail(thread.error);
+      }
       if (stopped()) return end();
       if (unusableResume(thread)) thread = await call('thread/start', { ...options, ephemeral: !turn.conversation });
       listener.noteModel(thread.result?.model, thread.result?.reasoningEffort);
       threadId = thread.result?.thread?.id;
-      if (thread.error || typeof threadId !== 'string' || !threadId) return talk.fail(thread.error);
-      if (!codexPolicyMatches(options, thread.result)) return talk.fail({ message: 'Codex did not apply the Live workspace policy.' });
+      const confirmed = !thread.error && typeof threadId === 'string' && Boolean(threadId) && codexPolicyMatches(options, thread.result);
+      listener.noteCodexMode(permission, confirmed);
+      if (!confirmed) return talk.fail(thread.error ?? { message: 'Codex did not apply the Live workspace policy.' });
       if (readyToSend && !readyToSend()) return;
       if (stopped()) return end();
       // Only a fresh, durable thread. Naming is advisory and must never hold up a turn on older hosts.

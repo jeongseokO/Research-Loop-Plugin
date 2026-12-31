@@ -68,7 +68,7 @@ import { ACTS, actOf, legacyAct, usageOf } from './live-activity.mjs';
 export { ACTS, actOf, usageOf };
 import { CHAT_ID, Chats, isChat } from './live-chats.mjs';
 export { isChat };
-import { PERMISSION_MODES, SIGN_ORIGIN, SIGN_RP_ID, modeTrouble, pairingHolds, pairingSecret, passkeyKey, proofTrouble, sha256 } from './live-sign.mjs';
+import { SIGN_ORIGIN, SIGN_RP_ID, modeTrouble, pairingHolds, pairingSecret, passkeyKey, permissionFor, proofTrouble, sha256 } from './live-sign.mjs';
 export { PERMISSION_MODES, SIGN_ORIGIN, SIGN_RP_ID, assertionHolds, decisionText, grantText, modeText, modeTrouble, pairingHolds, pairingMac, pairingSecret, proofTrouble, questionDigest } from './live-sign.mjs';
 /** How many turns one listener starts in an hour, at most. */
 export const TURNS_PER_HOUR = 30;
@@ -178,18 +178,15 @@ export class Shelf {
     return this.write('pairing.json', [...this.secrets(), { id: secret.id, key: secret.key, expiresAt: secret.expiresAt, ...requested }].slice(-3));
   }
 
-  /**
-   * The permission mode last taken for this installation's Claude Code turns, and when the person signed the choice:
-   * { mode, signedAt }, mode empty for the CLI's own settings. A choice is taken only when signed after this one.
-   */
-  permission(installation) {
-    const kept = this.read('permission.json', null);
-    return kept?.installation === installation && Number.isSafeInteger(kept.signedAt) && kept.signedAt >= 0 && (kept.mode === '' || PERMISSION_MODES.includes(kept.mode))
+  // Each CLI has its own high-water mark. Keep Claude's existing file through upgrades.
+  permission(installation, client = 'claude') {
+    const kept = this.read(client === 'codex' ? 'codex-permission.json' : 'permission.json', null);
+    return kept?.installation === installation && Number.isSafeInteger(kept.signedAt) && kept.signedAt >= 0 && (kept.mode === '' || permissionFor(client, kept.mode))
       ? { mode: kept.mode, signedAt: kept.signedAt } : { mode: '', signedAt: 0 };
   }
 
-  keepPermission(installation, { mode, signedAt }) {
-    return this.write('permission.json', { installation, mode, signedAt });
+  keepPermission(installation, { mode, signedAt }, client = 'claude') {
+    return this.write(client === 'codex' ? 'codex-permission.json' : 'permission.json', { installation, mode, signedAt });
   }
 
   /** Which project works in which folder here, as [project id, folder], the latest last: where the person last used Research Loop. */
@@ -510,9 +507,7 @@ export class Listener {
     this.memory = options.memory !== false;
     this.modelInfo = {};
     this.choice = { model: '', effort: '' };
-    // The permission mode chosen on the website for Claude Code turns (read from the shelf when first needed), the last
-    // choice a poll handed over, as `<mode>:<signed at>` (said back, so the same one is not handed again at once), and
-    // the mode the last turn said it ran in since that choice (until one does, the mode it holds is told).
+    // The signed choice, its poll receipt and the mode the CLI confirmed.
     this.permission = null;
     this.permissionHeard = null; // No reply about this computer's preference since startup.
     this.permissionRan = '';
@@ -952,40 +947,46 @@ export class Listener {
     this.modelInfo = {};
   }
 
-  /** The permission mode a request's turn of Claude Code starts in: empty for the CLI's own settings. */
+  /** Never use a stored choice before this listener has heard it again. */
   permissionMode() {
-    if (this.client !== 'claude' || !this.installation || !this.permissionHeard) return '';
-    this.permission ??= this.shelf.permission(this.installation);
-    return this.permission.mode;
+    return this.permission?.mode ?? '';
   }
 
   /**
    * The permission mode the person chose on the website for this computer, with the proof their browser signed. A
    * mode that lets a turn act without asking stands in for their 허용, so it is taken only when the proof holds
-   * (modeTrouble) and is newer than the choice taken before; one that does not hold leaves the CLI's own settings,
-   * as does nothing chosen. What was taken is kept on the shelf, so a listener started again keeps it.
+   * (modeTrouble) and is newer than the choice taken before. Invalid Codex overrides block a new turn, since
+   * falling back to an unrestricted CLI could grant more than the requested mode.
    */
   permit(choice, proof) {
-    if (this.client !== 'claude' || !this.installation) return;
-    const mode = PERMISSION_MODES.includes(choice) ? choice : '';
+    if (!this.installation || (this.client !== 'claude' && this.client !== 'codex')) return;
+    const mode = permissionFor(this.client, choice) ? choice : '';
     const heard = mode && Number.isSafeInteger(proof?.signedAt) ? `${mode}:${proof.signedAt}` : '';
-    if (heard === this.permissionHeard) return;
+    const rejected = choice != null && !heard;
+    if (heard === this.permissionHeard && !rejected && (heard || !this.permission?.blocked)) return;
     this.permissionHeard = heard;
-    const kept = (this.permission ??= this.shelf.permission(this.installation));
-    if (mode && kept.mode === mode && kept.signedAt === proof?.signedAt) return;
-    const trouble = mode ? modeTrouble(proof, { installation: this.installation, mode, after: kept.signedAt, devices: this.devices, now: this.now(), origin: this.signOrigin, rpId: this.signRpId }) : null;
+    const kept = this.permission ?? this.shelf.permission(this.installation, this.client);
+    const same = mode && kept.mode === mode && kept.signedAt === proof?.signedAt;
+    const trouble = rejected ? 'shape' : mode ? modeTrouble(proof, { installation: this.installation, mode, after: kept.signedAt - (same ? 1 : 0), devices: this.devices, now: this.now(), origin: this.signOrigin, rpId: this.signRpId }) : null;
     const next = trouble || !mode ? { mode: '', signedAt: kept.signedAt } : { mode, signedAt: proof.signedAt };
-    if (trouble) this.log(this.words.modeRefused(trouble));
-    if (next.mode === kept.mode && next.signedAt === kept.signedAt) return;
+    if (trouble) this.log(this.words.modeRefused(trouble, this.client));
+    if (trouble && this.client === 'codex') next.blocked = true;
+    this.permissionBy = next.mode && this.client === 'codex' ? (proof.by === 'passkey' ? proof : proof.grant).credentialId : null;
     this.permission = next;
-    this.permissionRan = '';
-    this.shelf.keepPermission(this.installation, next);
-    if (!trouble) this.log(this.words.modeChosen(next.mode));
+    this.permissionRan = next.blocked ? 'unavailable' : this.client === 'codex' && mode ? 'pending' : '';
+    if (next.mode === kept.mode && next.signedAt === kept.signedAt) return;
+    this.shelf.keepPermission(this.installation, next, this.client);
+    if (!trouble) this.log(this.words.modeChosen(next.mode, this.client));
   }
 
   /** The permission mode a Claude Code turn said it runs in, told to the person beside what they chose. */
   noteMode(mode) {
     if (typeof mode === 'string' && /^[A-Za-z]{1,24}$/.test(mode)) this.permissionRan = mode;
+  }
+
+  /** A delayed start of an older thread cannot confirm (or reject) the next choice. */
+  noteCodexMode(permission, confirmed) {
+    if (permission?.mode && permission === this.permission) this.permissionRan = confirmed ? permission.mode : 'unavailable';
   }
 
   /** The model and effort a request's turn is started with: the person's choice, else the model the listener was started with. */
@@ -1025,8 +1026,7 @@ export class Listener {
       if (!look) for (const [name, value] of Object.entries(this.modelNow())) query.set(name, value);
       // The choice of model and effort this listener holds: Research Loop tells another one at once.
       if (!look && this.installation) query.set('choice', `${this.choice.model},${this.choice.effort}`);
-      // The permission mode chosen last heard, and the one its turns run in (Claude Code): another is handed at once.
-      if (!look && this.installation && this.client === 'claude') {
+      if (!look && this.installation && (this.client === 'claude' || this.client === 'codex')) {
         query.set('permission', this.permissionHeard ?? '');
         query.set('ran', this.permissionRan || this.permissionMode() || 'default');
       }
@@ -1332,6 +1332,12 @@ export class Listener {
   /** The passkeys Research Loop still lists: one the person removed is forgotten here too, and is never trusted again. */
   keepDevices(listed) {
     if (this.devices.some((device) => !listed.includes(device.credentialId))) this.shelf.keep(listed);
+    if (this.permissionBy && !listed.includes(this.permissionBy)) {
+      this.permissionBy = null;
+      this.permission = { mode: '', signedAt: this.permission.signedAt, blocked: true };
+      this.permissionRan = 'unavailable';
+      this.shelf.keepPermission(this.installation, this.permission, this.client);
+    }
   }
 
   /**

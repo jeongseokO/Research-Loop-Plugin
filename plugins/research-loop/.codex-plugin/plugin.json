@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.18.2",
+  "version": "2.19.0",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Ask your AI which experiment would change a decision. It checks existing evidence before proposing runs, looks for explanations that could survive a positive result, and uses unexpected results to suggest a testable prediction. When more tuning is unlikely to help, it explains when to stop and what evidence would justify trying again.",
+        "release_notes": "Choose how Codex and Claude Code handle approvals for each computer in Research Loop Live. Codex can ask you directly, use its own automatic review for eligible actions or work with local files in read-only mode. Open AI connections or the conversation composer to choose a mode. Update the listener on the work computer to see the new options. Changes apply to the next request and leave running work and your regular CLI settings alone.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.19.0 — 2027-01-01
+
+Choose how Codex and Claude Code handle approvals for each computer in Research Loop Live. Codex can ask you directly, use its own automatic review for eligible actions or work with local files in read-only mode. Open AI connections or the conversation composer to choose a mode. Update the listener on the work computer to see the new options. Changes apply to the next request and leave running work and your regular CLI settings alone.
+
+- 설정의 AI 연결과 대화 입력창에서 컴퓨터별 실행 권한을 고를 수 있습니다. Codex에서는 Live 기본값, 직접 승인, 자동 검토, 읽기 전용 중 하나를 선택하세요.
+- Claude Code의 CLI 설정대로, 편집 자동 허용, 자동 모드도 같은 곳에서 고릅니다. 기본값 이외의 모드는 해당 컴퓨터와 페어링한 기기에서 서명합니다.
+- 패스키 인증이 최대 8시간 유지되는 것과 개별 명령을 허용하는 범위를 연결 안내에서 구분했습니다.
+
 ## 2.18.2 — 2027-01-01
 
 Ask your AI which experiment would change a decision. It checks existing evidence before proposing runs, looks for explanations that could survive a positive result, and uses unexpected results to suggest a testable prediction. When more tuning is unlikely to help, it explains when to stop and what evidence would justify trying again.

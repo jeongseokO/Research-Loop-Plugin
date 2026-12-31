@@ -425,10 +425,23 @@ To keep receiving requests after closing your terminal, open **Settings → AI c
 
 ### Permissions and usage
 
-- Live uses your subscription by default. It learns the project folder as you use Research Loop on this computer and works with the permissions you set in the CLI.
-- For Claude Code, use the website’s AI menu to choose your CLI settings, accept edits or auto mode. Sign a mode that acts without asking on a paired device.
-- The website conversation shows requests for CLI approvals. After ten minutes without an answer, Live declines. An approval lasts eight hours.
-- In **Settings → AI connections**, choose 1, 2, 3, 5, 8 or unlimited simultaneous sessions per computer. The default is three. Queued requests start when a slot opens. You can stop listening here too.
+Live uses your subscription by default. It learns the project folder as you use Research Loop on this computer. It follows your local Live and CLI settings until you choose a mode.
+
+1. Open **Settings → AI connections**, expand your AI and find the computer under **My computer**. You can also open the same controls by selecting the model name in the conversation composer.
+2. Choose **Run permissions** and press **Apply**. A device paired with this computer signs any choice other than the default.
+3. Check the selected mode on the next request. Work in progress and your regular CLI settings stay unchanged. If the controls are missing, update Live on that computer using section 8.
+
+**Codex** can handle repeated approval requests with **Auto-review**. Its built-in `auto_review` approves or declines eligible requests. Some actions still need your confirmation.
+
+- Choose **Manual approval** to review requests for additional permissions yourself.
+- **Read-only** blocks local file edits. Research Loop manages MCP access separately.
+- Choose **Live default** to return to the Live settings on that computer.
+
+**Claude Code** offers **As the CLI is set**, **Accept edits** and **Auto mode**. Even with **Accept edits**, Claude may ask before running a command. In **Auto mode**, Claude reviews the action and asks when needed.
+
+> **Passkeys and command approvals** This browser can reuse your passkey verification for up to eight hours. You approve actions separately. **Allow once** covers one request. **Allow for this task** covers only the scope your CLI offers. Live declines requests left unanswered for ten minutes.
+
+In **Settings → AI connections**, choose 1, 2, 3, 5, 8 or unlimited simultaneous sessions per computer. The default is three. Queued requests start when a slot opens. You can stop listening here too.
 
 ### Diagnose in the terminal
 

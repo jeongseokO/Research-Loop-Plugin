@@ -37,12 +37,12 @@ export const questionDigest = ({ kind, title, detail }) => sha256(`${kind}\n${ti
 /** The words a 허용 signs: the question's id, the digest of what it showed, the decision and when it was signed. */
 export const decisionText = (question, decision, signedAt) =>
   ['research-loop/live/answer/v1', question.id, questionDigest(question), decision, String(signedAt)].join('\n');
-/**
- * The permission modes a person may choose on the website for this computer's Claude Code turns (spec
- * 2026-12-04-ten-of-ten-design §AP): edits allowed without asking, or Claude Code's auto mode. Bypassing every
- * permission, plan and dontAsk are not offered. Nothing chosen is the CLI's own settings.
- */
-export const PERMISSION_MODES = ['acceptEdits', 'auto'];
+// Distinct names bind a signed choice to one CLI even if two listeners share their device keys.
+const CLAUDE_MODES = ['acceptEdits', 'auto'];
+const CODEX_MODES = ['codexReview', 'codexAsk', 'codexRead'];
+export const PERMISSION_MODES = [...CLAUDE_MODES, ...CODEX_MODES];
+export const permissionFor = (client, mode) =>
+  (client === 'claude' && CLAUDE_MODES.includes(mode)) || (client === 'codex' && CODEX_MODES.includes(mode));
 /** The words a choice of permission mode signs: this computer's installation, the mode and when it was signed. */
 export const modeText = (installation, mode, signedAt) => ['research-loop/live/mode/v1', installation, mode, String(signedAt)].join('\n');
 /** The words a passkey signs to let a key the browser made sign for it until `expiresAt`. */
