@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.17.3",
+  "version": "2.18.0",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "You can now limit Codex file writes and request approvals for Research Loop Live while keeping your regular Codex settings. The next listener applies your choice to new and resumed conversations. Live keeps read-only access intact and checks the permissions before sending your question. Work already in progress keeps its current settings.",
+        "release_notes": "Bring schedules, finished tasks and selected parts of a page onto one Space board. Zoom out to follow connections and open a card to return to its source. You can also ask your AI to assign a task to a named teammate, preview a local PowerPoint file, and export slides with improved Korean text support on Mac.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",

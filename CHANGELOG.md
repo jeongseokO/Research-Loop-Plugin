@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.18.0 — 2026-12-31
+
+Bring schedules, finished tasks and selected parts of a page onto one Space board. Zoom out to follow connections and open a card to return to its source. You can also ask your AI to assign a task to a named teammate, preview a local PowerPoint file, and export slides with improved Korean text support on Mac.
+
+- 스페이스에서 일정과 완료한 일, 발표 슬라이드, 페이지의 특정 부분을 연결하고 원본으로 돌아갈 수 있습니다.
+- 대화에서 팀원을 지정해 AI에 배정을 요청할 수 있습니다. 배정받은 사람이 직접 수락합니다.
+- 페이지의 블록 핸들과 삽입 위치를 다듬고 대화 속 일정 위에서도 스크롤할 수 있게 했습니다.
+- PPTX 파일을 기기에서 미리 보고 Mac용 PowerPoint로 내보낼 때 한글과 영문 글꼴을 구분합니다.
+
 ## 2.17.3 — 2026-12-30
 
 You can now limit Codex file writes and request approvals for Research Loop Live while keeping your regular Codex settings. The next listener applies your choice to new and resumed conversations. Live keeps read-only access intact and checks the permissions before sending your question. Work already in progress keeps its current settings.
