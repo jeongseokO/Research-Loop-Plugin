@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.19.2 — 2027-01-01
+
+Steer messages now appear between the AI updates they responded to. After a reload, the conversation uses saved progress and send times to restore the order. Change requests show what would change and why. Research decisions link to the original conversation when available. The website shows five workflows using real Research Loop screens. Existing Live sessions and permissions stay in place.
+
+- 지금 반영으로 보낸 말과 시각을 AI 답변 중간에 표시합니다. 대화를 다시 열면 저장된 진행 메모와 전송 시각으로 순서를 복원합니다.
+- 알림에서 변경 대상과 제안, 이유를 함께 읽고 연구 판단의 근거가 된 질문으로 돌아갈 수 있습니다.
+- 첫 화면 아래에서 문장 인용, 표와 그래프 전환, 자료 연결, 일정 추가, 메모 답글을 실제 제품 화면으로 보여 줍니다. 동작 줄이기를 켜면 결과 화면이 바로 보입니다.
+
 ## 2.19.1 — 2027-01-01
 
 Open a project's latest result from its date on My Home. On phones, see upcoming deadlines first when there are no new updates or pinned projects. The composer keeps Send and Stop beside the other controls, even with large icons. On narrow screens, open the model and permission settings from their icons. This release preserves existing Live connections and permissions.
