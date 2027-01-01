@@ -2,6 +2,14 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.19.1 — 2027-01-01
+
+Open a project's latest result from its date on My Home. On phones, see upcoming deadlines first when there are no new updates or pinned projects. The composer keeps Send and Stop beside the other controls, even with large icons. On narrow screens, open the model and permission settings from their icons. This release preserves existing Live connections and permissions.
+
+- 내 홈에서 날짜와 마감을 먼저 읽을 수 있게 정리했습니다. 프로젝트 이름 뒤에는 직접 고른 아이콘만 표시하고, 최근 결과 날짜를 누르면 원본이 열립니다.
+- 휴대폰에서 글자와 아이콘을 키워도 전송과 중지 단추가 혼자 아래로 밀리지 않습니다. 답변 중에는 첨부와 지금 반영, 답변 후를 한 줄에 모았습니다.
+- 웹과 플러그인의 버전을 맞췄습니다. 기존 Live 연결과 실행 권한은 그대로 유지됩니다.
+
 ## 2.19.0 — 2027-01-01
 
 Choose how Codex and Claude Code handle approvals for each computer in Research Loop Live. Codex can ask you directly, use its own automatic review for eligible actions or work with local files in read-only mode. Open AI connections or the conversation composer to choose a mode. Update the listener on the work computer to see the new options. Changes apply to the next request and leave running work and your regular CLI settings alone.

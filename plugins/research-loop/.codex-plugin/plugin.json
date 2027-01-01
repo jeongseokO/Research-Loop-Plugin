@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.19.0",
+  "version": "2.19.1",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Choose how Codex and Claude Code handle approvals for each computer in Research Loop Live. Codex can ask you directly, use its own automatic review for eligible actions or work with local files in read-only mode. Open AI connections or the conversation composer to choose a mode. Update the listener on the work computer to see the new options. Changes apply to the next request and leave running work and your regular CLI settings alone.",
+        "release_notes": "Open a project's latest result from its date on My Home. On phones, see upcoming deadlines first when there are no new updates or pinned projects. The composer keeps Send and Stop beside the other controls, even with large icons. On narrow screens, open the model and permission settings from their icons. This release preserves existing Live connections and permissions.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
