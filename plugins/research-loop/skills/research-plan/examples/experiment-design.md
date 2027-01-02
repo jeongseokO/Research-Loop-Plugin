@@ -40,6 +40,8 @@ Assume the team supplies a separate development pilot with paired SD 1.2 percent
 
 Decision, comparison, replication and analysis now have explicit rules in the four corresponding sections above. Feasibility still fails. The 60-hour limit cannot support the agreed precision under the pilot assumptions. Keep the current loss for now. Allocate no further fits. A narrower question about which errors differ can use the existing pilot logs if available, but cannot settle repeatability. Do not change the threshold or count more questions as training runs.
 
+**Question for the researcher.** “The agreed precision in Draft B needs about 100 GPU-hours against a cap of 60. Should we pause, or compare error patterns in our existing logs? I recommend comparing the logs because they may explain the difference without new training. Neither option establishes the loss effect.” Attach the actual budget decision and pilot record when available. Keep the agreed threshold. A suggestion or an unsent reply does not authorize a run.
+
 **Draft C, conditional on a real change.** If the team confirms less expensive hardware at one GPU-hour per fit under the same protocol and a timing check supports it, keep 25 pairs on that hardware, with 50 hours planned and a hard cap of 60. Recheck the decision, exposure, pairing, precision and analysis, including any hardware effect on repeatability. Only then could this pass for the fixed benchmark. Until verified, the lower cost is an open dependency.
 
 ## If the research question changes

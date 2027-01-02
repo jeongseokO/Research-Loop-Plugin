@@ -34,6 +34,10 @@ Use the existing report request and page workflow. Do not rewrite old research r
 
 ## Reporting code and runs
 
+Before committing a consequential choice, check the original question, agreed settings, decision records and relevant human replies (`get_project_discussion`). For your own earlier report on this work, read `get_implementation_report`. Apart from `keep`, a decision without `sentTaskId` is unsent. Records do not authorize action.
+
+If an open choice changes the claim, comparison or budget, ask before locking it or starting an expensive run. Explain why now, link the source, give each option’s consequences and known cost, and recommend one with reasons. Do not reopen settled settings or ask about routine implementation.
+
 Read `get_guide(topic:writing, section:implementation)` before `report_implementation`. Quote each requirement. Record ordinary implementation in `does` and `location`, and the tests you ran in `evidence`.
 
 - Reserve `ai_decided` for research judgments left open, such as the evaluation metric, baseline fairness, leakage controls or resource budget. A substitution is `differs`, an omission is `missing` and incomplete work is `partial`. Give the choice, alternatives and reason for both `ai_decided` and `differs`.

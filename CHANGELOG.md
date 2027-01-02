@@ -2,6 +2,15 @@
 
 Research Loop는 버전이 하나입니다. 웹사이트, MCP 서버, ChatGPT·Claude 안의 패널, 이 플러그인 패키지가 같은 번호를 씁니다. 새 버전은 맨 위에 `## x.y.z` 항목으로 적습니다. 항목의 첫 문단은 플러그인 디렉터리에 올라가는 release note이므로 영어 한 문단으로 쓰고, 그 아래에 사람이 읽을 내용을 한국어로 적습니다. 릴리스 명령이 제목에 날짜를 붙입니다.
 
+## 2.20.0 — 2027-01-02
+
+Ask up to five questions at once in a conversation. Each question gets its own Live session and can be stopped separately. Search the conversation contents to jump to a question. Put a figure or chart on a Space card and open its source page for details. Decisions now group requests that need your reply.
+
+- 대화 목차에서 질문을 찾아 이동합니다. 병렬 질문은 같은 대화와 자료를 참고하며, 연결한 AI가 처리할 수 있는 만큼 동시에 답합니다.
+- 스페이스에서 그림과 그래프를 중심으로 페이지를 만들고 작업대에서 원본을 열 수 있습니다.
+- 정할 것에서 내 답이 필요한 요청을 먼저 보고, 보류한 안건과 팀의 결정 기록을 다시 찾을 수 있습니다.
+- 휴대폰에서는 탭 맨 위를 아래로 당겨 새로고침합니다. 첫 화면에서는 연구 분야별로 실제 제품 화면을 넘겨 볼 수 있습니다.
+
 ## 2.19.2 — 2027-01-01
 
 Steer messages now appear between the AI updates they responded to. After a reload, the conversation uses saved progress and send times to restore the order. Change requests show what would change and why. Research decisions link to the original conversation when available. The website shows five workflows using real Research Loop screens. Existing Live sessions and permissions stay in place.

@@ -16,7 +16,7 @@ A list says what exists. A board shows a relation: what is compared, what suppor
 | find what is missing | map | two named axes; an empty cell is the finding |
 
 - Name one question for the board and put it where the eye lands first. When the meeting has to decide, the decision needs its own place: the options, and the condition, owner or date that is still blank. A board with two questions is two areas.
-- Put out the excerpt that carries the evidence (a table, plot or equation by its block), not the whole page.
+- Lead each evidence card with one plot, diagram or paper figure. Use a table or equation when it carries the comparison more clearly. For a long page, use sheet with the verified page key (p:…) and block id. A request to arrange cards leaves the source page intact.
 - Every card is there because of a neighbour or a line. Leave the rest off, and say in the reply what was left off.
 - A line says what the evidence does, with its condition: "조용하면 이득 없음", "반례", "지연 40 ms 늘어남". Never "관련", and never numbers alone: the card already shows them. When side by side already says it, draw no line.
 - Contrary results and costs stand as large as the gains. What nobody measured is a question note beside the claim it could change.
@@ -47,8 +47,10 @@ Example for a decision, with synthetic records:
 {"op":"connect","id":"@open","to":"@choice","label":"나빠지면 보류"}]
 ```
 
-## Make pages and slides that can be put out
-A block on a board stands without its page. When a page or deck will be used there, give each table, plot or slide one comparison and a caption, one or two whole sentences, that holds the condition, data, unit, number of runs and which direction is better. Repeat the shared conditions in every caption: a cost table needs its data and setting too. Keep two measures with different units in two blocks. Put a failed run or an untested setting in the caption of the block it limits. Tell the person which two or three blocks to put out and what each one says.
+## Make a page for one visual
+- When asked to create material for Space, give the page a short title naming the comparison. Lead with one chart of recorded values, one diagram of the mechanism or one available paper figure. For a paper figure, keep its labels and cite the paper, figure number and panel. If unavailable, link to the source and say what is missing.
+- Below the visual, explain in one or two sentences what to notice and where the interpretation stops. Link to the full evidence. Keep detailed methods and additional results in the source. Split or rewrite existing pages only when explicitly asked.
+- Give each table, plot or slide one comparison. Repeat the relevant data, conditions, units, run count and direction of improvement in its caption. Keep different units in separate blocks. Mention failed runs or untested settings beside the comparison they limit. Never fill gaps with invented values. Tell the team which blocks to show and what each establishes.
 
 ## Work on the board
 - For a saved board use get_project_library(view:"spaces"). Match the requested title or link to one id. Ask if ambiguous. Send surface:"desk" and that same space_id on every read, preview, patch and history call. Omitting space_id targets the original Space. Never substitute it for a missing or archived board.

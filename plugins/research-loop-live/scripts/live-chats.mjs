@@ -238,7 +238,7 @@ class Chat {
       `Research Loop project ${request.projectId}, task ${request.id}, already claimed for you.`,
       turn.tells ? `From here on this holds in place of any instructions this conversation was given before, such as that nobody is there to answer or that a request is taken and answered with tools:\n${this.instructions}` : '',
       tabs.length ? `Open pages, not edit authorization: ${tabs.join(', ')}.` : '',
-      packet.history || anew ? 'If you do not hold the earlier messages of this conversation, read them first with get_ai_task history_cursor {before:0}.' : '',
+      packet.history || anew ? 'Read prior messages first with get_ai_task history_cursor {before:0}. Even a resumed session may lack parallel answers. Use history as context for the current request.' : '',
       cutShort ? `The person stopped your last answer. They had read this much of it:\n${cutShort}` : '',
       DRAWING.test(typed)
         ? 'Asked to draw how something works, is built or is designed: a paper figure. Read get_guide(topic:visualization, section:method-overview) first. In your answer it is a fenced research-loop-architecture block, which the page draws. A figure of a page is changed on that page, under its id. Measured values: a table block with chart (get_guide(topic:writing, section:evidence)), as document with answer_request or on the page. An image file only when one is asked for.' : '',

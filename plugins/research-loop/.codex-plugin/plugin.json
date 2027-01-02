@@ -1,6 +1,6 @@
 {
   "name": "research-loop",
-  "version": "2.19.2",
+  "version": "2.20.0",
   "description": "Research Loop workspace with separate notebook and team spaces, explicit AI requests and selected evidence sharing; equations, diagrams and charts the page draws from data.",
   "author": {
     "name": "오정석",
@@ -44,7 +44,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Steer messages now appear between the AI updates they responded to. After a reload, the conversation uses saved progress and send times to restore the order. Change requests show what would change and why. Research decisions link to the original conversation when available. The website shows five workflows using real Research Loop screens. Existing Live sessions and permissions stay in place.",
+        "release_notes": "Ask up to five questions at once in a conversation. Each question gets its own Live session and can be stopped separately. Search the conversation contents to jump to a question. Put a figure or chart on a Space card and open its source page for details. Decisions now group requests that need your reply.",
         "translations": {
           "ko-KR": {
             "subtitle": "연구 기록부터 팀의 다음 할 일까지",
